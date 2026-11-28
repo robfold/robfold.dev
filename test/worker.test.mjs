@@ -145,3 +145,61 @@ test("pages and unknown API paths carry security headers", async () => {
   assert.equal(missing.status, 404);
   assert.equal(missing.headers.get("X-Content-Type-Options"), "nosniff");
 });
+
+// Search-engine verification: values come from Worker settings; without them nothing changes.
+function siteEnv(extra = {}) {
+  const pages = {
+    "/": ["<!doctype html><html><head><title>Rob</title></head><body>home</body></html>", "text/html; charset=utf-8"],
+    "/ko/": ["<!doctype html><html><head><title>Rob</title></head><body>ko</body></html>", "text/html; charset=utf-8"],
+    "/robots.txt": ["User-agent: *\nAllow: /\n\nSitemap: https://robfold.dev/sitemap.xml\n", "text/plain; charset=utf-8"],
+  };
+  return {
+    ...env(),
+    ASSETS: {
+      fetch: async (req) => {
+        const [body, type] = pages[new URL(req.url).pathname] ?? ["missing", "text/html"];
+        return new Response(body, { status: body === "missing" ? 404 : 200, headers: { "Content-Type": type, "Content-Length": "1", ETag: '"x"' } });
+      },
+    },
+    ...extra,
+  };
+}
+const get = (path) => new Request(`https://robfold.dev${path}`);
+
+test("without verification settings the home page is unchanged", async () => {
+  const res = await worker.fetch(get("/"), siteEnv());
+  assert.equal(await res.text(), "<!doctype html><html><head><title>Rob</title></head><body>home</body></html>");
+});
+
+test("verification meta tags go into the home page head only, escaped", async () => {
+  const e = siteEnv({ GOOGLE_SITE_VERIFICATION: "g-token", BING_SITE_VERIFICATION: "B1", NAVER_SITE_VERIFICATION: 'n"<x>' });
+  const home = await worker.fetch(get("/"), e);
+  const html = await home.text();
+  assert.match(html, /<head><meta name="google-site-verification" content="g-token"><meta name="msvalidate.01" content="B1"><meta name="naver-site-verification" content="n&quot;&lt;x&gt;"><title>/);
+  assert.equal(home.headers.get("Content-Length"), null);
+  assert.equal(home.headers.get("ETag"), null);
+  assert.ok(home.headers.get("Content-Security-Policy"));
+  const ko = await worker.fetch(get("/ko/"), e);
+  assert.doesNotMatch(await ko.text(), /verification/);
+});
+
+test("the IndexNow key file is served only for the configured key", async () => {
+  const e = siteEnv({ INDEXNOW_KEY: "0123456789abcdef0123456789abcdef" });
+  const res = await worker.fetch(get("/0123456789abcdef0123456789abcdef.txt"), e);
+  assert.equal(res.status, 200);
+  assert.equal(await res.text(), "0123456789abcdef0123456789abcdef");
+  assert.match(res.headers.get("Content-Type"), /^text\/plain/);
+  const other = await worker.fetch(get("/ffffffffffffffffffffffffffffffff.txt"), e);
+  assert.equal(other.status, 404);
+  const none = await worker.fetch(get("/0123456789abcdef0123456789abcdef.txt"), siteEnv());
+  assert.equal(none.status, 404);
+});
+
+test("robots.txt gets one Daum comment line, and only a single comment line", async () => {
+  const withLine = await worker.fetch(get("/robots.txt"), siteEnv({ DAUM_ROBOTS_LINE: "#DaumWebMasterTool:abc:def" }));
+  assert.equal(await withLine.text(), "User-agent: *\nAllow: /\n\nSitemap: https://robfold.dev/sitemap.xml\n#DaumWebMasterTool:abc:def\n");
+  for (const bad of ["Disallow: /", "#ok\nDisallow: /"]) {
+    const res = await worker.fetch(get("/robots.txt"), siteEnv({ DAUM_ROBOTS_LINE: bad }));
+    assert.doesNotMatch(await res.text(), /Disallow: \/\n?$|DaumWebMasterTool/);
+  }
+});
