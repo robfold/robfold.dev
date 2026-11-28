@@ -14,6 +14,7 @@ export const CONSENT_VERSION = "2026-11-28";
 export const RESERVED = new Set([
   "ko", "en", "api", "assets", "doctrine", "skills", "notes", "uses", "book",
   "privacy", "subscribed", "subscribe-error", "unsubscribe", "unsubscribed",
+  "confirm", "confirmed", "confirm-error",
 ]);
 
 export function validate(data) {
@@ -449,13 +450,14 @@ const PAGES = {
       body: `<h1>Privacy</h1>
 <p>Subscribing is optional. Everything on this site works without it.</p>
 <h2>What I keep</h2>
-<p>If you subscribe: your email address, the language you picked, when you subscribed, and which version of this notice you agreed to. Nothing else. There are no cookies, analytics, or ads on this site.</p>
+<p>If you subscribe: your email address, the language you picked, when you subscribed, which version of this notice you agreed to, and when you confirmed. Nothing else. There are no cookies, analytics, or ads on this site.</p>
 <h2>Why</h2>
 <p>To email you when a new skill, tool, or note ships, and later about things I make. Before the first update, I email you once to confirm the address. Until you confirm, you get nothing else.</p>
 <h2>How long</h2>
 <p>Until you unsubscribe. Unsubscribing deletes your address.</p>
+<p>One exception: after a confirmation email goes out, a scrambled form of the address is kept for one day, even if you unsubscribe, so that this form cannot be used to flood someone's inbox. It cannot be turned back into the address, and it is deleted after a day.</p>
 <h2>Where</h2>
-<p>In a database on Cloudflare, which also serves this site. Like any web host, Cloudflare processes request logs to run the site. I do not sell or share the list.</p>
+<p>In a database on Cloudflare, which also serves this site. Emails go out through Cloudflare's email service. Like any web host, Cloudflare processes request logs to run the site. I do not sell or share the list.</p>
 <h2>Your choice</h2>
 <p>You can refuse. If you do, you only miss the emails. You can <a href="/unsubscribe/">unsubscribe</a> at any time.</p>
 <p>Questions: open an issue at <a href="https://github.com/robfold/robfold.dev/issues">github.com/robfold/robfold.dev</a>.</p>
@@ -466,22 +468,46 @@ const PAGES = {
       body: `<h1>개인정보 안내</h1>
 <p>구독은 선택입니다. 구독하지 않아도 이 사이트의 모든 것을 쓸 수 있습니다.</p>
 <h2>수집 항목</h2>
-<p>구독하면 이메일 주소, 고른 언어, 구독한 때, 동의한 안내문 판을 보관합니다. 그 밖에는 없습니다. 이 사이트에는 쿠키, 방문 분석, 광고가 없습니다.</p>
+<p>구독하면 이메일 주소, 고른 언어, 구독한 때, 동의한 안내문 판, 확인한 때를 보관합니다. 그 밖에는 없습니다. 이 사이트에는 쿠키, 방문 분석, 광고가 없습니다.</p>
 <h2>이용 목적</h2>
 <p>새 스킬, 도구, 글이 나오면 메일로 알리고, 나중에 제가 만드는 것을 알리기 위해서입니다. 첫 소식을 보내기 전에 주소를 확인하는 메일을 한 번 보냅니다. 확인하기 전에는 다른 메일을 보내지 않습니다.</p>
 <h2>보유 기간</h2>
 <p>구독을 해지할 때까지입니다. 해지하면 이메일 주소를 지웁니다.</p>
+<p>예외가 하나 있습니다. 확인 메일을 보내면, 해지하더라도 주소를 알아볼 수 없게 뒤섞은 값을 하루 동안 남깁니다. 이 폼으로 남의 메일함에 메일을 쏟아붓지 못하게 하려는 것입니다. 이 값으로는 주소를 되살릴 수 없고, 하루가 지나면 지웁니다.</p>
 <h2>보관 위치</h2>
-<p>이 사이트를 제공하는 Cloudflare의 데이터베이스에 보관합니다. 다른 웹 호스팅처럼 Cloudflare는 사이트를 운영하려고 접속 기록을 처리합니다. 목록을 팔거나 남에게 주지 않습니다.</p>
+<p>이 사이트를 제공하는 Cloudflare의 데이터베이스에 보관합니다. 메일은 Cloudflare의 메일 서비스로 보냅니다. 다른 웹 호스팅처럼 Cloudflare는 사이트를 운영하려고 접속 기록을 처리합니다. 목록을 팔거나 남에게 주지 않습니다.</p>
 <h2>동의를 거부할 권리</h2>
 <p>동의하지 않아도 됩니다. 거부하면 메일을 받지 못하는 것 말고는 불이익이 없습니다. 언제든 <a href="/ko/unsubscribe/">구독을 해지</a>할 수 있습니다.</p>
 <p>문의: <a href="https://github.com/robfold/robfold.dev/issues">github.com/robfold/robfold.dev</a>에 이슈를 남겨 주세요.</p>
 <p class="meta">판 ${CONSENT_VERSION}</p>`,
     },
   },
+  // Same page for new and known addresses, so the form does not reveal who is on the list.
   subscribed: {
+    en: { title: "Check your inbox — Rob", body: `<h1>Check your inbox</h1><p>I sent a confirmation link to that address, unless it is already confirmed. Open the link to finish subscribing.</p><p>Nothing there? Look in spam, or try again tomorrow.</p><p><a href="/">Back to Rob</a></p>` },
+    ko: { title: "메일함을 확인하세요 — Rob", body: `<h1>메일함을 확인하세요</h1><p>그 주소로 확인 링크를 보냈습니다. 이미 확인한 주소라면 보내지 않습니다. 링크를 열어 확인하면 구독이 끝납니다.</p><p>메일이 없으면 스팸함을 보거나 내일 다시 신청하세요.</p><p><a href="/ko/">처음으로</a></p>` },
+  },
+  // The confirmation link opens this page and the Worker fills in the hidden fields. Mail scanners
+  // open links on their own, so only the button press confirms.
+  confirm: {
+    en: {
+      title: "Confirm — Rob",
+      body: `<h1>Confirm your subscription</h1><p>One click and you're on the list.</p>
+<form class="subscribe" method="post" action="/api/confirm"><input type="hidden" name="lang" value="en"><input type="hidden" name="e"><input type="hidden" name="t"><button type="submit">Confirm</button></form>`,
+    },
+    ko: {
+      title: "구독 확인 — Rob",
+      body: `<h1>구독을 확인하세요</h1><p>버튼을 누르면 구독이 끝납니다.</p>
+<form class="subscribe" method="post" action="/api/confirm"><input type="hidden" name="lang" value="ko"><input type="hidden" name="e"><input type="hidden" name="t"><button type="submit">확인하기</button></form>`,
+    },
+  },
+  confirmed: {
     en: { title: "Subscribed — Rob", body: `<h1>You're subscribed</h1><p>Thanks. I'll email you when something new ships.</p><p>Changed your mind? <a href="/unsubscribe/">Unsubscribe</a>.</p><p><a href="/">Back to Rob</a></p>` },
     ko: { title: "구독 완료 — Rob", body: `<h1>구독했습니다</h1><p>고맙습니다. 새로 나오면 메일로 알려 드리겠습니다.</p><p>마음이 바뀌면 <a href="/ko/unsubscribe/">구독을 해지</a>하세요.</p><p><a href="/ko/">처음으로</a></p>` },
+  },
+  "confirm-error": {
+    en: { title: "Link did not work — Rob", body: `<h1>That link didn't work</h1><p>It may be cut off, or the address was removed from the list. Subscribe again to get a new link.</p><p><a href="/#subscribe">Subscribe</a></p>` },
+    ko: { title: "링크 오류 — Rob", body: `<h1>링크가 작동하지 않았습니다</h1><p>링크가 잘렸거나, 목록에서 지운 주소일 수 있습니다. 다시 신청하면 새 링크를 보냅니다.</p><p><a href="/ko/#subscribe">다시 신청</a></p>` },
   },
   "subscribe-error": {
     en: { title: "Not subscribed — Rob", body: `<h1>That didn't go through</h1><p>Enter a valid email address and tick the consent box, then try again.</p><p><a href="/#subscribe">Try again</a></p>` },
