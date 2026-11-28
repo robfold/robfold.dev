@@ -1,5 +1,7 @@
 // Builds the static site in ./public from skills.json, the single source of truth.
-import { mkdir, readFile, writeFile, copyFile, cp, rm } from "node:fs/promises";
+import { mkdir, readFile, writeFile, copyFile, cp, rm, readdir } from "node:fs/promises";
+import { existsSync } from "node:fs";
+import { marked } from "marked";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -72,6 +74,9 @@ const T = {
     ctaSub: "I email you when a new skill is ready. Unsubscribe any time.",
     notPublic: "not public yet",
     fixedBy: "Skills",
+    notes: "Notes",
+    latestNotes: "Latest notes",
+    allNotes: "All notes",
   },
   ko: {
     home: "/ko/",
@@ -95,15 +100,23 @@ const T = {
     ctaSub: "새 스킬이 준비되면 메일로 알려 드립니다. 언제든 해지할 수 있습니다.",
     notPublic: "아직 비공개",
     fixedBy: "스킬",
+    notes: "글",
+    latestNotes: "최근 글",
+    allNotes: "전체 글",
   },
 };
 
 const prefix = (lang) => (lang === "ko" ? "/ko" : "");
 
-function layout({ lang, path, title, description, body, data }) {
+// Published notes per language for the current build; layout uses it for the menu and feed link.
+let NOTES_BY_LANG = { en: 0, ko: 0 };
+
+function layout({ lang, path, title, description, body, data, alts }) {
   const t = T[lang];
   const enPath = lang === "ko" ? path.replace(/^\/ko/, "") || "/" : path;
   const koPath = lang === "ko" ? path : `/ko${path}`;
+  alts ??= [{ lang: "en", path: enPath }, { lang: "ko", path: koPath }, { lang: "x-default", path: enPath }];
+  const hasNotes = NOTES_BY_LANG[lang] > 0;
   const origin = data.site.origin;
   const p = prefix(lang);
   return `<!doctype html>
@@ -114,9 +127,7 @@ function layout({ lang, path, title, description, body, data }) {
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">
 <link rel="canonical" href="${origin}${path}">
-<link rel="alternate" hreflang="en" href="${origin}${enPath}">
-<link rel="alternate" hreflang="ko" href="${origin}${koPath}">
-<link rel="alternate" hreflang="x-default" href="${origin}${enPath}">
+${alts.map((a) => `<link rel="alternate" hreflang="${a.lang}" href="${origin}${a.path}">`).join("\n")}${hasNotes ? `\n<link rel="alternate" type="application/atom+xml" title="Rob — ${t.notes}" href="${origin}${prefix(lang)}/notes/feed.xml">` : ""}
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(description)}">
 <meta property="og:url" content="${origin}${path}">
@@ -135,7 +146,7 @@ function layout({ lang, path, title, description, body, data }) {
 <body>
 <header class="top">
 <a class="brand" href="${t.home}">Rob</a>
-<nav><a href="${t.other.href}" hreflang="${t.other.lang}" lang="${t.other.lang}">${t.other.label}</a><a href="${data.site.github}">GitHub</a></nav>
+<nav>${hasNotes ? `<a href="${prefix(lang)}/notes/">${t.notes}</a>` : ""}<a href="${t.other.href}" hreflang="${t.other.lang}" lang="${t.other.lang}">${t.other.label}</a><a href="${data.site.github}">GitHub</a></nav>
 </header>
 <main>
 ${body}
@@ -211,7 +222,102 @@ ${scene}<p class="rule">${esc(c.rule)}</p>
 </li>`;
 }
 
-function homePage(data, doctrine, lang) {
+// Notes live in notes/<slug>/en.md and notes/<slug>/ko.md with a small front matter block.
+// Drafts never go in the repo; `draft: true` is skipped as a second guard.
+export function parseNote(text, where) {
+  const m = text.match(/^---\n([\s\S]*?)\n---\n?([\s\S]*)$/);
+  if (!m) throw new Error(`${where}: missing front matter`);
+  const meta = {};
+  for (const line of m[1].split("\n")) {
+    const i = line.indexOf(":");
+    if (i > 0) meta[line.slice(0, i).trim()] = line.slice(i + 1).trim().replace(/^"(.*)"$/, "$1");
+  }
+  return { meta, body: m[2] };
+}
+
+export async function loadNotes(dir) {
+  if (!existsSync(dir)) return [];
+  const notes = [];
+  for (const slug of (await readdir(dir, { withFileTypes: true })).filter((d) => d.isDirectory()).map((d) => d.name)) {
+    for (const lang of ["en", "ko"]) {
+      const file = join(dir, slug, `${lang}.md`);
+      if (!existsSync(file)) continue;
+      const { meta, body } = parseNote(await readFile(file, "utf8"), `${slug}/${lang}.md`);
+      if (meta.draft === "true") continue;
+      notes.push({ slug, lang, title: meta.title, date: meta.date, summary: meta.summary, body });
+    }
+  }
+  return notes;
+}
+
+export function validateNotes(notes) {
+  const errors = [];
+  for (const n of notes) {
+    const id = `${n.slug}/${n.lang}`;
+    if (!/^[a-z0-9][a-z0-9-]*$/.test(n.slug)) errors.push(`${id}: invalid slug`);
+    if (RESERVED.has(n.slug) || n.slug === "feed.xml") errors.push(`${id}: reserved slug`);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(n.date ?? "")) errors.push(`${id}: date must be YYYY-MM-DD`);
+    if (!n.title || !n.summary) errors.push(`${id}: needs title and summary`);
+  }
+  if (errors.length) throw new Error(`notes are invalid:\n${errors.join("\n")}`);
+}
+
+const byDate = (a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : a.slug.localeCompare(b.slug));
+const notePath = (n) => `${prefix(n.lang)}/notes/${n.slug}/`;
+
+function noteList(notes) {
+  return `<ol class="note-list">
+${notes.map((n) => `<li><a href="${notePath(n)}"><span class="note-title">${esc(n.title)}</span></a><time datetime="${n.date}">${n.date}</time><p>${esc(n.summary)}</p></li>`).join("\n")}
+</ol>`;
+}
+
+function notePage(n, all, data, lang) {
+  const twin = all.find((o) => o.slug === n.slug && o.lang !== n.lang);
+  const alts = [{ lang: n.lang, path: notePath(n) }];
+  if (twin) alts.push({ lang: twin.lang, path: notePath(twin) });
+  alts.push({ lang: "x-default", path: notePath(twin && twin.lang === "en" ? twin : n) });
+  const t = T[lang];
+  const body = `<article class="note">
+<p class="note-meta"><a href="${prefix(lang)}/notes/">${t.notes}</a> · <time datetime="${n.date}">${n.date}</time>${twin ? ` · <a href="${notePath(twin)}" hreflang="${twin.lang}" lang="${twin.lang}">${t.other.label}</a>` : ""}</p>
+<h1>${esc(n.title)}</h1>
+${marked.parse(n.body)}
+</article>
+<section class="cta" id="subscribe">
+<h2>${t.cta}</h2>
+<p>${t.ctaSub}</p>
+${subscribeForm(lang)}
+</section>`;
+  return layout({ lang, path: notePath(n), title: `${n.title} — Rob`, description: n.summary, body, data, alts });
+}
+
+function notesIndex(notes, data, lang) {
+  const t = T[lang];
+  const body = `<h1>${t.notes}</h1>
+${noteList(notes)}`;
+  return layout({ lang, path: `${prefix(lang)}/notes/`, title: `${t.notes} — Rob`, description: T[lang].description, body, data });
+}
+
+function notesFeed(notes, data, lang) {
+  const o = data.site.origin;
+  const base = `${o}${prefix(lang)}/notes/`;
+  const updated = `${notes[0].date}T00:00:00Z`;
+  const entries = notes
+    .map((n) => `<entry><title>${esc(n.title)}</title><link href="${o}${notePath(n)}"/><id>${o}${notePath(n)}</id><updated>${n.date}T00:00:00Z</updated><summary>${esc(n.summary)}</summary></entry>`)
+    .join("\n");
+  return `<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xml:lang="${lang}">
+<title>Rob — ${T[lang].notes}</title>
+<link href="${base}"/>
+<link rel="self" href="${base}feed.xml"/>
+<id>${base}</id>
+<updated>${updated}</updated>
+<author><name>Rob</name></author>
+${entries}
+</feed>
+`;
+}
+
+function homePage(data, doctrine, lang, notes = []) {
   const t = T[lang];
   const hero = doctrine.hero[lang];
   const failures = doctrine.failures.map((f) => failureItem(f, doctrine, lang, String(f.n).padStart(2, "0"))).join("\n");
@@ -236,6 +342,11 @@ ${items.map((r) => repoItem(r, lang)).join("\n")}
 ${failures}
 ${failureItem(doctrine.korean, doctrine, lang, "+")}
 </ol>
+${notes.length ? `<section class="latest-notes" id="notes">
+<h2>${t.latestNotes}</h2>
+${noteList(notes.slice(0, 3))}
+<p><a href="${prefix(lang)}/notes/">${t.allNotes}</a></p>
+</section>` : ""}
 <section class="cta" id="subscribe">
 <h2>${t.cta}</h2>
 <p>${t.ctaSub}</p>
@@ -311,7 +422,7 @@ const PAGES = {
   },
 };
 
-function llmsTxt(data) {
+function llmsTxt(data, notes = []) {
   const lines = [
     "# Rob",
     "",
@@ -327,6 +438,12 @@ function llmsTxt(data) {
       const lang = r.lang === "ko" ? " (Korean)" : "";
       lines.push(`- [${r.repo}](https://github.com/robfold/${r.repo})${lang}: ${r.en}${install}`);
     }
+    lines.push("");
+  }
+  const en = notes.filter((n) => n.lang === "en");
+  if (en.length) {
+    lines.push("## Notes", "");
+    for (const n of en) lines.push(`- [${n.title}](${data.site.origin}${notePath(n)}): ${n.summary}`);
     lines.push("");
   }
   lines.push("## Optional", "", `- [Privacy](${data.site.origin}/privacy/)`, `- [Machine-readable list](${data.site.origin}/skills.json)`, "");
@@ -364,8 +481,9 @@ export function profileReadme(data, doctrine) {
   ].join("\n");
 }
 
-function sitemap(data) {
-  const paths = ["/", "/ko/", "/privacy/", "/ko/privacy/"];
+function sitemap(data, notes = []) {
+  const langs = [...new Set(notes.map((n) => n.lang))];
+  const paths = ["/", "/ko/", "/privacy/", "/ko/privacy/", ...langs.map((l) => `${prefix(l)}/notes/`), ...notes.map(notePath)];
   const urls = paths.map((p) => `  <url><loc>${data.site.origin}${p}</loc></url>`).join("\n");
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`;
 }
@@ -386,11 +504,15 @@ async function copyFonts(outDir) {
   await copyFile(join(bri, "LICENSE"), join(outDir, "fonts", "bricolage-grotesque-LICENSE.txt"));
 }
 
-export async function build({ outDir = join(ROOT, "public"), data, doctrine } = {}) {
+export async function build({ outDir = join(ROOT, "public"), data, doctrine, notesDir = join(ROOT, "notes") } = {}) {
   data ??= JSON.parse(await readFile(join(ROOT, "skills.json"), "utf8"));
   doctrine ??= JSON.parse(await readFile(join(ROOT, "doctrine.json"), "utf8"));
   validate(data);
   validateDoctrine(doctrine, data);
+  const notes = (await loadNotes(notesDir)).sort(byDate);
+  validateNotes(notes);
+  const notesIn = (lang) => notes.filter((n) => n.lang === lang);
+  NOTES_BY_LANG = { en: notesIn("en").length, ko: notesIn("ko").length };
   await rm(outDir, { recursive: true, force: true });
   const write = async (rel, content) => {
     const file = join(outDir, rel);
@@ -398,17 +520,25 @@ export async function build({ outDir = join(ROOT, "public"), data, doctrine } = 
     await writeFile(file, content);
   };
   for (const lang of ["en", "ko"]) {
-    await write(`${prefix(lang).slice(1)}/index.html`.replace(/^\//, ""), homePage(data, doctrine, lang));
+    await write(`${prefix(lang).slice(1)}/index.html`.replace(/^\//, ""), homePage(data, doctrine, lang, notesIn(lang)));
     for (const [slug, page] of Object.entries(PAGES)) {
       const p = page[lang];
       const path = `${prefix(lang)}/${slug}/`;
       await write(`${path.slice(1)}index.html`, layout({ lang, path, title: p.title, description: T[lang].description, body: p.body, data }));
     }
   }
+  for (const lang of ["en", "ko"]) {
+    const list = notesIn(lang);
+    if (!list.length) continue;
+    const base = `${prefix(lang).slice(1)}${lang === "ko" ? "/" : ""}notes/`;
+    await write(`${base}index.html`, notesIndex(list, data, lang));
+    await write(`${base}feed.xml`, notesFeed(list, data, lang));
+    for (const n of list) await write(`${base}${n.slug}/index.html`, notePage(n, notes, data, lang));
+  }
   await write("404.html", layout({ lang: "en", path: "/404", title: "Not found — Rob", description: T.en.description, body: `<h1>Not found</h1><p><a href="/">Rob</a> · <a href="/ko/" lang="ko">한국어</a></p>`, data }));
-  await write("llms.txt", llmsTxt(data));
+  await write("llms.txt", llmsTxt(data, notes));
   await write("skills.json", JSON.stringify(data, null, 2) + "\n");
-  await write("sitemap.xml", sitemap(data));
+  await write("sitemap.xml", sitemap(data, notes));
   await write("robots.txt", `User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: ${data.site.origin}/sitemap.xml\n`);
   for (const f of ["styles.css", "copy.js", "favicon.svg", "favicon-32.png", "apple-touch-icon.png", "og-en.png", "og-ko.png"]) {
     await copyFile(join(ROOT, "static", f), join(outDir, f));
