@@ -1,0 +1,294 @@
+// Builds the static site in ./public from skills.json, the single source of truth.
+import { mkdir, readFile, writeFile, copyFile, rm } from "node:fs/promises";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
+
+export const CONSENT_VERSION = "2026-11-28";
+
+// Paths the hub owns. A repo with one of these names would be shadowed.
+export const RESERVED = new Set([
+  "ko", "en", "api", "assets", "doctrine", "skills", "notes", "uses", "book",
+  "privacy", "subscribed", "subscribe-error", "unsubscribe", "unsubscribed",
+]);
+
+export function validate(data) {
+  const errors = [];
+  const groups = new Set(data.groups.map((g) => g.id));
+  const seen = new Set();
+  for (const r of data.repos) {
+    if (!/^[a-z0-9][a-z0-9-]*$/.test(r.repo)) errors.push(`${r.repo}: invalid repo name`);
+    if (RESERVED.has(r.repo)) errors.push(`${r.repo}: reserved path`);
+    if (seen.has(r.repo)) errors.push(`${r.repo}: duplicate`);
+    seen.add(r.repo);
+    if (!groups.has(r.group)) errors.push(`${r.repo}: unknown group ${r.group}`);
+    if (!["en", "ko"].includes(r.lang)) errors.push(`${r.repo}: lang must be en or ko`);
+    if (!r.en || !r.ko) errors.push(`${r.repo}: needs en and ko descriptions`);
+    if (r.install !== null && typeof r.install !== "string") errors.push(`${r.repo}: install must be a string or null`);
+  }
+  if (errors.length) throw new Error(`skills.json is invalid:\n${errors.join("\n")}`);
+}
+
+const esc = (s) =>
+  String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+
+const T = {
+  en: {
+    home: "/",
+    other: { lang: "ko", href: "/ko/", label: "한국어" },
+    title: "Rob — skills and tools for AI coding agents",
+    description: "Open-source skills and tools for working with AI coding agents.",
+    lede: "I make open-source skills and tools for AI coding agents.",
+    intro: "Everything so far is below. Subscribe to hear when something new ships.",
+    email: "Email",
+    consent: (p) => `I agree to the <a href="${p}">privacy notice</a>: Rob keeps my email address to send updates until I unsubscribe.`,
+    subscribe: "Subscribe",
+    copy: "Copy",
+    korean: "Korean",
+    english: null,
+    koReadme: "한국어",
+    privacy: "Privacy",
+    unsubscribe: "Unsubscribe",
+  },
+  ko: {
+    home: "/ko/",
+    other: { lang: "en", href: "/", label: "English" },
+    title: "Rob — AI 코딩 에이전트를 위한 스킬과 도구",
+    description: "AI 코딩 에이전트와 일하는 오픈소스 스킬과 도구.",
+    lede: "AI 코딩 에이전트와 일하는 스킬과 도구를 오픈소스로 만듭니다.",
+    intro: "지금까지 만든 것을 모두 아래에 두었습니다. 새로 나오면 메일로 알려 드립니다.",
+    email: "이메일",
+    consent: (p) => `<a href="${p}">개인정보 안내</a>에 동의합니다. 소식을 보내기 위해, 구독을 해지할 때까지 이메일 주소를 보관합니다.`,
+    subscribe: "구독하기",
+    copy: "복사",
+    korean: null,
+    english: "영문",
+    koReadme: "한국어 문서",
+    privacy: "개인정보 안내",
+    unsubscribe: "구독 해지",
+  },
+};
+
+const prefix = (lang) => (lang === "ko" ? "/ko" : "");
+
+function layout({ lang, path, title, description, body, data }) {
+  const t = T[lang];
+  const enPath = lang === "ko" ? path.replace(/^\/ko/, "") || "/" : path;
+  const koPath = lang === "ko" ? path : `/ko${path}`;
+  const origin = data.site.origin;
+  const p = prefix(lang);
+  return `<!doctype html>
+<html lang="${lang}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(title)}</title>
+<meta name="description" content="${esc(description)}">
+<link rel="canonical" href="${origin}${path}">
+<link rel="alternate" hreflang="en" href="${origin}${enPath}">
+<link rel="alternate" hreflang="ko" href="${origin}${koPath}">
+<link rel="alternate" hreflang="x-default" href="${origin}${enPath}">
+<meta property="og:title" content="${esc(title)}">
+<meta property="og:description" content="${esc(description)}">
+<meta property="og:url" content="${origin}${path}">
+<meta property="og:type" content="website">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<header class="top">
+<a class="brand" href="${t.home}">Rob</a>
+<nav><a href="${t.other.href}" hreflang="${t.other.lang}" lang="${t.other.lang}">${t.other.label}</a><a href="${data.site.github}">GitHub</a></nav>
+</header>
+<main>
+${body}
+</main>
+<footer>
+<a href="${p}/privacy/">${t.privacy}</a>
+<a href="${p}/unsubscribe/">${t.unsubscribe}</a>
+<a href="/llms.txt">llms.txt</a>
+<a href="/skills.json">skills.json</a>
+<a href="${data.site.github}">GitHub</a>
+</footer>
+<script src="/copy.js" defer></script>
+</body>
+</html>
+`;
+}
+
+function subscribeForm(lang) {
+  const t = T[lang];
+  const p = prefix(lang);
+  return `<form id="subscribe" class="subscribe" method="post" action="/api/subscribe">
+<input type="hidden" name="lang" value="${lang}">
+<label for="email">${t.email}</label>
+<div class="row"><input id="email" name="email" type="email" required maxlength="254" autocomplete="email" placeholder="you@example.com"><button type="submit">${t.subscribe}</button></div>
+<div class="hp" aria-hidden="true"><label>Company <input name="company" tabindex="-1" autocomplete="off"></label></div>
+<label class="consent"><input type="checkbox" name="consent" value="yes" required> <span>${t.consent(`${p}/privacy/`)}</span></label>
+</form>`;
+}
+
+function repoItem(r, lang) {
+  const t = T[lang];
+  const gh = `https://github.com/robfold/${r.repo}`;
+  const badge =
+    lang === "en" && r.lang === "ko" ? ` <span class="badge">${t.korean}</span>`
+    : lang === "ko" && r.lang === "en" && !r.koReadme ? ` <span class="badge">${t.english}</span>`
+    : "";
+  const install = r.install
+    ? `<div class="install"><code>${esc(r.install)}</code><button type="button" class="copy" data-copy="${esc(r.install)}">${t.copy}</button></div>`
+    : "";
+  const ko = r.koReadme ? ` · <a href="${gh}/blob/main/README.ko.md" hreflang="ko">${t.koReadme}</a>` : "";
+  return `<li class="repo" id="${r.repo}">
+<h3><a href="${gh}">${esc(r.repo)}</a>${badge}</h3>
+<p>${esc(r[lang])}</p>
+${install}<p class="links"><a href="${gh}">GitHub</a>${ko}</p>
+</li>`;
+}
+
+function homePage(data, lang) {
+  const t = T[lang];
+  const groups = data.groups
+    .map((g) => {
+      const items = data.repos.filter((r) => r.group === g.id);
+      if (!items.length) return "";
+      return `<section class="group" id="${g.id}">
+<h2>${esc(g[lang])}</h2>
+<ul class="repos">
+${items.map((r) => repoItem(r, lang)).join("\n")}
+</ul>
+</section>`;
+    })
+    .join("\n");
+  const body = `<section class="intro">
+<h1>Rob</h1>
+<p class="lede">${t.lede}</p>
+<p>${t.intro}</p>
+${subscribeForm(lang)}
+</section>
+${groups}`;
+  return layout({ lang, path: t.home, title: t.title, description: t.description, body, data });
+}
+
+const PAGES = {
+  privacy: {
+    en: {
+      title: "Privacy — Rob",
+      body: `<h1>Privacy</h1>
+<p>Subscribing is optional. Everything on this site works without it.</p>
+<h2>What I keep</h2>
+<p>If you subscribe: your email address, the language you picked, when you subscribed, and which version of this notice you agreed to. Nothing else. There are no cookies, analytics, or ads on this site.</p>
+<h2>Why</h2>
+<p>To email you when a new skill, tool, or note ships, and later about things I make.</p>
+<h2>How long</h2>
+<p>Until you unsubscribe. Unsubscribing deletes your address.</p>
+<h2>Where</h2>
+<p>In a database on Cloudflare, which also serves this site. Like any web host, Cloudflare processes request logs to run the site. I do not sell or share the list.</p>
+<h2>Your choice</h2>
+<p>You can refuse. If you do, you only miss the emails. You can <a href="/unsubscribe/">unsubscribe</a> at any time.</p>
+<p>Questions: open an issue at <a href="https://github.com/robfold/robfold.dev/issues">github.com/robfold/robfold.dev</a>.</p>
+<p class="meta">Version ${CONSENT_VERSION}</p>`,
+    },
+    ko: {
+      title: "개인정보 안내 — Rob",
+      body: `<h1>개인정보 안내</h1>
+<p>구독은 선택입니다. 구독하지 않아도 이 사이트의 모든 것을 쓸 수 있습니다.</p>
+<h2>수집 항목</h2>
+<p>구독하면 이메일 주소, 고른 언어, 구독한 때, 동의한 안내문 판을 보관합니다. 그 밖에는 없습니다. 이 사이트에는 쿠키, 방문 분석, 광고가 없습니다.</p>
+<h2>이용 목적</h2>
+<p>새 스킬, 도구, 글이 나오면 메일로 알리고, 나중에 제가 만드는 것을 알리기 위해서입니다.</p>
+<h2>보유 기간</h2>
+<p>구독을 해지할 때까지입니다. 해지하면 이메일 주소를 지웁니다.</p>
+<h2>보관 위치</h2>
+<p>이 사이트를 제공하는 Cloudflare의 데이터베이스에 보관합니다. 다른 웹 호스팅처럼 Cloudflare는 사이트를 운영하려고 접속 기록을 처리합니다. 목록을 팔거나 남에게 주지 않습니다.</p>
+<h2>동의를 거부할 권리</h2>
+<p>동의하지 않아도 됩니다. 거부하면 메일을 받지 못하는 것 말고는 불이익이 없습니다. 언제든 <a href="/ko/unsubscribe/">구독을 해지</a>할 수 있습니다.</p>
+<p>문의: <a href="https://github.com/robfold/robfold.dev/issues">github.com/robfold/robfold.dev</a>에 이슈를 남겨 주세요.</p>
+<p class="meta">판 ${CONSENT_VERSION}</p>`,
+    },
+  },
+  subscribed: {
+    en: { title: "Subscribed — Rob", body: `<h1>You're subscribed</h1><p>Thanks. I'll email you when something new ships.</p><p>Changed your mind? <a href="/unsubscribe/">Unsubscribe</a>.</p><p><a href="/">Back to Rob</a></p>` },
+    ko: { title: "구독 완료 — Rob", body: `<h1>구독했습니다</h1><p>고맙습니다. 새로 나오면 메일로 알려 드리겠습니다.</p><p>마음이 바뀌면 <a href="/ko/unsubscribe/">구독을 해지</a>하세요.</p><p><a href="/ko/">처음으로</a></p>` },
+  },
+  "subscribe-error": {
+    en: { title: "Not subscribed — Rob", body: `<h1>That didn't go through</h1><p>Enter a valid email address and tick the consent box, then try again.</p><p><a href="/#subscribe">Try again</a></p>` },
+    ko: { title: "구독 실패 — Rob", body: `<h1>구독하지 못했습니다</h1><p>올바른 이메일 주소를 넣고 동의 칸을 체크한 뒤 다시 시도하세요.</p><p><a href="/ko/#subscribe">다시 시도</a></p>` },
+  },
+  unsubscribe: {
+    en: {
+      title: "Unsubscribe — Rob",
+      body: `<h1>Unsubscribe</h1><p>Enter the address you subscribed with. It will be deleted.</p>
+<form class="subscribe" method="post" action="/api/unsubscribe"><input type="hidden" name="lang" value="en"><label for="email">Email</label><div class="row"><input id="email" name="email" type="email" required maxlength="254" autocomplete="email"><button type="submit">Unsubscribe</button></div></form>`,
+    },
+    ko: {
+      title: "구독 해지 — Rob",
+      body: `<h1>구독 해지</h1><p>구독한 이메일 주소를 넣으세요. 주소를 지웁니다.</p>
+<form class="subscribe" method="post" action="/api/unsubscribe"><input type="hidden" name="lang" value="ko"><label for="email">이메일</label><div class="row"><input id="email" name="email" type="email" required maxlength="254" autocomplete="email"><button type="submit">해지하기</button></div></form>`,
+    },
+  },
+  unsubscribed: {
+    en: { title: "Unsubscribed — Rob", body: `<h1>Done</h1><p>If that address was on the list, it is deleted now.</p><p><a href="/">Back to Rob</a></p>` },
+    ko: { title: "해지 완료 — Rob", body: `<h1>해지했습니다</h1><p>그 주소가 목록에 있었다면 지금 지웠습니다.</p><p><a href="/ko/">처음으로</a></p>` },
+  },
+};
+
+function llmsTxt(data) {
+  const lines = [
+    "# Rob",
+    "",
+    "> Open-source skills and tools for working with AI coding agents. Source: https://github.com/robfold",
+    "",
+  ];
+  for (const g of data.groups) {
+    const items = data.repos.filter((r) => r.group === g.id);
+    if (!items.length) continue;
+    lines.push(`## ${g.en}`, "");
+    for (const r of items) {
+      const install = r.install ? ` Install: \`${r.install}\`` : "";
+      const lang = r.lang === "ko" ? " (Korean)" : "";
+      lines.push(`- [${r.repo}](https://github.com/robfold/${r.repo})${lang}: ${r.en}${install}`);
+    }
+    lines.push("");
+  }
+  lines.push("## Optional", "", `- [Privacy](${data.site.origin}/privacy/)`, `- [Machine-readable list](${data.site.origin}/skills.json)`, "");
+  return lines.join("\n");
+}
+
+function sitemap(data) {
+  const paths = ["/", "/ko/", "/privacy/", "/ko/privacy/"];
+  const urls = paths.map((p) => `  <url><loc>${data.site.origin}${p}</loc></url>`).join("\n");
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`;
+}
+
+export async function build({ outDir = join(ROOT, "public"), data } = {}) {
+  data ??= JSON.parse(await readFile(join(ROOT, "skills.json"), "utf8"));
+  validate(data);
+  await rm(outDir, { recursive: true, force: true });
+  const write = async (rel, content) => {
+    const file = join(outDir, rel);
+    await mkdir(dirname(file), { recursive: true });
+    await writeFile(file, content);
+  };
+  for (const lang of ["en", "ko"]) {
+    await write(`${prefix(lang).slice(1)}/index.html`.replace(/^\//, ""), homePage(data, lang));
+    for (const [slug, page] of Object.entries(PAGES)) {
+      const p = page[lang];
+      const path = `${prefix(lang)}/${slug}/`;
+      await write(`${path.slice(1)}index.html`, layout({ lang, path, title: p.title, description: T[lang].description, body: p.body, data }));
+    }
+  }
+  await write("404.html", layout({ lang: "en", path: "/404", title: "Not found — Rob", description: T.en.description, body: `<h1>Not found</h1><p><a href="/">Rob</a> · <a href="/ko/" lang="ko">한국어</a></p>`, data }));
+  await write("llms.txt", llmsTxt(data));
+  await write("skills.json", JSON.stringify(data, null, 2) + "\n");
+  await write("sitemap.xml", sitemap(data));
+  await write("robots.txt", `User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: ${data.site.origin}/sitemap.xml\n`);
+  for (const f of ["styles.css", "copy.js", "favicon.svg"]) await copyFile(join(ROOT, "static", f), join(outDir, f));
+  return outDir;
+}
+
+if (import.meta.url === `file://${process.argv[1]}`) {
+  const out = await build();
+  console.log(`built ${out}`);
+}

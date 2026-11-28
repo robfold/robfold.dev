@@ -1,0 +1,185 @@
+{
+  "site": {
+    "origin": "https://robfold.dev",
+    "github": "https://github.com/robfold",
+    "author": "Rob"
+  },
+  "groups": [
+    { "id": "agent-work", "en": "Agent work", "ko": "에이전트 작업" },
+    { "id": "specs", "en": "Specs and decisions", "ko": "스펙과 결정" },
+    { "id": "korean", "en": "Korean writing", "ko": "한국어 글쓰기" },
+    { "id": "tools", "en": "Stack and tools", "ko": "스택과 도구" }
+  ],
+  "repos": [
+    {
+      "repo": "do-the-thing",
+      "group": "agent-work",
+      "kind": "skill",
+      "lang": "en",
+      "koReadme": false,
+      "install": "npx skills add robfold/do-the-thing",
+      "en": "Give your AI a task. Get it back with evidence for every claim.",
+      "ko": "AI에게 일을 맡기고, 주장마다 증거를 붙여 돌려받습니다."
+    },
+    {
+      "repo": "solo-agent-guards",
+      "group": "agent-work",
+      "kind": "skill",
+      "lang": "en",
+      "koReadme": true,
+      "install": "npx skills add robfold/solo-agent-guards",
+      "en": "Stop your coding agent from saying \"done\" when it isn't: prove the test catches the bug, and prove the push landed.",
+      "ko": "끝나지 않았는데 「끝났다」고 말하지 못하게 합니다. 테스트가 버그를 잡는지, push가 실제로 올라갔는지 증명합니다."
+    },
+    {
+      "repo": "scope-harisen",
+      "group": "agent-work",
+      "kind": "skill",
+      "lang": "en",
+      "koReadme": true,
+      "install": null,
+      "en": "Tsukkomi partner for AI coding agents. Stops scope creep and returns to the current Mission.",
+      "ko": "AI 코딩 에이전트의 츳코미 담당입니다. 범위가 번지면 끊고 지금 할 일로 돌려보냅니다."
+    },
+    {
+      "repo": "agent-team-roles",
+      "group": "agent-work",
+      "kind": "skill",
+      "lang": "en",
+      "koReadme": true,
+      "install": "npx skills add robfold/agent-team-roles",
+      "en": "Size an agent team by what is actually short, and give each seat a role it cannot blur.",
+      "ko": "실제로 모자란 것을 기준으로 에이전트 팀 규모를 정하고, 자리마다 흐려지지 않는 역할을 줍니다."
+    },
+    {
+      "repo": "task-breakdown",
+      "group": "agent-work",
+      "kind": "skill",
+      "lang": "en",
+      "koReadme": true,
+      "install": null,
+      "en": "Turn overwhelming work into bounded, actionable checklists with one tiny next step.",
+      "ko": "벅찬 일을 끝이 정해진 체크리스트와 아주 작은 다음 한 걸음으로 쪼갭니다."
+    },
+    {
+      "repo": "intent-interview",
+      "group": "specs",
+      "kind": "skill",
+      "lang": "en",
+      "koReadme": true,
+      "install": "npx skills add robfold/intent-interview",
+      "en": "Find out what you actually want before your AI agent builds the wrong thing — one multiple-choice question at a time.",
+      "ko": "AI 에이전트가 엉뚱한 것을 만들기 전에, 객관식 한 문항씩 진짜 원하는 것을 찾습니다."
+    },
+    {
+      "repo": "user-stories",
+      "group": "specs",
+      "kind": "skill",
+      "lang": "en",
+      "koReadme": true,
+      "install": null,
+      "en": "Turn product ideas into user journeys, thin MVP slices, testable user stories, and explicit unknowns.",
+      "ko": "제품 아이디어를 사용자 여정, 얇은 MVP 조각, 시험할 수 있는 사용자 스토리, 드러낸 미지수로 바꿉니다."
+    },
+    {
+      "repo": "painless-spec",
+      "group": "specs",
+      "kind": "skill",
+      "lang": "en",
+      "koReadme": true,
+      "install": null,
+      "en": "Turn fuzzy feature ideas into readable functional specs and verifiable behavior examples.",
+      "ko": "흐릿한 기능 아이디어를 읽기 쉬운 기능 명세와 확인할 수 있는 동작 예시로 바꿉니다."
+    },
+    {
+      "repo": "architecture-decisions",
+      "group": "specs",
+      "kind": "skill",
+      "lang": "en",
+      "koReadme": true,
+      "install": null,
+      "en": "Write small, evidence-backed architecture decision records with explicit context, trade-offs, consequences, and review triggers.",
+      "ko": "맥락, 대가, 결과, 다시 볼 조건을 밝힌 작은 아키텍처 결정 기록을 근거와 함께 씁니다."
+    },
+    {
+      "repo": "prfaq-smoke-test",
+      "group": "specs",
+      "kind": "skill",
+      "lang": "en",
+      "koReadme": true,
+      "install": "npx skills add robfold/prfaq-smoke-test",
+      "en": "Write a PR/FAQ, turn it into three fake-door landing pages, and let a small equal ad test pick the angle worth building — before you build.",
+      "ko": "만들기 전에 PR/FAQ를 쓰고, 가짜 문 랜딩 페이지 세 개와 작은 광고 시험으로 만들 가치가 있는 각도를 고릅니다."
+    },
+    {
+      "repo": "ste-ko",
+      "group": "korean",
+      "kind": "skill",
+      "lang": "ko",
+      "koReadme": false,
+      "install": "npx skills add robfold/ste-ko",
+      "en": "A controlled-language spec for Korean technical docs, AI answers, commit messages, and UI copy.",
+      "ko": "한국어 기술 문서, AI 답변, 커밋 메시지, UI 문구를 위한 통제 언어 규격입니다."
+    },
+    {
+      "repo": "no-ai-slop-ko",
+      "group": "korean",
+      "kind": "skill",
+      "lang": "ko",
+      "koReadme": false,
+      "install": null,
+      "en": "An editing skill that strips AI tells and filler from Korean drafts while keeping the writer's facts, claim strength, and voice.",
+      "ko": "한국어 초안에서 AI 티와 군더더기를 걷어내되 필자의 사실, 주장 강도, 목소리는 지키는 편집 스킬입니다."
+    },
+    {
+      "repo": "ux-writing-ko",
+      "group": "korean",
+      "kind": "skill",
+      "lang": "ko",
+      "koReadme": false,
+      "install": null,
+      "en": "Write and review Korean UI copy — buttons, errors, toasts — with default styles and the cases that flip them.",
+      "ko": "버튼, 에러, 토스트 등 한국어 UI 문구를 쓰고 검수합니다. 문체 기본값과 그 기본값이 뒤집히는 상황을 함께 담았습니다."
+    },
+    {
+      "repo": "copywriting-ko",
+      "group": "korean",
+      "kind": "skill",
+      "lang": "ko",
+      "koReadme": false,
+      "install": "npx skills add robfold/copywriting-ko",
+      "en": "Korean persuasive copy for landing pages, teasers, ads, and paywall stories.",
+      "ko": "한국어 설득 카피 스킬입니다. 랜딩, 티저, 광고, 페이월 이야기를 씁니다."
+    },
+    {
+      "repo": "flavored-stack",
+      "group": "tools",
+      "kind": "guide",
+      "lang": "en",
+      "koReadme": true,
+      "install": null,
+      "en": "Opinionated stack flavors for vibe coding without architecture roulette.",
+      "ko": "아키텍처 룰렛 없이 바이브 코딩하도록, 취향이 분명한 스택 기본값을 고릅니다."
+    },
+    {
+      "repo": "lane-desk",
+      "group": "tools",
+      "kind": "app",
+      "lang": "en",
+      "koReadme": true,
+      "install": "npx lane-desk",
+      "en": "macOS menu bar app for Claude Code and Codex on more than one account: usage, a per-account weekly run-out forecast, and one-click tmux sessions.",
+      "ko": "계정 여러 개로 Claude Code와 Codex를 쓰는 사람을 위한 macOS 메뉴 막대 앱입니다. 사용량, 계정별 주간 소진 예측, 클릭 한 번 tmux 세션을 줍니다."
+    },
+    {
+      "repo": "ctx-registry",
+      "group": "tools",
+      "kind": "app",
+      "lang": "en",
+      "koReadme": true,
+      "install": null,
+      "en": "An open-source Context7 alternative on your own Cloudflare edge: the same two MCP tools, keyword and meaning search over official docs, no quota.",
+      "ko": "내 Cloudflare 엣지에서 돌리는 오픈소스 Context7 대안입니다. 같은 MCP 도구 두 개로 공식 문서를 키워드와 의미로 찾고, 한도가 없습니다."
+    }
+  ]
+}

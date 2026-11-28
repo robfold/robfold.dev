@@ -1,0 +1,85 @@
+// robfold.dev: static pages from ./public, plus the email subscribe and unsubscribe endpoints.
+const CONSENT_VERSION = "2026-11-28";
+const EMAIL_RE = /^[^\s@<>()[\]\\,;:"]{1,64}@[^\s@<>()[\]\\,;:"]+\.[^\s@<>()[\]\\,;:".]{2,}$/;
+
+const SECURITY_HEADERS = {
+  "Content-Security-Policy":
+    "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; form-action 'self'; frame-ancestors 'none'; base-uri 'none'",
+  "X-Content-Type-Options": "nosniff",
+  "Referrer-Policy": "strict-origin-when-cross-origin",
+};
+
+function withSecurityHeaders(response) {
+  const res = new Response(response.body, response);
+  for (const [k, v] of Object.entries(SECURITY_HEADERS)) res.headers.set(k, v);
+  return res;
+}
+
+const redirect = (location, status = 303) => new Response(null, { status, headers: { Location: location } });
+const langPrefix = (lang) => (lang === "ko" ? "/ko" : "");
+
+export function normalizeEmail(raw) {
+  const email = String(raw ?? "").trim().toLowerCase();
+  if (email.length > 254 || !EMAIL_RE.test(email)) return null;
+  return email;
+}
+
+function originAllowed(request, env) {
+  const origin = request.headers.get("Origin");
+  if (!origin) return true; // Non-browser clients send none; browsers always send one on POST.
+  const allowed = String(env.ALLOWED_ORIGINS ?? "").split(",").map((s) => s.trim()).filter(Boolean);
+  return allowed.includes(origin);
+}
+
+async function readForm(request) {
+  try {
+    return await request.formData();
+  } catch {
+    return new FormData();
+  }
+}
+
+export async function subscribe(request, env) {
+  if (request.method !== "POST") return new Response("Method not allowed", { status: 405, headers: { Allow: "POST" } });
+  if (!originAllowed(request, env)) return new Response("Forbidden", { status: 403 });
+  const form = await readForm(request);
+  const lang = form.get("lang") === "ko" ? "ko" : "en";
+  const p = langPrefix(lang);
+  // Honeypot: people never see this field. Answer as if it worked and store nothing.
+  if (String(form.get("company") ?? "") !== "") return redirect(`${p}/subscribed/`);
+  const email = normalizeEmail(form.get("email"));
+  if (!email || form.get("consent") !== "yes") return redirect(`${p}/subscribe-error/`);
+  await env.DB.prepare(
+    "INSERT INTO subscribers (email, lang, consent_version, created_at) VALUES (?1, ?2, ?3, ?4) ON CONFLICT(email) DO NOTHING",
+  )
+    .bind(email, lang, CONSENT_VERSION, new Date().toISOString())
+    .run();
+  // Same answer for new and existing addresses, so the form does not reveal who is on the list.
+  return redirect(`${p}/subscribed/`);
+}
+
+export async function unsubscribe(request, env) {
+  if (request.method !== "POST") return new Response("Method not allowed", { status: 405, headers: { Allow: "POST" } });
+  if (!originAllowed(request, env)) return new Response("Forbidden", { status: 403 });
+  const form = await readForm(request);
+  const p = langPrefix(form.get("lang") === "ko" ? "ko" : "en");
+  const email = normalizeEmail(form.get("email"));
+  if (email) await env.DB.prepare("DELETE FROM subscribers WHERE email = ?1").bind(email).run();
+  return redirect(`${p}/unsubscribed/`);
+}
+
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    if (url.hostname.startsWith("www.")) {
+      url.hostname = url.hostname.slice(4);
+      return redirect(url.toString(), 301);
+    }
+    let response;
+    if (url.pathname === "/api/subscribe") response = await subscribe(request, env);
+    else if (url.pathname === "/api/unsubscribe") response = await unsubscribe(request, env);
+    else if (url.pathname.startsWith("/api/")) response = new Response("Not found", { status: 404 });
+    else response = await env.ASSETS.fetch(request);
+    return withSecurityHeaders(response);
+  },
+};

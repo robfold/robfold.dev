@@ -1,0 +1,135 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import worker from "../src/worker.js";
+
+// In-memory stand-in for D1: the external boundary. Real D1 is checked live after deploy.
+function fakeDB() {
+  const rows = new Map();
+  return {
+    rows,
+    prepare(sql) {
+      return {
+        bind(...args) {
+          return {
+            async run() {
+              if (sql.startsWith("INSERT INTO subscribers")) {
+                const [email, lang, consent_version, created_at] = args;
+                if (!rows.has(email)) rows.set(email, { email, lang, consent_version, created_at });
+              } else if (sql.startsWith("DELETE FROM subscribers")) {
+                rows.delete(args[0]);
+              } else {
+                throw new Error(`unexpected SQL: ${sql}`);
+              }
+              return { success: true };
+            },
+          };
+        },
+      };
+    },
+  };
+}
+
+function env(db = fakeDB()) {
+  return {
+    DB: db,
+    ALLOWED_ORIGINS: "https://robfold.dev",
+    ASSETS: { fetch: async () => new Response("page", { headers: { "Content-Type": "text/html" } }) },
+  };
+}
+
+function post(path, fields, { origin = "https://robfold.dev" } = {}) {
+  const headers = origin ? { Origin: origin } : {};
+  return new Request(`https://robfold.dev${path}`, { method: "POST", headers, body: new URLSearchParams(fields) });
+}
+
+const ok = { email: "reader@example.com", consent: "yes", lang: "en", company: "" };
+
+test("a valid subscription is stored once and redirects to the thank-you page", async () => {
+  const e = env();
+  const res = await worker.fetch(post("/api/subscribe", ok), e);
+  assert.equal(res.status, 303);
+  assert.equal(res.headers.get("Location"), "/subscribed/");
+  assert.equal(e.DB.rows.size, 1);
+  assert.equal(e.DB.rows.get("reader@example.com").lang, "en");
+});
+
+test("Korean form stores ko and redirects to the Korean page", async () => {
+  const e = env();
+  const res = await worker.fetch(post("/api/subscribe", { ...ok, lang: "ko" }), e);
+  assert.equal(res.headers.get("Location"), "/ko/subscribed/");
+  assert.equal(e.DB.rows.get("reader@example.com").lang, "ko");
+});
+
+test("subscribing twice keeps one row and gives the same answer", async () => {
+  const e = env();
+  const first = await worker.fetch(post("/api/subscribe", ok), e);
+  const second = await worker.fetch(post("/api/subscribe", { ...ok, email: "  Reader@Example.COM " }), e);
+  assert.equal(first.headers.get("Location"), second.headers.get("Location"));
+  assert.equal(e.DB.rows.size, 1);
+});
+
+test("without consent nothing is stored", async () => {
+  const e = env();
+  const res = await worker.fetch(post("/api/subscribe", { ...ok, consent: "" }), e);
+  assert.equal(res.headers.get("Location"), "/subscribe-error/");
+  assert.equal(e.DB.rows.size, 0);
+});
+
+test("an invalid address is not stored", async () => {
+  for (const email of ["", "not-an-email", "a@b", "x@y.c", `${"a".repeat(250)}@example.com`, "a b@example.com"]) {
+    const e = env();
+    const res = await worker.fetch(post("/api/subscribe", { ...ok, email }), e);
+    assert.equal(res.headers.get("Location"), "/subscribe-error/", email);
+    assert.equal(e.DB.rows.size, 0, email);
+  }
+});
+
+test("a filled honeypot looks like success but stores nothing", async () => {
+  const e = env();
+  const res = await worker.fetch(post("/api/subscribe", { ...ok, company: "Acme" }), e);
+  assert.equal(res.headers.get("Location"), "/subscribed/");
+  assert.equal(e.DB.rows.size, 0);
+});
+
+test("a post from another site is refused", async () => {
+  const e = env();
+  const res = await worker.fetch(post("/api/subscribe", ok, { origin: "https://evil.example" }), e);
+  assert.equal(res.status, 403);
+  assert.equal(e.DB.rows.size, 0);
+});
+
+test("GET on the API is not allowed", async () => {
+  const res = await worker.fetch(new Request("https://robfold.dev/api/subscribe"), env());
+  assert.equal(res.status, 405);
+});
+
+test("unsubscribing deletes the row", async () => {
+  const e = env();
+  await worker.fetch(post("/api/subscribe", ok), e);
+  const res = await worker.fetch(post("/api/unsubscribe", { email: "READER@example.com", lang: "en" }), e);
+  assert.equal(res.headers.get("Location"), "/unsubscribed/");
+  assert.equal(e.DB.rows.size, 0);
+});
+
+test("unsubscribe from another site is refused", async () => {
+  const e = env();
+  await worker.fetch(post("/api/subscribe", ok), e);
+  const res = await worker.fetch(post("/api/unsubscribe", { email: ok.email }, { origin: "https://evil.example" }), e);
+  assert.equal(res.status, 403);
+  assert.equal(e.DB.rows.size, 1);
+});
+
+test("www redirects permanently to the bare domain", async () => {
+  const res = await worker.fetch(new Request("https://www.robfold.dev/ko/?x=1"), env());
+  assert.equal(res.status, 301);
+  assert.equal(res.headers.get("Location"), "https://robfold.dev/ko/?x=1");
+});
+
+test("pages and unknown API paths carry security headers", async () => {
+  const page = await worker.fetch(new Request("https://robfold.dev/"), env());
+  assert.equal(await page.text(), "page");
+  assert.match(page.headers.get("Content-Security-Policy"), /frame-ancestors 'none'/);
+  const missing = await worker.fetch(new Request("https://robfold.dev/api/nope"), env());
+  assert.equal(missing.status, 404);
+  assert.equal(missing.headers.get("X-Content-Type-Options"), "nosniff");
+});
