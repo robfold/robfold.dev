@@ -30,6 +30,7 @@ export function validate(data) {
     if (!r.en || !r.ko) errors.push(`${r.repo}: needs en and ko descriptions`);
     if (r.install !== null && typeof r.install !== "string") errors.push(`${r.repo}: install must be a string or null`);
     for (const a of r.aliases ?? []) if (!/^[a-z0-9][a-z0-9-]*$/.test(a) || RESERVED.has(a)) errors.push(`${r.repo}: bad alias ${a}`);
+    if (r.site !== undefined && (typeof r.site?.ko !== "boolean" || typeof r.site?.index !== "boolean")) errors.push(`${r.repo}: site must be { ko, index } with true/false values`);
   }
   if (errors.length) throw new Error(`skills.json is invalid:\n${errors.join("\n")}`);
 }
@@ -179,7 +180,10 @@ function subscribeForm(lang) {
 }
 
 // Site pages for each repo, built from its README: [{ lang, file, path }].
+// A repo with `site` has its own landing page at /<repo>/, served by that repo's Worker on a robfold.dev
+// route. The route hides anything built here, so its pages are the landing's paths and none is built (file null).
 export function repoPages(r) {
+  if (r.site) return [{ lang: "en", file: null, path: `/${r.repo}/` }, ...(r.site.ko ? [{ lang: "ko", file: null, path: `/${r.repo}/ko/` }] : [])];
   const pages = [{ lang: r.lang === "ko" ? "ko" : "en", file: "README.md", path: `/${r.repo}/` }];
   if (r.koReadme) pages.push({ lang: "ko", file: "README.ko.md", path: `/${r.repo}/ko/` });
   return pages;
@@ -191,15 +195,17 @@ function repoItem(r, lang) {
   const t = T[lang];
   const gh = `https://github.com/robfold/${r.repo}`;
   const pages = repoPages(r);
-  const own = REPO_PAGES ? (pages.find((p) => p.lang === lang) ?? pages[0]).path : gh;
+  // A landing page exists whether or not READMEs were synced; README pages only after a sync.
+  const local = REPO_PAGES || Boolean(r.site);
+  const own = local ? (pages.find((p) => p.lang === lang) ?? pages[0]).path : gh;
   const badge =
     lang === "en" && r.lang === "ko" ? ` <span class="badge">${t.korean}</span>`
-    : lang === "ko" && r.lang === "en" && !r.koReadme ? ` <span class="badge">${t.english}</span>`
+    : lang === "ko" && r.lang === "en" && !r.koReadme && !r.site?.ko ? ` <span class="badge">${t.english}</span>`
     : "";
   const install = r.install
     ? `<div class="install"><code>${esc(r.install)}</code><button type="button" class="copy" data-copy="${esc(r.install)}">${t.copy}</button></div>`
     : "";
-  const koHref = REPO_PAGES ? `/${r.repo}/ko/` : `${gh}/blob/main/README.ko.md`;
+  const koHref = local && (!r.site || r.site.ko) ? `/${r.repo}/ko/` : `${gh}/blob/main/README.ko.md`;
   const ko = r.koReadme ? ` · <a href="${koHref}" hreflang="ko">${t.koReadme}</a>` : "";
   return `<li class="repo" id="${r.repo}">
 <h4><a href="${own}">${esc(r.repo)}</a>${badge}</h4>
@@ -560,7 +566,8 @@ export function profileReadme(data, doctrine) {
 
 function sitemap(data, notes = []) {
   const langs = [...new Set(notes.map((n) => n.lang))];
-  const repoPaths = REPO_PAGES ? data.repos.flatMap((r) => repoPages(r).map((p) => p.path)) : [];
+  const listed = (r) => (r.site ? r.site.index : REPO_PAGES);
+  const repoPaths = data.repos.filter(listed).flatMap((r) => repoPages(r).map((p) => p.path));
   const paths = ["/", "/ko/", "/privacy/", "/ko/privacy/", ...repoPaths, ...langs.map((l) => `${prefix(l)}/notes/`), ...notes.map(notePath)];
   const urls = paths.map((p) => `  <url><loc>${data.site.origin}${p}</loc></url>`).join("\n");
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`;
@@ -623,6 +630,7 @@ export async function build({ outDir = join(ROOT, "public"), data, doctrine, not
   if (manifest) {
     const names = new Set(data.repos.map((r) => r.repo));
     for (const r of data.repos) {
+      if (r.site) continue;
       for (const page of repoPages(r)) {
         const md = await readFile(join(contentDir, r.repo, page.file), "utf8");
         const html = rewriteReadme(cleanReadme(marked.parse(md)), r.repo, names);
@@ -640,7 +648,9 @@ export async function build({ outDir = join(ROOT, "public"), data, doctrine, not
   await write("llms.txt", llmsTxt(data, notes));
   await write("skills.json", JSON.stringify(data, null, 2) + "\n");
   await write("sitemap.xml", sitemap(data, notes));
-  await write("robots.txt", `User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: ${data.site.origin}/sitemap.xml\n`);
+  // A landing page that is not ready for search (site.index false) stays out of crawling, as it did on its old address.
+  const unlisted = data.repos.filter((r) => r.site && !r.site.index).map((r) => `Disallow: /${r.repo}/\n`).join("");
+  await write("robots.txt", `User-agent: *\nAllow: /\nDisallow: /api/\n${unlisted}\nSitemap: ${data.site.origin}/sitemap.xml\n`);
   for (const f of ["styles.css", "copy.js", "favicon.svg", "favicon-32.png", "apple-touch-icon.png", "og-en.png", "og-ko.png"]) {
     await copyFile(join(ROOT, "static", f), join(outDir, f));
   }

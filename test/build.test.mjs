@@ -107,7 +107,8 @@ test("the build lists every repo in both languages and in llms.txt", async () =>
     assert.match(ko, /<html lang="ko">/);
     assert.deepEqual(JSON.parse(await readFile(join(out, "skills.json"), "utf8")), source);
     const sitemap = await readFile(join(out, "sitemap.xml"), "utf8");
-    assert.equal(sitemap.match(/<loc>/g).length, 4);
+    // Home and privacy in two languages, plus the landing pages open to search (they exist without a README sync).
+    assert.equal(sitemap.match(/<loc>/g).length, 7);
     for (const page of ["privacy", "subscribed", "subscribe-error", "unsubscribe", "unsubscribed"]) {
       await readFile(join(out, page, "index.html"));
       await readFile(join(out, "ko", page, "index.html"));
