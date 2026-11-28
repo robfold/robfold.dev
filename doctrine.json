@@ -45,12 +45,10 @@
     },
     {
       "n": 2,
-      "status": "building",
+      "status": "shipped",
       "skills": [
+        "solo-agent-guards/decision-ledger",
         "architecture-decisions"
-      ],
-      "unreleased": [
-        "decision-ledger"
       ],
       "en": {
         "title": "Decisions outlive sessions.",
