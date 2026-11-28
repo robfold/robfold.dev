@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { build, validate, validateDoctrine } from "../scripts/build.mjs";
+import { build, validate, validateDoctrine, profileReadme } from "../scripts/build.mjs";
 
 const source = JSON.parse(await readFile(new URL("../skills.json", import.meta.url), "utf8"));
 const doctrine = JSON.parse(await readFile(new URL("../doctrine.json", import.meta.url), "utf8"));
@@ -31,6 +31,17 @@ test("the home page leads with the seven failures and their skills, in both lang
   } finally {
     await rm(out, { recursive: true, force: true });
   }
+});
+
+test("the profile README carries the seven failures and links back to the site", () => {
+  const md = profileReadme(clone(), structuredClone(doctrine));
+  assert.match(md, /\]\(https:\/\/robfold\.dev\/\)/);
+  for (const f of doctrine.failures) {
+    assert.ok(md.includes(`| ${String(f.n).padStart(2, "0")} | ${f.en.title} |`), `row ${f.n}`);
+    for (const s of f.skills) assert.ok(md.includes(`[${s}](https://github.com/robfold/${s})`), `${f.n} ${s}`);
+    for (const s of f.unreleased ?? []) assert.ok(!md.includes(`github.com/robfold/${s})`), `links unreleased ${s}`);
+  }
+  assert.ok(md.includes(`All ${source.repos.length} projects`));
 });
 
 test("fonts are self-hosted with their licenses", async () => {

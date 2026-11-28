@@ -319,6 +319,37 @@ function llmsTxt(data) {
   return lines.join("\n");
 }
 
+// The GitHub profile README (robfold/robfold), generated from the same sources as the site.
+export function profileReadme(data, doctrine) {
+  const origin = data.site.origin;
+  const gh = (s) => `[${s}](https://github.com/robfold/${s})`;
+  const cell = (item) =>
+    [...item.skills.map(gh), ...(item.unreleased ?? []).map((s) => `${s} (${T.en.notPublic})`)].join(", ");
+  const status = (item) => doctrine.statusLabels[item.status].en;
+  const rows = doctrine.failures.map(
+    (f) => `| ${String(f.n).padStart(2, "0")} | ${f.en.title} | ${cell(f)} | ${status(f)} |`,
+  );
+  rows.push(`| + | ${doctrine.korean.en.title} | ${cell(doctrine.korean)} | ${status(doctrine.korean)} |`);
+  return [
+    "## Rob",
+    "",
+    `### ${doctrine.hero.en.title}`,
+    "",
+    doctrine.hero.en.lede,
+    "",
+    `**[robfold.dev](${origin}/)** · [한국어](${origin}/ko/) · [Subscribe](${origin}/#subscribe)`,
+    "",
+    "| | Failure | Skills | Status |",
+    "|---|---|---|---|",
+    ...rows,
+    "",
+    `All ${data.repos.length} projects: [robfold.dev/#projects](${origin}/#projects)`,
+    "",
+    `<sub>Generated from [robfold.dev](https://github.com/robfold/robfold.dev).</sub>`,
+    "",
+  ].join("\n");
+}
+
 function sitemap(data) {
   const paths = ["/", "/ko/", "/privacy/", "/ko/privacy/"];
   const urls = paths.map((p) => `  <url><loc>${data.site.origin}${p}</loc></url>`).join("\n");
