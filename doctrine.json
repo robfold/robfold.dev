@@ -117,10 +117,9 @@
     },
     {
       "n": 6,
-      "status": "building",
-      "skills": [],
-      "unreleased": [
-        "done-checklist"
+      "status": "shipped",
+      "skills": [
+        "solo-agent-guards/done-checklist"
       ],
       "en": {
         "title": "Check before you are asked.",

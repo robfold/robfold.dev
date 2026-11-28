@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { build, validate, validateDoctrine, profileReadme } from "../scripts/build.mjs";
+import { build, validate, validateDoctrine, profileReadme, skillRef } from "../scripts/build.mjs";
 
 const source = JSON.parse(await readFile(new URL("../skills.json", import.meta.url), "utf8"));
 const doctrine = JSON.parse(await readFile(new URL("../doctrine.json", import.meta.url), "utf8"));
@@ -19,7 +19,7 @@ test("the home page leads with the seven failures and their skills, in both lang
       for (const f of doctrine.failures) {
         const at = html.indexOf(`id="failure-${f.n}"`);
         assert.ok(at > 0, `${lang} failure ${f.n}`);
-        for (const s of f.skills) assert.ok(html.includes(`href="https://github.com/robfold/${s}"`), `${lang} ${f.n} ${s}`);
+        for (const s of f.skills) assert.ok(html.includes(`href="${skillRef(s).url}"`), `${lang} ${f.n} ${s}`);
         for (const s of f.unreleased ?? []) assert.ok(!html.includes(`github.com/robfold/${s}"`), `${lang} links unreleased ${s}`);
       }
       assert.ok(html.indexOf('id="failure-7"') < html.indexOf('id="subscribe"'), `${lang} failures come before subscribe`);
@@ -38,7 +38,7 @@ test("the profile README carries the seven failures and links back to the site",
   assert.match(md, /\]\(https:\/\/robfold\.dev\/\)/);
   for (const f of doctrine.failures) {
     assert.ok(md.includes(`| ${String(f.n).padStart(2, "0")} | ${f.en.title} |`), `row ${f.n}`);
-    for (const s of f.skills) assert.ok(md.includes(`[${s}](https://github.com/robfold/${s})`), `${f.n} ${s}`);
+    for (const s of f.skills) assert.ok(md.includes(`[${skillRef(s).label}](${skillRef(s).url})`), `${f.n} ${s}`);
     for (const s of f.unreleased ?? []) assert.ok(!md.includes(`github.com/robfold/${s})`), `links unreleased ${s}`);
   }
   assert.ok(md.includes(`All ${source.repos.length} projects`));
@@ -138,4 +138,15 @@ test("validate rejects reserved, duplicate, and badly grouped repos", () => {
   group.repos[0].group = "nope";
   assert.throws(() => validate(group), /unknown group/);
   assert.doesNotThrow(() => validate(clone()));
+});
+
+test("a skill inside a repo links to its folder, a repo links to the repo", () => {
+  assert.deepEqual(skillRef("ste-ko"), { label: "ste-ko", url: "https://github.com/robfold/ste-ko" });
+  assert.deepEqual(skillRef("solo-agent-guards/done-checklist"), {
+    label: "done-checklist",
+    url: "https://github.com/robfold/solo-agent-guards/tree/main/skills/done-checklist",
+  });
+  const bad = structuredClone(doctrine);
+  bad.failures[5].skills = ["no-such-repo/done-checklist"];
+  assert.throws(() => validateDoctrine(bad, source), /not in skills\.json/);
 });

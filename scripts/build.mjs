@@ -39,7 +39,7 @@ export function validateDoctrine(doctrine, data) {
   for (const item of [...doctrine.failures, doctrine.korean]) {
     const id = item.n ?? "korean";
     if (!statuses.has(item.status)) errors.push(`${id}: unknown status ${item.status}`);
-    for (const s of item.skills) if (!repos.has(s)) errors.push(`${id}: skill ${s} is not in skills.json`);
+    for (const s of item.skills) if (!repos.has(s.split("/")[0])) errors.push(`${id}: skill ${s} is not in skills.json`);
     for (const s of item.unreleased ?? []) if (repos.has(s)) errors.push(`${id}: ${s} is public; move it to skills`);
     for (const lang of ["en", "ko"]) if (!item[lang]?.title || !item[lang]?.rule) errors.push(`${id}: needs ${lang} title and rule`);
   }
@@ -177,8 +177,16 @@ ${install}<p class="links"><a href="${gh}">GitHub</a>${ko}</p>
 </li>`;
 }
 
+// A doctrine skill is either a repo ("ste-ko") or one skill inside a repo ("solo-agent-guards/done-checklist").
+export function skillRef(s) {
+  const [repo, skill] = s.split("/");
+  return skill
+    ? { label: skill, url: `https://github.com/robfold/${repo}/tree/main/skills/${skill}` }
+    : { label: repo, url: `https://github.com/robfold/${repo}` };
+}
+
 const skillLinks = (item, lang) => {
-  const pub = item.skills.map((s) => `<a href="https://github.com/robfold/${s}">${esc(s)}</a>`);
+  const pub = item.skills.map((s) => skillRef(s)).map((r) => `<a href="${r.url}">${esc(r.label)}</a>`);
   const soon = (item.unreleased ?? []).map((s) => `<span class="soon">${esc(s)} <small>(${T[lang].notPublic})</small></span>`);
   return [...pub, ...soon].join(", ");
 };
@@ -322,7 +330,7 @@ function llmsTxt(data) {
 // The GitHub profile README (robfold/robfold), generated from the same sources as the site.
 export function profileReadme(data, doctrine) {
   const origin = data.site.origin;
-  const gh = (s) => `[${s}](https://github.com/robfold/${s})`;
+  const gh = (s) => { const r = skillRef(s); return `[${r.label}](${r.url})`; };
   const cell = (item) =>
     [...item.skills.map(gh), ...(item.unreleased ?? []).map((s) => `${s} (${T.en.notPublic})`)].join(", ");
   const status = (item) => doctrine.statusLabels[item.status].en;
