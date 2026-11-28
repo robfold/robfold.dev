@@ -109,7 +109,7 @@ test("the build lists every repo in both languages and in llms.txt", async () =>
     const sitemap = await readFile(join(out, "sitemap.xml"), "utf8");
     // Home and privacy in two languages, plus the landing pages open to search (they exist without a README sync).
     assert.equal(sitemap.match(/<loc>/g).length, 7);
-    for (const page of ["privacy", "subscribed", "subscribe-error", "unsubscribe", "unsubscribed"]) {
+    for (const page of ["privacy", "subscribed", "subscribe-error", "unsubscribe", "unsubscribed", "confirm", "confirmed", "confirm-error"]) {
       await readFile(join(out, page, "index.html"));
       await readFile(join(out, "ko", page, "index.html"));
     }

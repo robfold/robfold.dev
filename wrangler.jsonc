@@ -23,6 +23,10 @@
   ],
   // Per-IP limit on the subscribe and unsubscribe forms (5 posts a minute per location).
   "ratelimits": [{ "name": "FORM_LIMIT", "namespace_id": "7301", "simple": { "limit": 5, "period": 60 } }],
+  // Cloudflare Email Service. This Worker may send only as rob@robfold.dev; robfold.dev is onboarded as a sending domain.
+  // The confirmation request is the only mail it sends on its own (decided 2026-11-28).
+  "send_email": [{ "name": "EMAIL", "allowed_sender_addresses": ["rob@robfold.dev"] }],
+  // SUBSCRIBE_SECRET (a Worker secret, not in this file) signs the confirm and unsubscribe links.
   "vars": { "ALLOWED_ORIGINS": "https://robfold.dev" },
   "observability": { "enabled": true }
 }
