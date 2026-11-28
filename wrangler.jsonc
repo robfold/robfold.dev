@@ -19,7 +19,7 @@
     "not_found_handling": "404-page"
   },
   "d1_databases": [
-    { "binding": "DB", "database_name": "robfold-dev", "database_id": "PENDING", "migrations_dir": "migrations" }
+    { "binding": "DB", "database_name": "robfold-dev", "database_id": "ef94cc37-acc7-460d-b11e-5d04e2f4cbb0", "migrations_dir": "migrations" }
   ],
   // Per-IP limit on the subscribe and unsubscribe forms (5 posts a minute per location).
   "ratelimits": [{ "name": "FORM_LIMIT", "namespace_id": "7301", "simple": { "limit": 5, "period": 60 } }],
