@@ -29,6 +29,7 @@
   "repos": [
     {
       "repo": "do-the-thing",
+      "site": { "ko": true, "index": true },
       "group": "agent-work",
       "kind": "skill",
       "lang": "en",
@@ -188,6 +189,7 @@
     },
     {
       "repo": "lane-desk",
+      "site": { "ko": false, "index": true },
       "group": "tools",
       "kind": "app",
       "lang": "en",
@@ -198,6 +200,7 @@
     },
     {
       "repo": "ctx-registry",
+      "site": { "ko": true, "index": false },
       "group": "tools",
       "kind": "app",
       "lang": "en",
