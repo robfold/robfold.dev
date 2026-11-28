@@ -31,6 +31,14 @@ function originAllowed(request, env) {
   return allowed.includes(origin);
 }
 
+// At most a few form posts per address per minute. The IP is used only as the counter key, never stored.
+async function overLimit(request, env) {
+  const { success } = await env.FORM_LIMIT.limit({ key: request.headers.get("CF-Connecting-IP") ?? "unknown" });
+  return !success;
+}
+
+const tooMany = () => new Response("Too many requests", { status: 429, headers: { "Retry-After": "60" } });
+
 async function readForm(request) {
   try {
     return await request.formData();
@@ -42,6 +50,7 @@ async function readForm(request) {
 export async function subscribe(request, env) {
   if (request.method !== "POST") return new Response("Method not allowed", { status: 405, headers: { Allow: "POST" } });
   if (!originAllowed(request, env)) return new Response("Forbidden", { status: 403 });
+  if (await overLimit(request, env)) return tooMany();
   const form = await readForm(request);
   const lang = form.get("lang") === "ko" ? "ko" : "en";
   const p = langPrefix(lang);
@@ -61,6 +70,7 @@ export async function subscribe(request, env) {
 export async function unsubscribe(request, env) {
   if (request.method !== "POST") return new Response("Method not allowed", { status: 405, headers: { Allow: "POST" } });
   if (!originAllowed(request, env)) return new Response("Forbidden", { status: 403 });
+  if (await overLimit(request, env)) return tooMany();
   const form = await readForm(request);
   const p = langPrefix(form.get("lang") === "ko" ? "ko" : "en");
   const email = normalizeEmail(form.get("email"));

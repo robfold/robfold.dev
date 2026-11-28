@@ -180,7 +180,7 @@ const PAGES = {
 <h2>What I keep</h2>
 <p>If you subscribe: your email address, the language you picked, when you subscribed, and which version of this notice you agreed to. Nothing else. There are no cookies, analytics, or ads on this site.</p>
 <h2>Why</h2>
-<p>To email you when a new skill, tool, or note ships, and later about things I make.</p>
+<p>To email you when a new skill, tool, or note ships, and later about things I make. Before the first update, I email you once to confirm the address. Until you confirm, you get nothing else.</p>
 <h2>How long</h2>
 <p>Until you unsubscribe. Unsubscribing deletes your address.</p>
 <h2>Where</h2>
@@ -197,7 +197,7 @@ const PAGES = {
 <h2>수집 항목</h2>
 <p>구독하면 이메일 주소, 고른 언어, 구독한 때, 동의한 안내문 판을 보관합니다. 그 밖에는 없습니다. 이 사이트에는 쿠키, 방문 분석, 광고가 없습니다.</p>
 <h2>이용 목적</h2>
-<p>새 스킬, 도구, 글이 나오면 메일로 알리고, 나중에 제가 만드는 것을 알리기 위해서입니다.</p>
+<p>새 스킬, 도구, 글이 나오면 메일로 알리고, 나중에 제가 만드는 것을 알리기 위해서입니다. 첫 소식을 보내기 전에 주소를 확인하는 메일을 한 번 보냅니다. 확인하기 전에는 다른 메일을 보내지 않습니다.</p>
 <h2>보유 기간</h2>
 <p>구독을 해지할 때까지입니다. 해지하면 이메일 주소를 지웁니다.</p>
 <h2>보관 위치</h2>

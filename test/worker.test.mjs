@@ -29,9 +29,10 @@ function fakeDB() {
   };
 }
 
-function env(db = fakeDB()) {
+function env(db = fakeDB(), { limited = false } = {}) {
   return {
     DB: db,
+    FORM_LIMIT: { limit: async () => ({ success: !limited }) },
     ALLOWED_ORIGINS: "https://robfold.dev",
     ASSETS: { fetch: async () => new Response("page", { headers: { "Content-Type": "text/html" } }) },
   };
@@ -96,6 +97,17 @@ test("a post from another site is refused", async () => {
   const res = await worker.fetch(post("/api/subscribe", ok, { origin: "https://evil.example" }), e);
   assert.equal(res.status, 403);
   assert.equal(e.DB.rows.size, 0);
+});
+
+test("over the rate limit, nothing is stored or deleted", async () => {
+  const db = fakeDB();
+  await worker.fetch(post("/api/subscribe", ok), env(db));
+  const limited = env(db, { limited: true });
+  const sub = await worker.fetch(post("/api/subscribe", { ...ok, email: "second@example.com" }), limited);
+  assert.equal(sub.status, 429);
+  const unsub = await worker.fetch(post("/api/unsubscribe", { email: ok.email }), limited);
+  assert.equal(unsub.status, 429);
+  assert.deepEqual([...db.rows.keys()], ["reader@example.com"]);
 });
 
 test("GET on the API is not allowed", async () => {
