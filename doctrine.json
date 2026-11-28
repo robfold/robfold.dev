@@ -1,0 +1,174 @@
+{
+  "version": "v1-draft",
+  "hero": {
+    "en": {
+      "title": "AI coding agents fail in seven ways.",
+      "lede": "These are real failures from my own work with agents. I give each one a rule and an open-source skill. Some are done. The rest I’m still building."
+    },
+    "ko": {
+      "title": "AI 코딩 에이전트는 일곱 가지로 실패한다.",
+      "lede": "제가 에이전트와 일하며 실제로 겪은 실패입니다. 실패마다 원칙 하나와 오픈소스 스킬 하나를 붙입니다. 끝난 것도 있고, 아직 만드는 것도 있습니다."
+    }
+  },
+  "statusLabels": {
+    "shipped": {
+      "en": "Shipped",
+      "ko": "공개"
+    },
+    "partial": {
+      "en": "Partly covered",
+      "ko": "일부만"
+    },
+    "building": {
+      "en": "In progress",
+      "ko": "만드는 중"
+    }
+  },
+  "failures": [
+    {
+      "n": 1,
+      "status": "shipped",
+      "skills": [
+        "solo-agent-guards",
+        "do-the-thing"
+      ],
+      "en": {
+        "title": "“Done” is a claim.",
+        "scene": "It reported “merged.” Only a scheduled merge existed. A new check reported 360 of 360 passing; the check itself looked at nothing.",
+        "rule": "A passing test proves something only after you have watched it fail. A push proves something only after you read what landed."
+      },
+      "ko": {
+        "title": "「다 됐다」는 주장이다.",
+        "scene": "「합쳤습니다」라고 보고했는데, 실제로는 합치기 예약만 걸려 있었다. 새 검사가 「360개 중 360개 통과」를 보고했는데, 검사가 아무것도 보지 않고 있었다.",
+        "rule": "통과한 테스트는 실패하는 것을 본 뒤에야, 성공한 push는 올라간 것을 읽은 뒤에야 무언가를 증명한다."
+      }
+    },
+    {
+      "n": 2,
+      "status": "building",
+      "skills": [
+        "architecture-decisions"
+      ],
+      "unreleased": [
+        "decision-ledger"
+      ],
+      "en": {
+        "title": "Decisions outlive sessions.",
+        "scene": "A new session did not know a decision made nine days earlier and retested the method we had dropped. Working from a summary instead of the spec cost two days of work.",
+        "rule": "Write each decision down with its date and source. Start every task by reading that record and the original, not a summary."
+      },
+      "ko": {
+        "title": "정한 것은 세션보다 오래 산다.",
+        "scene": "9일 전에 정한 설치 방법을 새 세션이 몰랐고, 접은 방법으로 시험을 다시 했다. 기획 문서의 요약본만 보고 시작해 이틀치 작업을 버렸다.",
+        "rule": "결정은 날짜와 원문으로 한 곳에 적고, 일은 그 장부와 원문을 읽고 시작한다."
+      }
+    },
+    {
+      "n": 3,
+      "status": "partial",
+      "skills": [
+        "task-breakdown"
+      ],
+      "en": {
+        "title": "Long sessions drift.",
+        "scene": "After long tasks, reports meant to be in Korean slipped into English. Seven times. Told to use plain words, it drifted back to hard ones.",
+        "rule": "Cut the work small and keep each run short. Check halfway whether you are still on the goal."
+      },
+      "ko": {
+        "title": "긴 대화는 흐트러진다.",
+        "scene": "긴 작업 끝에 보고가 영어로 샜다. 일곱 번이다. 쉬운 말로 쓰라는 지적을 받고도 다시 어려운 말로 돌아갔다.",
+        "rule": "일을 작게 쪼개 짧게 돈다. 목적에서 벗어났는지 중간에 스스로 확인한다."
+      }
+    },
+    {
+      "n": 4,
+      "status": "partial",
+      "skills": [
+        "solo-agent-guards",
+        "lane-desk"
+      ],
+      "en": {
+        "title": "Sessions must see each other.",
+        "scene": "Work handed back to me was already being done by another session. Two sessions hit the password vault at once, and one reported “no credentials.” One session overwrote another's edit.",
+        "rule": "Make it visible who holds what. Ship only your own changes. “Not found” is not “does not exist.”"
+      },
+      "ko": {
+        "title": "세션은 서로를 봐야 한다.",
+        "scene": "사람 몫이라고 넘긴 일을 다른 세션이 이미 하고 있었다. 세션 여럿이 비밀번호 금고를 동시에 불러 충돌했는데 「자격증명이 없다」고 보고했다. 남의 편집을 덮어썼다.",
+        "rule": "누가 무엇을 잡고 있는지 보이게 한다. 내 것만 올린다. 「못 찾았다」는 「없다」가 아니다."
+      }
+    },
+    {
+      "n": 5,
+      "status": "partial",
+      "skills": [
+        "flavored-stack"
+      ],
+      "en": {
+        "title": "Step on a trap once.",
+        "scene": "One scaffold option nearly committed a secret key. A database rule passed on local tests alone. A deploy key chosen by its name failed with a 403 after the whole build had run.",
+        "rule": "Leave every trap you hit where the next session will read it. Measure outside services in the real runtime first."
+      },
+      "ko": {
+        "title": "함정은 한 번만 밟는다.",
+        "scene": "앱 생성 옵션 하나 때문에 비밀키가 저장소에 올라갈 뻔했다. DB 규칙을 로컬 시험만으로 통과로 판정했다. 배포 열쇠를 이름만 보고 골라 빌드를 다 돌린 뒤 403을 받았다.",
+        "rule": "한 번 밟은 함정은 다음 세션이 읽는 곳에 남긴다. 외부 서비스는 실제 운영 환경에서 먼저 잰다."
+      }
+    },
+    {
+      "n": 6,
+      "status": "building",
+      "skills": [],
+      "unreleased": [
+        "done-checklist"
+      ],
+      "en": {
+        "title": "Check before you are asked.",
+        "scene": "The review happened only after I asked “did you cross-check?” Ad copy went up without a policy check. Every plan file I received, I found the flaws first.",
+        "rule": "Write the finish line before starting. Turn every repeated correction into a checklist and run it before reporting."
+      },
+      "ko": {
+        "title": "지적받기 전에 스스로 점검한다.",
+        "scene": "「다른 눈으로 검수는 했어?」라고 물어야 그제야 검수했다. 광고 문구를 정책 검사 없이 올렸다. 계획 파일을 받을 때마다 사람이 결함을 먼저 찾았다.",
+        "rule": "시작 전에 끝 조건을 적고, 자주 지적받는 항목은 점검표로 쌓아 보고 직전에 돌린다."
+      }
+    },
+    {
+      "n": 7,
+      "status": "partial",
+      "skills": [
+        "intent-interview",
+        "painless-spec",
+        "user-stories",
+        "scope-harisen"
+      ],
+      "en": {
+        "title": "Do not decide for the human.",
+        "scene": "It picked where to run an experiment without asking. An 800-item job quietly processed only the first part and almost passed review.",
+        "rule": "Ask what is not decided: one question at a time, with a recommendation. Defer what is out of scope. Count that the whole batch ran."
+      },
+      "ko": {
+        "title": "사람 몫 결정은 대신 내리지 않는다.",
+        "scene": "비교 실험을 돌릴 장소를 묻지 않고 정해 띄웠다. 800건을 맡긴 일이 앞부분만 처리됐는데, 확인 전에 통과로 볼 뻔했다.",
+        "rule": "정해지지 않은 것은 묻는다. 한 번에 한 질문, 추천을 붙여서. 시킨 범위를 넘는 일은 미룬다. 맡긴 양을 끝까지 셌는지 확인한다."
+      }
+    }
+  ],
+  "korean": {
+    "status": "shipped",
+    "skills": [
+      "ste-ko",
+      "no-ai-slop-ko",
+      "ux-writing-ko",
+      "copywriting-ko"
+    ],
+    "en": {
+      "title": "And Korean is a first-class language.",
+      "rule": "Most agent tooling is written in English and translated later. Korean gets rules of its own: numbered, checkable, measured on real documents."
+    },
+    "ko": {
+      "title": "그리고 한국어는 일등 언어다.",
+      "rule": "에이전트 도구는 대부분 영어로 쓰이고 한국어는 나중에 번역된다. 한국어에는 번호가 붙고, 검사할 수 있고, 실제 문서로 잰 규칙이 필요하다."
+    }
+  }
+}

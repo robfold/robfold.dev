@@ -3,10 +3,61 @@ import assert from "node:assert/strict";
 import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { build, validate } from "../scripts/build.mjs";
+import { build, validate, validateDoctrine } from "../scripts/build.mjs";
 
 const source = JSON.parse(await readFile(new URL("../skills.json", import.meta.url), "utf8"));
+const doctrine = JSON.parse(await readFile(new URL("../doctrine.json", import.meta.url), "utf8"));
 const clone = () => structuredClone(source);
+
+test("the home page leads with the seven failures and their skills, in both languages", async () => {
+  const out = await mkdtemp(join(tmpdir(), "robfold-build-"));
+  try {
+    await build({ outDir: out, data: clone() });
+    for (const [file, lang] of [["index.html", "en"], [join("ko", "index.html"), "ko"]]) {
+      const html = await readFile(join(out, file), "utf8");
+      assert.ok(html.indexOf(`<h1>${doctrine.hero[lang].title}</h1>`) > 0, `${lang} hero`);
+      for (const f of doctrine.failures) {
+        const at = html.indexOf(`id="failure-${f.n}"`);
+        assert.ok(at > 0, `${lang} failure ${f.n}`);
+        for (const s of f.skills) assert.ok(html.includes(`href="https://github.com/robfold/${s}"`), `${lang} ${f.n} ${s}`);
+        for (const s of f.unreleased ?? []) assert.ok(!html.includes(`github.com/robfold/${s}"`), `${lang} links unreleased ${s}`);
+      }
+      assert.ok(html.indexOf('id="failure-7"') < html.indexOf('id="subscribe"'), `${lang} failures come before subscribe`);
+      assert.ok(html.includes('id="korean"'), `${lang} korean`);
+    }
+  } finally {
+    await rm(out, { recursive: true, force: true });
+  }
+});
+
+test("fonts are self-hosted with their licenses", async () => {
+  const out = await mkdtemp(join(tmpdir(), "robfold-build-"));
+  try {
+    await build({ outDir: out, data: clone() });
+    await readFile(join(out, "fonts", "bricolage-grotesque-latin-wght.woff2"));
+    await readFile(join(out, "fonts", "bricolage-grotesque-LICENSE.txt"));
+    const pret = await readFile(join(out, "fonts", "pretendard", "LICENSE.txt"), "utf8");
+    assert.match(pret, /Pretendard/);
+    assert.match(pret, /SIL OPEN FONT LICENSE/i);
+    const css = await readFile(join(out, "fonts", "pretendard", "pretendardvariable-dynamic-subset.css"), "utf8");
+    assert.doesNotMatch(css, /url\(\s*['"]?https?:/, "font files must load from this site, not a remote server");
+  } finally {
+    await rm(out, { recursive: true, force: true });
+  }
+});
+
+test("validateDoctrine rejects unknown skills, renumbering, and public skills marked unreleased", () => {
+  const unknown = structuredClone(doctrine);
+  unknown.failures[0].skills = ["no-such-repo"];
+  assert.throws(() => validateDoctrine(unknown, source), /not in skills\.json/);
+  const order = structuredClone(doctrine);
+  order.failures[1].n = 9;
+  assert.throws(() => validateDoctrine(order, source), /numbered 1\.\.7/);
+  const pub = structuredClone(doctrine);
+  pub.failures[1].unreleased = ["ste-ko"];
+  assert.throws(() => validateDoctrine(pub, source), /is public/);
+  assert.doesNotThrow(() => validateDoctrine(structuredClone(doctrine), source));
+});
 
 test("the build lists every repo in both languages and in llms.txt", async () => {
   const out = await mkdtemp(join(tmpdir(), "robfold-build-"));

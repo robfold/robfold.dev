@@ -1,5 +1,5 @@
 // Builds the static site in ./public from skills.json, the single source of truth.
-import { mkdir, readFile, writeFile, copyFile, rm } from "node:fs/promises";
+import { mkdir, readFile, writeFile, copyFile, cp, rm } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -30,6 +30,22 @@ export function validate(data) {
   if (errors.length) throw new Error(`skills.json is invalid:\n${errors.join("\n")}`);
 }
 
+export function validateDoctrine(doctrine, data) {
+  const errors = [];
+  const repos = new Set(data.repos.map((r) => r.repo));
+  const statuses = new Set(Object.keys(doctrine.statusLabels));
+  const ns = doctrine.failures.map((f) => f.n);
+  if (ns.join(",") !== "1,2,3,4,5,6,7") errors.push(`failures must be numbered 1..7, got ${ns.join(",")}`);
+  for (const item of [...doctrine.failures, doctrine.korean]) {
+    const id = item.n ?? "korean";
+    if (!statuses.has(item.status)) errors.push(`${id}: unknown status ${item.status}`);
+    for (const s of item.skills) if (!repos.has(s)) errors.push(`${id}: skill ${s} is not in skills.json`);
+    for (const s of item.unreleased ?? []) if (repos.has(s)) errors.push(`${id}: ${s} is public; move it to skills`);
+    for (const lang of ["en", "ko"]) if (!item[lang]?.title || !item[lang]?.rule) errors.push(`${id}: needs ${lang} title and rule`);
+  }
+  if (errors.length) throw new Error(`doctrine.json is invalid:\n${errors.join("\n")}`);
+}
+
 const esc = (s) =>
   String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
@@ -50,6 +66,12 @@ const T = {
     koReadme: "한국어",
     privacy: "Privacy",
     unsubscribe: "Unsubscribe",
+    subscribeLink: "Subscribe",
+    projects: "All projects",
+    cta: "Get the next fix when it ships.",
+    ctaSub: "I email you when a new skill is ready. Unsubscribe any time.",
+    notPublic: "not public yet",
+    fixedBy: "Skills",
   },
   ko: {
     home: "/ko/",
@@ -67,6 +89,12 @@ const T = {
     koReadme: "한국어 문서",
     privacy: "개인정보 안내",
     unsubscribe: "구독 해지",
+    subscribeLink: "구독",
+    projects: "전체 프로젝트",
+    cta: "다음 해결책이 나오면 받아 보세요.",
+    ctaSub: "새 스킬이 준비되면 메일로 알려 드립니다. 언제든 해지할 수 있습니다.",
+    notPublic: "아직 비공개",
+    fixedBy: "스킬",
   },
 };
 
@@ -94,6 +122,8 @@ function layout({ lang, path, title, description, body, data }) {
 <meta property="og:url" content="${origin}${path}">
 <meta property="og:type" content="website">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/bricolage-grotesque-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/fonts/pretendard/pretendardvariable-dynamic-subset.css">
 <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
@@ -141,33 +171,66 @@ function repoItem(r, lang) {
     : "";
   const ko = r.koReadme ? ` · <a href="${gh}/blob/main/README.ko.md" hreflang="ko">${t.koReadme}</a>` : "";
   return `<li class="repo" id="${r.repo}">
-<h3><a href="${gh}">${esc(r.repo)}</a>${badge}</h3>
+<h4><a href="${gh}">${esc(r.repo)}</a>${badge}</h4>
 <p>${esc(r[lang])}</p>
 ${install}<p class="links"><a href="${gh}">GitHub</a>${ko}</p>
 </li>`;
 }
 
-function homePage(data, lang) {
+const skillLinks = (item, lang) => {
+  const pub = item.skills.map((s) => `<a href="https://github.com/robfold/${s}">${esc(s)}</a>`);
+  const soon = (item.unreleased ?? []).map((s) => `<span class="soon">${esc(s)} <small>(${T[lang].notPublic})</small></span>`);
+  return [...pub, ...soon].join(", ");
+};
+
+function failureItem(item, doctrine, lang, num) {
+  const c = item[lang];
+  const label = doctrine.statusLabels[item.status][lang];
+  const scene = c.scene ? `<p class="scene">${esc(c.scene)}</p>` : "";
+  return `<li class="failure" id="${item.n ? `failure-${item.n}` : "korean"}">
+<span class="num" aria-hidden="true">${num}</span>
+<div class="failure-body">
+<h2>${esc(c.title)}</h2>
+${scene}<p class="rule">${esc(c.rule)}</p>
+<p class="fix"><span class="status status-${item.status}">${esc(label)}</span><span class="fix-skills">${skillLinks(item, lang)}</span></p>
+</div>
+</li>`;
+}
+
+function homePage(data, doctrine, lang) {
   const t = T[lang];
+  const hero = doctrine.hero[lang];
+  const failures = doctrine.failures.map((f) => failureItem(f, doctrine, lang, String(f.n).padStart(2, "0"))).join("\n");
   const groups = data.groups
     .map((g) => {
       const items = data.repos.filter((r) => r.group === g.id);
       if (!items.length) return "";
-      return `<section class="group" id="${g.id}">
-<h2>${esc(g[lang])}</h2>
+      return `<div class="group" id="${g.id}">
+<h3>${esc(g[lang])}</h3>
 <ul class="repos">
 ${items.map((r) => repoItem(r, lang)).join("\n")}
 </ul>
-</section>`;
+</div>`;
     })
     .join("\n");
-  const body = `<section class="intro">
-<h1>Rob</h1>
-<p class="lede">${t.lede}</p>
-<p>${t.intro}</p>
+  const body = `<section class="hero">
+<h1>${esc(hero.title)}</h1>
+<p class="lede">${esc(hero.lede)}</p>
+<p class="hero-links"><a href="#subscribe">${t.subscribeLink}</a><a href="#projects">${t.projects}</a></p>
+</section>
+<ol class="failures">
+${failures}
+${failureItem(doctrine.korean, doctrine, lang, "+")}
+</ol>
+<section class="cta" id="subscribe">
+<h2>${t.cta}</h2>
+<p>${t.ctaSub}</p>
 ${subscribeForm(lang)}
 </section>
-${groups}`;
+<section class="projects" id="projects">
+<h2>${t.projects}</h2>
+${groups}
+</section>`;
   return layout({ lang, path: t.home, title: t.title, description: t.description, body, data });
 }
 
@@ -262,9 +325,27 @@ function sitemap(data) {
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`;
 }
 
-export async function build({ outDir = join(ROOT, "public"), data } = {}) {
+// Fonts are self-hosted so visitors' browsers never call a third-party font server (see the privacy page).
+async function copyFonts(outDir) {
+  const nm = join(ROOT, "node_modules");
+  const pret = join(nm, "pretendard", "dist", "web", "variable");
+  const pretOut = join(outDir, "fonts", "pretendard");
+  await cp(join(pret, "woff2-dynamic-subset"), join(pretOut, "woff2-dynamic-subset"), { recursive: true });
+  await copyFile(join(pret, "pretendardvariable-dynamic-subset.css"), join(pretOut, "pretendardvariable-dynamic-subset.css"));
+  const bri = join(nm, "@fontsource-variable", "bricolage-grotesque");
+  // The pretendard package ships its notice only in the CSS header; the OFL 1.1 body is the same text Bricolage ships.
+  const ofl = await readFile(join(bri, "LICENSE"), "utf8");
+  const oflBody = ofl.slice(ofl.indexOf("This Font Software is licensed"));
+  await writeFile(join(pretOut, "LICENSE.txt"), `Copyright (c) 2021 Kil Hyung-jin, with Reserved Font Name Pretendard.\nhttps://github.com/orioncactus/pretendard\n\n${oflBody}`);
+  await copyFile(join(bri, "files", "bricolage-grotesque-latin-wght-normal.woff2"), join(outDir, "fonts", "bricolage-grotesque-latin-wght.woff2"));
+  await copyFile(join(bri, "LICENSE"), join(outDir, "fonts", "bricolage-grotesque-LICENSE.txt"));
+}
+
+export async function build({ outDir = join(ROOT, "public"), data, doctrine } = {}) {
   data ??= JSON.parse(await readFile(join(ROOT, "skills.json"), "utf8"));
+  doctrine ??= JSON.parse(await readFile(join(ROOT, "doctrine.json"), "utf8"));
   validate(data);
+  validateDoctrine(doctrine, data);
   await rm(outDir, { recursive: true, force: true });
   const write = async (rel, content) => {
     const file = join(outDir, rel);
@@ -272,7 +353,7 @@ export async function build({ outDir = join(ROOT, "public"), data } = {}) {
     await writeFile(file, content);
   };
   for (const lang of ["en", "ko"]) {
-    await write(`${prefix(lang).slice(1)}/index.html`.replace(/^\//, ""), homePage(data, lang));
+    await write(`${prefix(lang).slice(1)}/index.html`.replace(/^\//, ""), homePage(data, doctrine, lang));
     for (const [slug, page] of Object.entries(PAGES)) {
       const p = page[lang];
       const path = `${prefix(lang)}/${slug}/`;
@@ -285,6 +366,7 @@ export async function build({ outDir = join(ROOT, "public"), data } = {}) {
   await write("sitemap.xml", sitemap(data));
   await write("robots.txt", `User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: ${data.site.origin}/sitemap.xml\n`);
   for (const f of ["styles.css", "copy.js", "favicon.svg"]) await copyFile(join(ROOT, "static", f), join(outDir, f));
+  await copyFonts(outDir);
   return outDir;
 }
 
