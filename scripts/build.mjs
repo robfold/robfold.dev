@@ -121,7 +121,13 @@ function layout({ lang, path, title, description, body, data }) {
 <meta property="og:description" content="${esc(description)}">
 <meta property="og:url" content="${origin}${path}">
 <meta property="og:type" content="website">
+<meta property="og:image" content="${origin}/og-${lang}.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" href="/fonts/bricolage-grotesque-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/fonts/pretendard/pretendardvariable-dynamic-subset.css">
 <link rel="stylesheet" href="/styles.css">
@@ -404,7 +410,9 @@ export async function build({ outDir = join(ROOT, "public"), data, doctrine } = 
   await write("skills.json", JSON.stringify(data, null, 2) + "\n");
   await write("sitemap.xml", sitemap(data));
   await write("robots.txt", `User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: ${data.site.origin}/sitemap.xml\n`);
-  for (const f of ["styles.css", "copy.js", "favicon.svg"]) await copyFile(join(ROOT, "static", f), join(outDir, f));
+  for (const f of ["styles.css", "copy.js", "favicon.svg", "favicon-32.png", "apple-touch-icon.png", "og-en.png", "og-ko.png"]) {
+    await copyFile(join(ROOT, "static", f), join(outDir, f));
+  }
   await copyFonts(outDir);
   return outDir;
 }

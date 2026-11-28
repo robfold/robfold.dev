@@ -44,6 +44,21 @@ test("the profile README carries the seven failures and links back to the site",
   assert.ok(md.includes(`All ${source.repos.length} projects`));
 });
 
+test("every page carries the R. mark icons and a link-preview image in its language", async () => {
+  const out = await mkdtemp(join(tmpdir(), "robfold-build-"));
+  try {
+    await build({ outDir: out, data: clone() });
+    for (const f of ["favicon.svg", "favicon-32.png", "apple-touch-icon.png", "og-en.png", "og-ko.png"]) await readFile(join(out, f));
+    for (const [file, lang] of [["index.html", "en"], [join("ko", "index.html"), "ko"], [join("privacy", "index.html"), "en"], [join("ko", "privacy", "index.html"), "ko"]]) {
+      const html = await readFile(join(out, file), "utf8");
+      assert.ok(html.includes(`<meta property="og:image" content="https://robfold.dev/og-${lang}.png">`), `${file} og:image`);
+      assert.ok(html.includes('<link rel="apple-touch-icon" href="/apple-touch-icon.png">'), `${file} touch icon`);
+    }
+  } finally {
+    await rm(out, { recursive: true, force: true });
+  }
+});
+
 test("fonts are self-hosted with their licenses", async () => {
   const out = await mkdtemp(join(tmpdir(), "robfold-build-"));
   try {
