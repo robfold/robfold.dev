@@ -15,6 +15,50 @@ function withSecurityHeaders(response) {
   return res;
 }
 
+// Search-engine ownership checks. The values live in the Worker's settings, not in this repo.
+// They add no cookies and no tracking; the site stays as the privacy notice describes it.
+const VERIFY_META = [
+  ["GOOGLE_SITE_VERIFICATION", "google-site-verification"],
+  ["BING_SITE_VERIFICATION", "msvalidate.01"],
+  ["NAVER_SITE_VERIFICATION", "naver-site-verification"],
+];
+const escapeAttr = (s) => String(s).replace(/[&"<>]/g, (c) => ({ "&": "&amp;", '"': "&quot;", "<": "&lt;", ">": "&gt;" })[c]);
+
+export function verificationTags(env) {
+  return VERIFY_META.filter(([key]) => env[key])
+    .map(([key, name]) => `<meta name="${name}" content="${escapeAttr(env[key])}">`)
+    .join("");
+}
+
+// One extra robots.txt line for Daum Webmaster Tools: a single comment line, nothing else.
+export function robotsExtraLine(env) {
+  const line = String(env.DAUM_ROBOTS_LINE ?? "").trim();
+  return line.startsWith("#") && !/[\r\n]/.test(line) ? line : "";
+}
+
+// A changed body needs fresh length and validator headers.
+function replaceBody(response, body) {
+  const headers = new Headers(response.headers);
+  headers.delete("Content-Length");
+  headers.delete("ETag");
+  return new Response(body, { status: response.status, statusText: response.statusText, headers });
+}
+
+async function withSearchVerification(url, response, env) {
+  const type = response.headers.get("Content-Type") ?? "";
+  if (response.status === 200 && url.pathname === "/" && type.includes("text/html")) {
+    const tags = verificationTags(env);
+    if (!tags) return response;
+    return replaceBody(response, (await response.text()).replace(/<head>/i, (head) => head + tags));
+  }
+  if (response.status === 200 && url.pathname === "/robots.txt" && type.includes("text/plain")) {
+    const line = robotsExtraLine(env);
+    if (!line) return response;
+    return replaceBody(response, (await response.text()).replace(/\s*$/, "\n") + line + "\n");
+  }
+  return response;
+}
+
 const redirect = (location, status = 303) => new Response(null, { status, headers: { Location: location } });
 const langPrefix = (lang) => (lang === "ko" ? "/ko" : "");
 
@@ -89,7 +133,10 @@ export default {
     if (url.pathname === "/api/subscribe") response = await subscribe(request, env);
     else if (url.pathname === "/api/unsubscribe") response = await unsubscribe(request, env);
     else if (url.pathname.startsWith("/api/")) response = new Response("Not found", { status: 404 });
-    else response = await env.ASSETS.fetch(request);
+    else if (env.INDEXNOW_KEY && url.pathname === `/${env.INDEXNOW_KEY}.txt`) {
+      // IndexNow key file: proves to search engines that this host sends the change notices.
+      response = new Response(env.INDEXNOW_KEY, { headers: { "Content-Type": "text/plain; charset=utf-8" } });
+    } else response = await withSearchVerification(url, await env.ASSETS.fetch(request), env);
     return withSecurityHeaders(response);
   },
 };
