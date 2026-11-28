@@ -23,7 +23,10 @@ test("the home page leads with the seven failures and their skills, in both lang
         for (const s of f.unreleased ?? []) assert.ok(!html.includes(`github.com/robfold/${s}"`), `${lang} links unreleased ${s}`);
       }
       assert.ok(html.indexOf('id="failure-7"') < html.indexOf('id="subscribe"'), `${lang} failures come before subscribe`);
-      assert.ok(html.includes('id="korean"'), `${lang} korean`);
+      assert.ok(html.includes('id="failure-korean"'), `${lang} korean`);
+      const ids = [...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]);
+      const dupes = ids.filter((id, i) => ids.indexOf(id) !== i);
+      assert.deepEqual(dupes, [], `${lang} duplicate ids`);
     }
   } finally {
     await rm(out, { recursive: true, force: true });

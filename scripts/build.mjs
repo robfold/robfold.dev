@@ -150,7 +150,7 @@ ${body}
 function subscribeForm(lang) {
   const t = T[lang];
   const p = prefix(lang);
-  return `<form id="subscribe" class="subscribe" method="post" action="/api/subscribe">
+  return `<form id="subscribe-form" class="subscribe" method="post" action="/api/subscribe">
 <input type="hidden" name="lang" value="${lang}">
 <label for="email">${t.email}</label>
 <div class="row"><input id="email" name="email" type="email" required maxlength="254" autocomplete="email" placeholder="you@example.com"><button type="submit">${t.subscribe}</button></div>
@@ -187,7 +187,7 @@ function failureItem(item, doctrine, lang, num) {
   const c = item[lang];
   const label = doctrine.statusLabels[item.status][lang];
   const scene = c.scene ? `<p class="scene">${esc(c.scene)}</p>` : "";
-  return `<li class="failure" id="${item.n ? `failure-${item.n}` : "korean"}">
+  return `<li class="failure" id="${item.n ? `failure-${item.n}` : "failure-korean"}">
 <span class="num" aria-hidden="true">${num}</span>
 <div class="failure-body">
 <h2>${esc(c.title)}</h2>
