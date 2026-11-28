@@ -3,8 +3,8 @@ import assert from "node:assert/strict";
 import { mkdtemp, mkdir, readFile, rm, writeFile, access } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { build } from "../scripts/build.mjs";
-import { imagePaths } from "../scripts/sync-readmes.mjs";
+import { build, cleanReadme } from "../scripts/build.mjs";
+import { imagePaths, isRasterImage } from "../scripts/sync-readmes.mjs";
 
 const source = JSON.parse(await readFile(new URL("../skills.json", import.meta.url), "utf8"));
 const exists = (p) => access(p).then(() => true, () => false);
@@ -75,7 +75,26 @@ test("a build with a stale sync (a repo missing) stops instead of shipping a hol
   }, { drop: "lane-desk" });
 });
 
-test("imagePaths finds relative images in markdown and HTML, and nothing else", () => {
-  const md = `![a](assets/a.png) ![b](./b.gif "t") ![c](https://x.test/c.png) ![d](/d.png) ![e](../e.png)\n<img src="assets/f.png"> <IMG alt="" SRC='g.svg'>`;
-  assert.deepEqual(imagePaths(md).sort(), ["assets/a.png", "assets/f.png", "b.gif", "g.svg"]);
+test("imagePaths finds relative raster images in markdown and HTML, and nothing else", () => {
+  const md = `![a](assets/a.png) ![b](./b.gif "t") ![c](https://x.test/c.png) ![d](/d.png) ![e](../e.png)\n<img src="assets/f.JPG"> <IMG alt="" SRC='g.svg'> <img src="x.js"> ![h](h.html)`;
+  assert.deepEqual(imagePaths(md).sort(), ["assets/a.png", "assets/f.JPG", "b.gif"]);
+});
+
+test("isRasterImage accepts PNG, JPEG, GIF, and WebP bytes and refuses SVG", () => {
+  const png = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0]);
+  const jpg = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0, 0, 0, 0, 0, 0, 0, 0]);
+  const gif = Buffer.from("GIF89a\0\0\0\0\0\0");
+  const webp = Buffer.from("RIFF\0\0\0\0WEBP");
+  const svg = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>');
+  for (const b of [png, jpg, gif, webp]) assert.equal(isRasterImage(b), true);
+  assert.equal(isRasterImage(svg), false);
+});
+
+test("cleanReadme drops scripts, event handlers, frames, forms, and javascript: links", () => {
+  const dirty = `<p>ok <a href="javascript:alert(1)">x</a> <a href="https://a.test/">y</a> <a href="skills/z.md">z</a></p>
+<script>alert(1)</script><img src="assets/a.png" onerror="alert(1)" alt="a"><iframe src="https://e.test"></iframe>
+<form action="/api/unsubscribe"><input name="email"></form><style>body{}</style><table><tr><td align="right">t</td></tr></table>`;
+  const clean = cleanReadme(dirty);
+  for (const bad of ["<script", "onerror", "javascript:", "<iframe", "<form", "<input", "<style"]) assert.ok(!clean.includes(bad), bad);
+  for (const good of ['href="https://a.test/"', 'href="skills/z.md"', 'src="assets/a.png"', 'alt="a"', "<table>", 'align="right"']) assert.ok(clean.includes(good), good);
 });

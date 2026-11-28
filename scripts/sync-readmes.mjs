@@ -9,7 +9,16 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const OUT = join(ROOT, "content", "repos");
 const raw = (repo, path) => `https://raw.githubusercontent.com/robfold/${repo}/HEAD/${path}`;
 
-// Relative image paths a README uses, in markdown or raw HTML.
+// Only raster images are copied to this site. SVG, HTML, or script files would run in this site's origin.
+const RASTER = /\.(png|jpe?g|gif|webp|avif)$/i;
+export function isRasterImage(bytes) {
+  const b = bytes.subarray(0, 12);
+  const ascii = (from, to) => String.fromCharCode(...b.subarray(from, to));
+  return (b[0] === 0x89 && ascii(1, 4) === "PNG") || (b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) ||
+    ascii(0, 4) === "GIF8" || (ascii(0, 4) === "RIFF" && ascii(8, 12) === "WEBP") || ascii(4, 12).startsWith("ftypavi");
+}
+
+// Relative raster image paths a README uses, in markdown or raw HTML.
 export function imagePaths(markdown) {
   const found = new Set();
   for (const m of markdown.matchAll(/!\[[^\]]*\]\(\s*<?([^)\s>]+)>?(?:\s+"[^"]*")?\s*\)/g)) found.add(m[1]);
@@ -17,7 +26,7 @@ export function imagePaths(markdown) {
   return [...found]
     .filter((p) => !/^[a-z][a-z0-9+.-]*:/i.test(p) && !p.startsWith("/") && !p.startsWith("#"))
     .map((p) => posix.normalize(p.replace(/^\.\//, "")))
-    .filter((p) => !p.startsWith(".."));
+    .filter((p) => !p.startsWith("..") && RASTER.test(p));
 }
 
 async function get(url, binary = false) {
@@ -40,7 +49,9 @@ export async function sync() {
     for (const img of images) {
       const dest = join(dir, "files", img);
       await mkdir(dirname(dest), { recursive: true });
-      await writeFile(dest, await get(raw(r.repo, img), true));
+      const bytes = await get(raw(r.repo, img), true);
+      if (!isRasterImage(bytes)) throw new Error(`${r.repo}/${img} is not a raster image; refusing to host it`);
+      await writeFile(dest, bytes);
     }
     manifest.repos[r.repo] = { readmes: Object.keys(files), images };
     console.log(`${r.repo}: ${Object.keys(files).join(", ")}${images.length ? `, ${images.length} image(s)` : ""}`);

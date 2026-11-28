@@ -2,6 +2,7 @@
 import { mkdir, readFile, writeFile, copyFile, cp, rm, readdir } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { marked } from "marked";
+import sanitizeHtml from "sanitize-html";
 import { dirname, join, posix } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -205,6 +206,18 @@ function repoItem(r, lang) {
 <p>${esc(r[lang])}</p>
 ${install}<p class="links"><a href="${gh}">GitHub</a>${ko}</p>
 </li>`;
+}
+
+// README HTML comes from other repositories, so only an allowlist survives: no scripts, styles, frames,
+// forms, or event attributes, and only http, https, mailto, or relative URLs. CSP is the second wall.
+export function cleanReadme(html) {
+  return sanitizeHtml(html, {
+    allowedTags: [...new Set([...sanitizeHtml.defaults.allowedTags, "img", "h1", "h2", "details", "summary", "sub", "sup", "picture", "source"])],
+    allowedAttributes: { a: ["href", "name", "title"], img: ["src", "alt", "title", "width", "height"], source: ["srcset", "media", "type"], th: ["align"], td: ["align"], "*": ["id"] },
+    allowedSchemes: ["http", "https", "mailto"],
+    allowedSchemesByTag: {},
+    allowProtocolRelative: false,
+  });
 }
 
 // Rewrite a rendered README for its page on this site: relative links and images, the README language
@@ -612,7 +625,7 @@ export async function build({ outDir = join(ROOT, "public"), data, doctrine, not
     for (const r of data.repos) {
       for (const page of repoPages(r)) {
         const md = await readFile(join(contentDir, r.repo, page.file), "utf8");
-        const html = rewriteReadme(marked.parse(md), r.repo, names);
+        const html = rewriteReadme(cleanReadme(marked.parse(md)), r.repo, names);
         await write(`${page.path.slice(1)}index.html`, repoPage(r, page, html, data));
       }
       for (const img of manifest.repos[r.repo].images) {
