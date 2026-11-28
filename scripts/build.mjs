@@ -450,11 +450,12 @@ const PAGES = {
       body: `<h1>Privacy</h1>
 <p>Subscribing is optional. Everything on this site works without it.</p>
 <h2>What I keep</h2>
-<p>If you subscribe: your email address, the language you picked, when you subscribed, which version of this notice you agreed to, when I sent the confirmation email, and when you confirmed. Nothing else. There are no cookies, analytics, or ads on this site.</p>
+<p>If you subscribe: your email address, the language you picked, when you subscribed, which version of this notice you agreed to, and when you confirmed. Nothing else. There are no cookies, analytics, or ads on this site.</p>
 <h2>Why</h2>
 <p>To email you when a new skill, tool, or note ships, and later about things I make. Before the first update, I email you once to confirm the address. Until you confirm, you get nothing else.</p>
 <h2>How long</h2>
 <p>Until you unsubscribe. Unsubscribing deletes your address.</p>
+<p>One exception: after a confirmation email goes out, a scrambled form of the address is kept for one day, even if you unsubscribe, so that this form cannot be used to flood someone's inbox. It cannot be turned back into the address, and it is deleted after a day.</p>
 <h2>Where</h2>
 <p>In a database on Cloudflare, which also serves this site. Emails go out through Cloudflare's email service. Like any web host, Cloudflare processes request logs to run the site. I do not sell or share the list.</p>
 <h2>Your choice</h2>
@@ -467,11 +468,12 @@ const PAGES = {
       body: `<h1>개인정보 안내</h1>
 <p>구독은 선택입니다. 구독하지 않아도 이 사이트의 모든 것을 쓸 수 있습니다.</p>
 <h2>수집 항목</h2>
-<p>구독하면 이메일 주소, 고른 언어, 구독한 때, 동의한 안내문 판, 확인 메일을 보낸 때, 확인한 때를 보관합니다. 그 밖에는 없습니다. 이 사이트에는 쿠키, 방문 분석, 광고가 없습니다.</p>
+<p>구독하면 이메일 주소, 고른 언어, 구독한 때, 동의한 안내문 판, 확인한 때를 보관합니다. 그 밖에는 없습니다. 이 사이트에는 쿠키, 방문 분석, 광고가 없습니다.</p>
 <h2>이용 목적</h2>
 <p>새 스킬, 도구, 글이 나오면 메일로 알리고, 나중에 제가 만드는 것을 알리기 위해서입니다. 첫 소식을 보내기 전에 주소를 확인하는 메일을 한 번 보냅니다. 확인하기 전에는 다른 메일을 보내지 않습니다.</p>
 <h2>보유 기간</h2>
 <p>구독을 해지할 때까지입니다. 해지하면 이메일 주소를 지웁니다.</p>
+<p>예외가 하나 있습니다. 확인 메일을 보내면, 해지하더라도 주소를 알아볼 수 없게 뒤섞은 값을 하루 동안 남깁니다. 이 폼으로 남의 메일함에 메일을 쏟아붓지 못하게 하려는 것입니다. 이 값으로는 주소를 되살릴 수 없고, 하루가 지나면 지웁니다.</p>
 <h2>보관 위치</h2>
 <p>이 사이트를 제공하는 Cloudflare의 데이터베이스에 보관합니다. 메일은 Cloudflare의 메일 서비스로 보냅니다. 다른 웹 호스팅처럼 Cloudflare는 사이트를 운영하려고 접속 기록을 처리합니다. 목록을 팔거나 남에게 주지 않습니다.</p>
 <h2>동의를 거부할 권리</h2>

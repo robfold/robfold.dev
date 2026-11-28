@@ -1,39 +1,54 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import worker, { CONFIRM_MAIL, RESEND_AFTER_MS, confirmUrl, linkToken, listUnsubscribeHeaders, tokenValid, unsubscribeUrl } from "../src/worker.js";
+import worker, { CONFIRM_MAIL, RESEND_AFTER_MS, confirmUrl, forgetOldSends, linkToken, listUnsubscribeHeaders, tokenValid, unsubscribeUrl } from "../src/worker.js";
 
 // In-memory stand-in for D1: the external boundary. Real D1 is checked live after deploy.
 // It understands exactly the statements the Worker sends and fails on anything else.
 function fakeDB() {
   const rows = new Map();
+  const log = new Map();
   const result = (changes) => ({ success: true, meta: { changes } });
   return {
     rows,
+    log,
     prepare(sql) {
       return {
         bind(...args) {
           return {
+            async first() {
+              if (sql === "SELECT created_at, confirmed_at FROM subscribers WHERE email = ?1") {
+                const row = rows.get(args[0]);
+                return row ? { created_at: row.created_at, confirmed_at: row.confirmed_at } : null;
+              }
+              throw new Error(`unexpected SQL: ${sql}`);
+            },
             async run() {
               const row = rows.get(args[0]);
               if (sql.startsWith("INSERT INTO subscribers")) {
                 const [email, lang, consent_version, created_at] = args;
                 if (row) return result(0);
-                rows.set(email, { email, lang, consent_version, created_at, confirm_sent_at: null, confirmed_at: null });
+                rows.set(email, { email, lang, consent_version, created_at, confirmed_at: null });
                 return result(1);
               }
-              if (sql.startsWith("DELETE FROM subscribers")) return result(rows.delete(args[0]) ? 1 : 0);
-              if (sql.startsWith("UPDATE subscribers SET confirm_sent_at = ?2 WHERE email = ?1 AND confirmed_at IS NULL AND (confirm_sent_at IS NULL OR confirm_sent_at < ?3)")) {
-                if (!row || row.confirmed_at !== null || (row.confirm_sent_at !== null && !(row.confirm_sent_at < args[2]))) return result(0);
-                row.confirm_sent_at = args[1];
+              if (sql === "DELETE FROM subscribers WHERE email = ?1") return result(rows.delete(args[0]) ? 1 : 0);
+              if (sql === "INSERT INTO confirm_log (address_hash, last_sent_at) VALUES (?1, ?2) ON CONFLICT(address_hash) DO UPDATE SET last_sent_at = excluded.last_sent_at WHERE confirm_log.last_sent_at < ?3") {
+                const [hash, sentAt, cutoff] = args;
+                if (log.has(hash) && !(log.get(hash) < cutoff)) return result(0);
+                log.set(hash, sentAt);
                 return result(1);
               }
-              if (sql.startsWith("UPDATE subscribers SET confirm_sent_at = NULL WHERE email = ?1 AND confirm_sent_at = ?2")) {
-                if (!row || row.confirm_sent_at !== args[1]) return result(0);
-                row.confirm_sent_at = null;
+              if (sql === "DELETE FROM confirm_log WHERE address_hash = ?1 AND last_sent_at = ?2") {
+                if (log.get(args[0]) !== args[1]) return result(0);
+                log.delete(args[0]);
                 return result(1);
               }
-              if (sql.startsWith("UPDATE subscribers SET confirmed_at = COALESCE(confirmed_at, ?2) WHERE email = ?1")) {
-                if (!row) return result(0);
+              if (sql === "DELETE FROM confirm_log WHERE last_sent_at < ?1") {
+                let n = 0;
+                for (const [h, at] of [...log]) if (at < args[0]) n += log.delete(h) ? 1 : 0;
+                return result(n);
+              }
+              if (sql === "UPDATE subscribers SET confirmed_at = COALESCE(confirmed_at, ?2) WHERE email = ?1 AND created_at = ?3") {
+                if (!row || row.created_at !== args[2]) return result(0);
                 row.confirmed_at ??= args[1];
                 return result(1);
               }
@@ -240,6 +255,7 @@ test("robots.txt gets one Daum comment line, and only a single comment line", as
 
 // Confirmation mail and signed links.
 const linkParams = (link) => Object.fromEntries(new URL(link).searchParams);
+const mailLink = (m) => m.text.match(/https:\/\/robfold\.dev\/api\/confirm\?\S+/)[0];
 
 function formEnv(extra = {}) {
   const pages = {
@@ -259,6 +275,11 @@ function formEnv(extra = {}) {
   };
 }
 
+// Moves every send record back past the 24-hour window.
+const ageLog = (db) => {
+  for (const h of db.log.keys()) db.log.set(h, new Date(Date.now() - RESEND_AFTER_MS - 1000).toISOString());
+};
+
 test("a new subscription gets exactly the approved confirmation mail, from Rob", async () => {
   const e = env();
   await worker.fetch(post("/api/subscribe", ok), e);
@@ -267,7 +288,7 @@ test("a new subscription gets exactly the approved confirmation mail, from Rob",
   assert.deepEqual(m.from, { email: "rob@robfold.dev", name: "Rob" });
   assert.equal(m.to, "reader@example.com");
   assert.equal(m.subject, "Confirm your robfold.dev subscription");
-  const link = m.text.match(/https:\/\/robfold\.dev\/api\/confirm\?\S+/)[0];
+  const link = mailLink(m);
   assert.equal(m.text, CONFIRM_MAIL.en.text(link));
   assert.match(m.text, /^Someone, hopefully you, asked to get email from Rob at robfold\.dev\.\n\nConfirm here:\n/);
   assert.match(m.text, /If it wasn't you, ignore this email\. You won't hear from me again\.\n\n— Rob\n$/);
@@ -275,8 +296,11 @@ test("a new subscription gets exactly the approved confirmation mail, from Rob",
   const q = linkParams(link);
   assert.equal(q.e, "reader@example.com");
   assert.equal(q.l, "en");
-  assert.equal(await tokenValid(e, "confirm", "reader@example.com", q.t), true);
-  assert.ok(e.DB.rows.get("reader@example.com").confirm_sent_at);
+  const createdAt = e.DB.rows.get("reader@example.com").created_at;
+  assert.equal(await tokenValid(e, "confirm", `reader@example.com ${createdAt}`, q.t), true);
+  // The send record holds a keyed hash, never the address.
+  assert.equal(e.DB.log.size, 1);
+  assert.doesNotMatch([...e.DB.log.keys()][0], /reader|example/);
 });
 
 test("the Korean form gets the Korean mail", async () => {
@@ -286,7 +310,7 @@ test("the Korean form gets the Korean mail", async () => {
   assert.equal(m.subject, "robfold.dev 구독을 확인해 주세요");
   assert.match(m.text, /^이 주소로 robfold\.dev의 Rob 소식을 받겠다는 신청이 들어왔습니다\.\n\n여기서 확인하세요:\nhttps:\/\/robfold\.dev\/api\/confirm\?/);
   assert.match(m.text, /직접 신청하지 않았다면 이 메일을 무시하세요\. 다시 보내지 않습니다\.\n\n— Rob\n$/);
-  assert.equal(linkParams(m.text.match(/https:\S+/)[0]).l, "ko");
+  assert.equal(linkParams(mailLink(m)).l, "ko");
 });
 
 test("at most one confirmation mail per address per 24 hours", async () => {
@@ -294,19 +318,25 @@ test("at most one confirmation mail per address per 24 hours", async () => {
   await worker.fetch(post("/api/subscribe", ok), e);
   await worker.fetch(post("/api/subscribe", { ...ok, email: "READER@example.com" }), e);
   assert.equal(e.EMAIL.sent.length, 1);
-  // A day later the request may go out again.
-  const row = e.DB.rows.get("reader@example.com");
-  row.confirm_sent_at = new Date(Date.now() - RESEND_AFTER_MS - 1000).toISOString();
+  ageLog(e.DB);
   await worker.fetch(post("/api/subscribe", ok), e);
   assert.equal(e.EMAIL.sent.length, 2);
+});
+
+test("unsubscribing and subscribing again does not reset the 24-hour limit", async () => {
+  const e = env();
+  for (let i = 0; i < 5; i++) {
+    await worker.fetch(post("/api/subscribe", ok), e);
+    await worker.fetch(post("/api/unsubscribe", { email: ok.email, lang: "en" }), e);
+  }
+  assert.equal(e.EMAIL.sent.length, 1);
 });
 
 test("a confirmed address gets no more confirmation mail", async () => {
   const e = env();
   await worker.fetch(post("/api/subscribe", ok), e);
-  const row = e.DB.rows.get("reader@example.com");
-  row.confirmed_at = new Date().toISOString();
-  row.confirm_sent_at = new Date(0).toISOString();
+  e.DB.rows.get("reader@example.com").confirmed_at = new Date().toISOString();
+  ageLog(e.DB);
   await worker.fetch(post("/api/subscribe", ok), e);
   assert.equal(e.EMAIL.sent.length, 1);
 });
@@ -323,6 +353,7 @@ test("no consent, a bad address, the honeypot, another site, or the rate limit s
     const e = env(fakeDB(), opts);
     await worker.fetch(req, e);
     assert.equal(e.EMAIL.sent.length, 0);
+    assert.equal(e.DB.log.size, 0);
   }
 });
 
@@ -334,7 +365,7 @@ test("a failed send gives the slot back, keeps the answer, and keeps the address
   try {
     const res = await worker.fetch(post("/api/subscribe", ok), env(db, { mail: fakeMail({ failWith: "E_RATE_LIMIT_EXCEEDED" }) }));
     assert.equal(res.headers.get("Location"), "/subscribed/");
-    assert.equal(db.rows.get("reader@example.com").confirm_sent_at, null);
+    assert.equal(db.log.size, 0);
     assert.equal(logged.length, 1);
     assert.match(logged[0], /E_RATE_LIMIT_EXCEEDED/);
     assert.doesNotMatch(logged[0], /reader@example\.com/);
@@ -354,17 +385,27 @@ test("without the signing secret no mail goes out", async () => {
     const res = await worker.fetch(post("/api/subscribe", ok), e);
     assert.equal(res.headers.get("Location"), "/subscribed/");
     assert.equal(e.EMAIL.sent.length, 0);
-    assert.equal(e.DB.rows.get("reader@example.com").confirm_sent_at, null);
+    assert.equal(e.DB.log.size, 0);
   } finally {
     console.error = original;
   }
+});
+
+test("the hourly job forgets sends older than a day, and only those", async () => {
+  const e = env();
+  e.DB.log.set("old", new Date(Date.now() - RESEND_AFTER_MS - 1000).toISOString());
+  e.DB.log.set("new", new Date().toISOString());
+  await worker.scheduled({}, e);
+  assert.deepEqual([...e.DB.log.keys()], ["new"]);
+  await forgetOldSends(e, new Date(Date.now() + RESEND_AFTER_MS + 1000));
+  assert.equal(e.DB.log.size, 0);
 });
 
 test("opening the confirm link shows the button with the fields filled, and confirms nothing", async () => {
   const e = formEnv();
   // "&" is allowed in an address and must be escaped inside the attribute.
   await worker.fetch(post("/api/subscribe", { ...ok, email: "a&b@example.com" }), e);
-  const link = e.EMAIL.sent[0].text.match(/https:\S+/)[0];
+  const link = mailLink(e.EMAIL.sent[0]);
   const res = await worker.fetch(new Request(link), e);
   assert.equal(res.status, 200);
   assert.equal(res.headers.get("Cache-Control"), "no-store");
@@ -375,10 +416,20 @@ test("opening the confirm link shows the button with the fields filled, and conf
   assert.equal(e.DB.rows.get("a&b@example.com").confirmed_at, null);
 });
 
+test("dollar patterns in an address are inserted as written", async () => {
+  const e = formEnv();
+  const email = "a$'$&$`b@example.com";
+  await worker.fetch(post("/api/subscribe", { ...ok, email }), e);
+  const res = await worker.fetch(new Request(mailLink(e.EMAIL.sent[0])), e);
+  const html = await res.text();
+  assert.ok(html.includes(`name="e" value="${email.replace("&", "&amp;")}"`), html);
+  assert.equal(html.match(/<form/g).length, 1);
+});
+
 test("pressing confirm sets confirmed_at once; a second press keeps the first time", async () => {
   const e = formEnv();
   await worker.fetch(post("/api/subscribe", ok), e);
-  const { e: email, t } = linkParams(e.EMAIL.sent[0].text.match(/https:\S+/)[0]);
+  const { e: email, t } = linkParams(mailLink(e.EMAIL.sent[0]));
   const res = await worker.fetch(post("/api/confirm", { e: email, t, lang: "en" }), e);
   assert.equal(res.headers.get("Location"), "/confirmed/");
   const first = e.DB.rows.get(email).confirmed_at;
@@ -391,25 +442,47 @@ test("pressing confirm sets confirmed_at once; a second press keeps the first ti
 test("a wrong, cut, or other-purpose token confirms nothing", async () => {
   const e = formEnv();
   await worker.fetch(post("/api/subscribe", ok), e);
-  const { t } = linkParams(e.EMAIL.sent[0].text.match(/https:\S+/)[0]);
-  const forged = await linkToken({ SUBSCRIBE_SECRET: "another-secret-0123456789abcdef0123456789" }, "confirm", ok.email);
-  const unsubToken = await linkToken(e, "unsubscribe", ok.email);
-  for (const bad of [forged, unsubToken, t.slice(0, -1), t.slice(0, -1) + (t.endsWith("A") ? "B" : "A"), "", "x".repeat(43)]) {
+  const { t } = linkParams(mailLink(e.EMAIL.sent[0]));
+  const createdAt = e.DB.rows.get(ok.email).created_at;
+  const subject = `${ok.email} ${createdAt}`;
+  const bads = [
+    await linkToken({ SUBSCRIBE_SECRET: "another-secret-0123456789abcdef0123456789" }, "confirm", subject),
+    await linkToken(e, "unsubscribe", ok.email),
+    await linkToken(e, "unsubscribe", subject),
+    await linkToken(e, "confirm", ok.email),
+    await linkToken(e, "confirm", `other@example.com ${createdAt}`),
+    t.slice(0, -1),
+    t.slice(0, -1) + (t.endsWith("A") ? "B" : "A"),
+    "",
+    "x".repeat(43),
+  ];
+  for (const bad of bads) {
     const res = await worker.fetch(post("/api/confirm", { e: ok.email, t: bad, lang: "en" }), e);
     assert.equal(res.headers.get("Location"), "/confirm-error/", bad);
     const page = await worker.fetch(new Request(`https://robfold.dev/api/confirm?${new URLSearchParams({ e: ok.email, t: bad, l: "en" })}`), e);
     assert.equal(page.headers.get("Location"), "/confirm-error/", bad);
   }
-  // A valid token for a different address does not carry over.
-  const other = await linkToken(e, "confirm", "other@example.com");
-  const res = await worker.fetch(post("/api/confirm", { e: ok.email, t: other, lang: "en" }), e);
+  assert.equal(e.DB.rows.get(ok.email).confirmed_at, null);
+});
+
+test("an old link does not confirm a later signup of the same address", async () => {
+  const e = formEnv();
+  await worker.fetch(post("/api/subscribe", ok), e);
+  const { t: oldToken } = linkParams(mailLink(e.EMAIL.sent[0]));
+  await worker.fetch(post("/api/unsubscribe", { email: ok.email, lang: "en" }), e);
+  // Someone signs the address up again later; the row is a new signup.
+  await new Promise((r) => setTimeout(r, 5));
+  await worker.fetch(post("/api/subscribe", ok), e);
+  const res = await worker.fetch(post("/api/confirm", { e: ok.email, t: oldToken, lang: "en" }), e);
   assert.equal(res.headers.get("Location"), "/confirm-error/");
   assert.equal(e.DB.rows.get(ok.email).confirmed_at, null);
 });
 
 test("confirming an address that was removed does not bring it back", async () => {
   const e = formEnv();
-  const t = await linkToken(e, "confirm", ok.email);
+  await worker.fetch(post("/api/subscribe", ok), e);
+  const { t } = linkParams(mailLink(e.EMAIL.sent[0]));
+  await worker.fetch(post("/api/unsubscribe", { email: ok.email, lang: "en" }), e);
   const res = await worker.fetch(post("/api/confirm", { e: ok.email, t, lang: "en" }), e);
   assert.equal(res.headers.get("Location"), "/confirm-error/");
   assert.equal(e.DB.rows.size, 0);
@@ -418,7 +491,7 @@ test("confirming an address that was removed does not bring it back", async () =
 test("confirm from another site is refused", async () => {
   const e = formEnv();
   await worker.fetch(post("/api/subscribe", ok), e);
-  const t = await linkToken(e, "confirm", ok.email);
+  const { t } = linkParams(mailLink(e.EMAIL.sent[0]));
   const res = await worker.fetch(post("/api/confirm", { e: ok.email, t, lang: "en" }, { origin: "https://evil.example" }), e);
   assert.equal(res.status, 403);
   assert.equal(e.DB.rows.get(ok.email).confirmed_at, null);
@@ -452,6 +525,6 @@ test("one-click unsubscribe deletes only with a valid signed link", async () => 
 });
 
 test("the confirm link points at the live site", async () => {
-  const link = await confirmUrl(env(), ok.email, "ko");
+  const link = await confirmUrl(env(), ok.email, "2026-11-28T00:00:00.000Z", "ko");
   assert.match(link, /^https:\/\/robfold\.dev\/api\/confirm\?e=reader%40example\.com&t=[A-Za-z0-9_-]{43}&l=ko$/);
 });

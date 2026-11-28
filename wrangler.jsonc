@@ -27,6 +27,8 @@
   // The confirmation request is the only mail it sends on its own (decided 2026-11-28).
   "send_email": [{ "name": "EMAIL", "allowed_sender_addresses": ["rob@robfold.dev"] }],
   // SUBSCRIBE_SECRET (a Worker secret, not in this file) signs the confirm and unsubscribe links.
+  // Hourly: delete confirmation-send records older than a day.
+  "triggers": { "crons": ["23 * * * *"] },
   "vars": { "ALLOWED_ORIGINS": "https://robfold.dev" },
   "observability": { "enabled": true }
 }
