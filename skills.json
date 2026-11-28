@@ -5,10 +5,26 @@
     "author": "Rob"
   },
   "groups": [
-    { "id": "agent-work", "en": "Agent work", "ko": "에이전트 작업" },
-    { "id": "specs", "en": "Specs and decisions", "ko": "스펙과 결정" },
-    { "id": "korean", "en": "Korean writing", "ko": "한국어 글쓰기" },
-    { "id": "tools", "en": "Stack and tools", "ko": "스택과 도구" }
+    {
+      "id": "agent-work",
+      "en": "Agent work",
+      "ko": "에이전트 작업"
+    },
+    {
+      "id": "specs",
+      "en": "Specs and decisions",
+      "ko": "스펙과 결정"
+    },
+    {
+      "id": "korean",
+      "en": "Korean writing",
+      "ko": "한국어 글쓰기"
+    },
+    {
+      "id": "tools",
+      "en": "Stack and tools",
+      "ko": "스택과 도구"
+    }
   ],
   "repos": [
     {
@@ -79,7 +95,10 @@
       "koReadme": true,
       "install": null,
       "en": "Turn product ideas into user journeys, thin MVP slices, testable user stories, and explicit unknowns.",
-      "ko": "제품 아이디어를 사용자 여정, 얇은 MVP 조각, 시험할 수 있는 사용자 스토리, 드러낸 미지수로 바꿉니다."
+      "ko": "제품 아이디어를 사용자 여정, 얇은 MVP 조각, 시험할 수 있는 사용자 스토리, 드러낸 미지수로 바꿉니다.",
+      "aliases": [
+        "write-user-stories"
+      ]
     },
     {
       "repo": "painless-spec",
@@ -89,7 +108,10 @@
       "koReadme": true,
       "install": null,
       "en": "Turn fuzzy feature ideas into readable functional specs and verifiable behavior examples.",
-      "ko": "흐릿한 기능 아이디어를 읽기 쉬운 기능 명세와 확인할 수 있는 동작 예시로 바꿉니다."
+      "ko": "흐릿한 기능 아이디어를 읽기 쉬운 기능 명세와 확인할 수 있는 동작 예시로 바꿉니다.",
+      "aliases": [
+        "write-painless-specs"
+      ]
     },
     {
       "repo": "architecture-decisions",
@@ -99,7 +121,10 @@
       "koReadme": true,
       "install": null,
       "en": "Write small, evidence-backed architecture decision records with explicit context, trade-offs, consequences, and review triggers.",
-      "ko": "맥락, 대가, 결과, 다시 볼 조건을 밝힌 작은 아키텍처 결정 기록을 근거와 함께 씁니다."
+      "ko": "맥락, 대가, 결과, 다시 볼 조건을 밝힌 작은 아키텍처 결정 기록을 근거와 함께 씁니다.",
+      "aliases": [
+        "write-adr"
+      ]
     },
     {
       "repo": "prfaq-smoke-test",

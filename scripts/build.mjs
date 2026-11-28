@@ -2,7 +2,7 @@
 import { mkdir, readFile, writeFile, copyFile, cp, rm, readdir } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { marked } from "marked";
-import { dirname, join } from "node:path";
+import { dirname, join, posix } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -28,6 +28,7 @@ export function validate(data) {
     if (!["en", "ko"].includes(r.lang)) errors.push(`${r.repo}: lang must be en or ko`);
     if (!r.en || !r.ko) errors.push(`${r.repo}: needs en and ko descriptions`);
     if (r.install !== null && typeof r.install !== "string") errors.push(`${r.repo}: install must be a string or null`);
+    for (const a of r.aliases ?? []) if (!/^[a-z0-9][a-z0-9-]*$/.test(a) || RESERVED.has(a)) errors.push(`${r.repo}: bad alias ${a}`);
   }
   if (errors.length) throw new Error(`skills.json is invalid:\n${errors.join("\n")}`);
 }
@@ -176,9 +177,20 @@ function subscribeForm(lang) {
 </form>`;
 }
 
+// Site pages for each repo, built from its README: [{ lang, file, path }].
+export function repoPages(r) {
+  const pages = [{ lang: r.lang === "ko" ? "ko" : "en", file: "README.md", path: `/${r.repo}/` }];
+  if (r.koReadme) pages.push({ lang: "ko", file: "README.ko.md", path: `/${r.repo}/ko/` });
+  return pages;
+}
+
+let REPO_PAGES = false;
+
 function repoItem(r, lang) {
   const t = T[lang];
   const gh = `https://github.com/robfold/${r.repo}`;
+  const pages = repoPages(r);
+  const own = REPO_PAGES ? (pages.find((p) => p.lang === lang) ?? pages[0]).path : gh;
   const badge =
     lang === "en" && r.lang === "ko" ? ` <span class="badge">${t.korean}</span>`
     : lang === "ko" && r.lang === "en" && !r.koReadme ? ` <span class="badge">${t.english}</span>`
@@ -186,12 +198,64 @@ function repoItem(r, lang) {
   const install = r.install
     ? `<div class="install"><code>${esc(r.install)}</code><button type="button" class="copy" data-copy="${esc(r.install)}">${t.copy}</button></div>`
     : "";
-  const ko = r.koReadme ? ` · <a href="${gh}/blob/main/README.ko.md" hreflang="ko">${t.koReadme}</a>` : "";
+  const koHref = REPO_PAGES ? `/${r.repo}/ko/` : `${gh}/blob/main/README.ko.md`;
+  const ko = r.koReadme ? ` · <a href="${koHref}" hreflang="ko">${t.koReadme}</a>` : "";
   return `<li class="repo" id="${r.repo}">
-<h4><a href="${gh}">${esc(r.repo)}</a>${badge}</h4>
+<h4><a href="${own}">${esc(r.repo)}</a>${badge}</h4>
 <p>${esc(r[lang])}</p>
 ${install}<p class="links"><a href="${gh}">GitHub</a>${ko}</p>
 </li>`;
+}
+
+// Rewrite a rendered README for its page on this site: relative links and images, the README language
+// switch, and links to a repo's old standalone site (any <repo>[-site].<sub>.workers.dev) all point here.
+export function rewriteReadme(html, repo, repoNames) {
+  const map = (url, attr) => {
+    const own = url.match(/^https?:\/\/([a-z0-9-]+)\.[a-z0-9-]+\.workers\.dev(?:\/[^"']*)?$/i);
+    if (own) {
+      const name = own[1].replace(/-site$/, "");
+      if (repoNames.has(name)) return `/${name}/`;
+    }
+    if (url === "" || url.startsWith("/") || url.startsWith("#") || /^[a-z][a-z0-9+.-]*:/i.test(url)) return url;
+    const [path, hash] = url.split("#");
+    const clean = posix.normalize(path.replace(/^\.\//, ""));
+    const h = hash ? `#${hash}` : "";
+    if (clean === "README.md") return `/${repo}/${h}`;
+    if (clean === "README.ko.md") return `/${repo}/ko/${h}`;
+    if (attr.toLowerCase() === "src") return `/${repo}/_files/${clean}`;
+    return `https://github.com/robfold/${repo}/blob/HEAD/${clean}${h}`;
+  };
+  return html
+    .replace(/<h1\b[^>]*>[\s\S]*?<\/h1>\s*/i, "")
+    .replace(/\b(href|src)=(["'])([^"']*)\2/gi, (m, attr, q, url) => `${attr}=${q}${map(url, attr)}${q}`);
+}
+
+function repoPage(r, page, html, data) {
+  const lang = page.lang;
+  const t = T[lang];
+  const twin = repoPages(r).find((p) => p.path !== page.path);
+  const alts = [{ lang, path: page.path }];
+  if (twin) alts.push({ lang: twin.lang, path: twin.path });
+  alts.push({ lang: "x-default", path: (twin && twin.lang === "en" ? twin : page).path });
+  const gh = `https://github.com/robfold/${r.repo}`;
+  const install = r.install
+    ? `<div class="install"><code>${esc(r.install)}</code><button type="button" class="copy" data-copy="${esc(r.install)}">${t.copy}</button></div>`
+    : "";
+  const body = `<article class="note readme">
+<p class="note-meta"><a href="${t.home}#projects">${t.projects}</a> · <a href="${gh}">GitHub</a>${twin ? ` · <a href="${twin.path}" hreflang="${twin.lang}" lang="${twin.lang}">${t.other.label}</a>` : ""}</p>
+<h1>${esc(r.repo)}</h1>
+<p class="lede">${esc(r[lang])}</p>
+${install}
+<div class="readme-body">
+${html}
+</div>
+</article>
+<section class="cta" id="subscribe">
+<h2>${t.cta}</h2>
+<p>${t.ctaSub}</p>
+${subscribeForm(lang)}
+</section>`;
+  return layout({ lang, path: page.path, title: `${r.repo} — Rob`, description: r[lang], body, data, alts });
 }
 
 // A doctrine skill is either a repo ("ste-ko") or one skill inside a repo ("solo-agent-guards/done-checklist").
@@ -483,7 +547,8 @@ export function profileReadme(data, doctrine) {
 
 function sitemap(data, notes = []) {
   const langs = [...new Set(notes.map((n) => n.lang))];
-  const paths = ["/", "/ko/", "/privacy/", "/ko/privacy/", ...langs.map((l) => `${prefix(l)}/notes/`), ...notes.map(notePath)];
+  const repoPaths = REPO_PAGES ? data.repos.flatMap((r) => repoPages(r).map((p) => p.path)) : [];
+  const paths = ["/", "/ko/", "/privacy/", "/ko/privacy/", ...repoPaths, ...langs.map((l) => `${prefix(l)}/notes/`), ...notes.map(notePath)];
   const urls = paths.map((p) => `  <url><loc>${data.site.origin}${p}</loc></url>`).join("\n");
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`;
 }
@@ -504,11 +569,18 @@ async function copyFonts(outDir) {
   await copyFile(join(bri, "LICENSE"), join(outDir, "fonts", "bricolage-grotesque-LICENSE.txt"));
 }
 
-export async function build({ outDir = join(ROOT, "public"), data, doctrine, notesDir = join(ROOT, "notes") } = {}) {
+export async function build({ outDir = join(ROOT, "public"), data, doctrine, notesDir = join(ROOT, "notes"), contentDir = join(ROOT, "content", "repos") } = {}) {
   data ??= JSON.parse(await readFile(join(ROOT, "skills.json"), "utf8"));
   doctrine ??= JSON.parse(await readFile(join(ROOT, "doctrine.json"), "utf8"));
   validate(data);
   validateDoctrine(doctrine, data);
+  const manifestFile = join(contentDir, "manifest.json");
+  REPO_PAGES = existsSync(manifestFile);
+  const manifest = REPO_PAGES ? JSON.parse(await readFile(manifestFile, "utf8")) : null;
+  if (manifest) {
+    const missing = data.repos.filter((r) => !manifest.repos[r.repo]).map((r) => r.repo);
+    if (missing.length) throw new Error(`content/repos is missing ${missing.join(", ")}; run npm run sync`);
+  }
   const notes = (await loadNotes(notesDir)).sort(byDate);
   validateNotes(notes);
   const notesIn = (lang) => notes.filter((n) => n.lang === lang);
@@ -535,6 +607,22 @@ export async function build({ outDir = join(ROOT, "public"), data, doctrine, not
     await write(`${base}feed.xml`, notesFeed(list, data, lang));
     for (const n of list) await write(`${base}${n.slug}/index.html`, notePage(n, notes, data, lang));
   }
+  if (manifest) {
+    const names = new Set(data.repos.map((r) => r.repo));
+    for (const r of data.repos) {
+      for (const page of repoPages(r)) {
+        const md = await readFile(join(contentDir, r.repo, page.file), "utf8");
+        const html = rewriteReadme(marked.parse(md), r.repo, names);
+        await write(`${page.path.slice(1)}index.html`, repoPage(r, page, html, data));
+      }
+      for (const img of manifest.repos[r.repo].images) {
+        await mkdir(dirname(join(outDir, r.repo, "_files", img)), { recursive: true });
+        await copyFile(join(contentDir, r.repo, "files", img), join(outDir, r.repo, "_files", img));
+      }
+    }
+  }
+  const redirects = data.repos.flatMap((r) => (r.aliases ?? []).flatMap((a) => [`/${a} /${r.repo}/ 301`, `/${a}/ /${r.repo}/ 301`]));
+  if (redirects.length) await write("_redirects", redirects.join("\n") + "\n");
   await write("404.html", layout({ lang: "en", path: "/404", title: "Not found — Rob", description: T.en.description, body: `<h1>Not found</h1><p><a href="/">Rob</a> · <a href="/ko/" lang="ko">한국어</a></p>`, data }));
   await write("llms.txt", llmsTxt(data, notes));
   await write("skills.json", JSON.stringify(data, null, 2) + "\n");

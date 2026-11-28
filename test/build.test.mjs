@@ -5,6 +5,9 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { build, validate, validateDoctrine, profileReadme, skillRef } from "../scripts/build.mjs";
 
+// Builds here run without synced READMEs unless a test provides them.
+const NO_CONTENT = join(tmpdir(), "robfold-no-synced-readmes");
+
 const source = JSON.parse(await readFile(new URL("../skills.json", import.meta.url), "utf8"));
 const doctrine = JSON.parse(await readFile(new URL("../doctrine.json", import.meta.url), "utf8"));
 const clone = () => structuredClone(source);
@@ -12,7 +15,7 @@ const clone = () => structuredClone(source);
 test("the home page leads with the seven failures and their skills, in both languages", async () => {
   const out = await mkdtemp(join(tmpdir(), "robfold-build-"));
   try {
-    await build({ outDir: out, data: clone() });
+    await build({ outDir: out, data: clone(), contentDir: NO_CONTENT });
     for (const [file, lang] of [["index.html", "en"], [join("ko", "index.html"), "ko"]]) {
       const html = await readFile(join(out, file), "utf8");
       assert.ok(html.indexOf(`<h1>${doctrine.hero[lang].title}</h1>`) > 0, `${lang} hero`);
@@ -47,7 +50,7 @@ test("the profile README carries the seven failures and links back to the site",
 test("every page carries the R. mark icons and a link-preview image in its language", async () => {
   const out = await mkdtemp(join(tmpdir(), "robfold-build-"));
   try {
-    await build({ outDir: out, data: clone() });
+    await build({ outDir: out, data: clone(), contentDir: NO_CONTENT });
     for (const f of ["favicon.svg", "favicon-32.png", "apple-touch-icon.png", "og-en.png", "og-ko.png"]) await readFile(join(out, f));
     for (const [file, lang] of [["index.html", "en"], [join("ko", "index.html"), "ko"], [join("privacy", "index.html"), "en"], [join("ko", "privacy", "index.html"), "ko"]]) {
       const html = await readFile(join(out, file), "utf8");
@@ -62,7 +65,7 @@ test("every page carries the R. mark icons and a link-preview image in its langu
 test("fonts are self-hosted with their licenses", async () => {
   const out = await mkdtemp(join(tmpdir(), "robfold-build-"));
   try {
-    await build({ outDir: out, data: clone() });
+    await build({ outDir: out, data: clone(), contentDir: NO_CONTENT });
     await readFile(join(out, "fonts", "bricolage-grotesque-latin-wght.woff2"));
     await readFile(join(out, "fonts", "bricolage-grotesque-LICENSE.txt"));
     const pret = await readFile(join(out, "fonts", "pretendard", "LICENSE.txt"), "utf8");
@@ -91,7 +94,7 @@ test("validateDoctrine rejects unknown skills, renumbering, and public skills ma
 test("the build lists every repo in both languages and in llms.txt", async () => {
   const out = await mkdtemp(join(tmpdir(), "robfold-build-"));
   try {
-    await build({ outDir: out, data: clone() });
+    await build({ outDir: out, data: clone(), contentDir: NO_CONTENT });
     const en = await readFile(join(out, "index.html"), "utf8");
     const ko = await readFile(join(out, "ko", "index.html"), "utf8");
     const llms = await readFile(join(out, "llms.txt"), "utf8");
@@ -117,7 +120,7 @@ test("the build lists every repo in both languages and in llms.txt", async () =>
 test("install commands appear only where a repo documents one", async () => {
   const out = await mkdtemp(join(tmpdir(), "robfold-build-"));
   try {
-    await build({ outDir: out, data: clone() });
+    await build({ outDir: out, data: clone(), contentDir: NO_CONTENT });
     const en = await readFile(join(out, "index.html"), "utf8");
     const withInstall = source.repos.filter((r) => r.install);
     assert.equal(en.match(/class="install"/g).length, withInstall.length);
@@ -130,7 +133,7 @@ test("install commands appear only where a repo documents one", async () => {
 test("the subscribe form requires consent and carries the honeypot", async () => {
   const out = await mkdtemp(join(tmpdir(), "robfold-build-"));
   try {
-    await build({ outDir: out, data: clone() });
+    await build({ outDir: out, data: clone(), contentDir: NO_CONTENT });
     for (const file of ["index.html", join("ko", "index.html")]) {
       const html = await readFile(join(out, file), "utf8");
       assert.match(html, /name="consent" value="yes" required/);

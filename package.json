@@ -4,10 +4,11 @@
   "type": "module",
   "description": "robfold.dev: Rob's skills and tools for AI coding agents.",
   "scripts": {
+    "sync": "node scripts/sync-readmes.mjs",
     "build": "node scripts/build.mjs",
     "test": "node --test \"test/*.test.mjs\"",
     "check": "npm run build && npm test",
-    "cf:deploy": "npm run check && wrangler deploy"
+    "cf:deploy": "npm run sync && npm run check && wrangler deploy"
   },
   "devDependencies": {
     "@fontsource-variable/bricolage-grotesque": "^5.3.0",

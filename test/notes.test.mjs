@@ -5,6 +5,9 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { build, validateNotes } from "../scripts/build.mjs";
 
+// Builds here run without synced READMEs unless a test provides them.
+const NO_CONTENT = join(tmpdir(), "robfold-no-synced-readmes");
+
 const exists = (p) => access(p).then(() => true, () => false);
 
 async function withBuild(files, fn) {
@@ -17,7 +20,7 @@ async function withBuild(files, fn) {
       await mkdir(join(notesDir, rel, ".."), { recursive: true });
       await writeFile(join(notesDir, rel), text);
     }
-    await build({ outDir: out, notesDir });
+    await build({ outDir: out, notesDir, contentDir: NO_CONTENT });
     await fn(out);
   } finally {
     await rm(dir, { recursive: true, force: true });
