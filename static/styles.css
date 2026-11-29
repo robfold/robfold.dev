@@ -286,6 +286,7 @@ button:hover { opacity: 0.85; }
 .kit-section { margin-top: 0; padding: 3.5rem 0 0.5rem; }
 .kit-section > h2 { font: 600 1rem/1.2 var(--sans); letter-spacing: 0.08em; text-transform: uppercase; padding-bottom: 1rem; border-bottom: 1px dotted var(--rule); margin: 0 0 0.25rem; }
 .kit-section > .lede { margin-top: 1.25rem; }
+.kit-comparison-intro { font-size: 1.1rem; }
 .kit-list { list-style: none; margin: 0; padding: 0; }
 .kit-list li { display: grid; grid-template-columns: minmax(9rem, 18rem) minmax(0, 1fr); gap: 0.25rem 2.5rem; padding: 1.25rem 0; border-bottom: 1px dotted var(--rule); }
 .kit-list strong { font: 400 1.35rem/1.25 var(--serif); }
