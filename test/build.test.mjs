@@ -12,18 +12,37 @@ const source = JSON.parse(await readFile(new URL("../skills.json", import.meta.u
 const doctrine = JSON.parse(await readFile(new URL("../doctrine.json", import.meta.url), "utf8"));
 const clone = () => structuredClone(source);
 
-test("the home page leads with the seven failures and their skills, in both languages", async () => {
+test("the home page leads with the letter, then the kit, who Rob is, and every project, in both languages", async () => {
   const out = await mkdtemp(join(tmpdir(), "robfold-build-"));
   try {
     await build({ outDir: out, data: clone(), contentDir: NO_CONTENT });
     for (const [file, lang] of [["index.html", "en"], [join("ko", "index.html"), "ko"]]) {
       const html = await readFile(join(out, file), "utf8");
+      const p = lang === "ko" ? "/ko" : "";
+      const at = (s) => html.indexOf(s);
+      assert.ok(at('id="subscribe"') > 0 && at('id="subscribe"') < at('class="feature"'), `${lang} letter first`);
+      assert.ok(at('class="feature"') < at('id="about"') && at('id="about"') < at('id="projects"'), `${lang} order`);
+      assert.equal(html.split('id="subscribe-form"').length - 1, 1, `${lang} one form`);
+      assert.ok(html.includes(`href="${p}/kit/"`), `${lang} links the kit`);
+      assert.ok(html.includes(`href="${p}/failures/"`), `${lang} links the failures`);
+      const ids = [...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]);
+      const dupes = ids.filter((id, i) => ids.indexOf(id) !== i);
+      assert.deepEqual(dupes, [], `${lang} duplicate ids`);
+    }
+  } finally {
+    await rm(out, { recursive: true, force: true });
+  }
+});
+
+test("the failures page lists the seven failures and their skills, in both languages", async () => {
+  const out = await mkdtemp(join(tmpdir(), "robfold-build-"));
+  try {
+    await build({ outDir: out, data: clone(), contentDir: NO_CONTENT });
+    for (const [file, lang] of [[join("failures", "index.html"), "en"], [join("ko", "failures", "index.html"), "ko"]]) {
+      const html = await readFile(join(out, file), "utf8");
       assert.ok(html.indexOf(`<h1>${doctrine.hero[lang].title}</h1>`) > 0, `${lang} hero`);
       for (const f of doctrine.failures) {
-        const at = html.indexOf(`id="failure-${f.n}"`);
-        assert.ok(at > 0, `${lang} failure ${f.n}`);
-        assert.ok(html.includes(`src="/covers/failure-${f.n}.webp"`), `${lang} cover ${f.n}`);
-        await readFile(join(out, "covers", `failure-${f.n}.webp`));
+        assert.ok(html.indexOf(`id="failure-${f.n}"`) > 0, `${lang} failure ${f.n}`);
         for (const s of f.skills) assert.ok(html.includes(`href="${skillRef(s).url}"`), `${lang} ${f.n} ${s}`);
         for (const s of f.unreleased ?? []) assert.ok(!html.includes(`github.com/robfold/${s}"`), `${lang} links unreleased ${s}`);
       }
@@ -32,6 +51,33 @@ test("the home page leads with the seven failures and their skills, in both lang
       const ids = [...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]);
       const dupes = ids.filter((id, i) => ids.indexOf(id) !== i);
       assert.deepEqual(dupes, [], `${lang} duplicate ids`);
+    }
+  } finally {
+    await rm(out, { recursive: true, force: true });
+  }
+});
+
+test("each failure has its own page with its cover, rule, and skills, linked from the failures page", async () => {
+  const out = await mkdtemp(join(tmpdir(), "robfold-build-"));
+  const esc = (s) => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/'/g, "&#39;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  try {
+    await build({ outDir: out, data: clone(), contentDir: NO_CONTENT });
+    for (const lang of ["en", "ko"]) {
+      const p = lang === "ko" ? "/ko" : "";
+      const index = await readFile(join(out, p, "failures", "index.html"), "utf8");
+      for (const item of [...doctrine.failures, doctrine.korean]) {
+        const path = `${p}/failures/${item.n ?? "korean"}/`;
+        assert.ok(index.includes(`href="${path}"`), `${lang} failures page links ${path}`);
+        const html = await readFile(join(out, path, "index.html"), "utf8");
+        assert.ok(html.includes(`<h1>${esc(item[lang].title)}</h1>`), `${lang} ${path} title`);
+        assert.ok(html.includes(esc(item[lang].rule)), `${lang} ${path} rule`);
+        if (item.n) {
+          assert.ok(html.includes(`src="/covers/failure-${item.n}.webp"`), `${lang} ${path} cover`);
+          await readFile(join(out, "covers", `failure-${item.n}.webp`));
+        }
+        for (const s of item.skills) assert.ok(html.includes(`href="${skillRef(s).url}"`), `${lang} ${path} ${s}`);
+        for (const s of item.unreleased ?? []) assert.ok(!html.includes(`github.com/robfold/${s}"`), `${lang} ${path} links unreleased ${s}`);
+      }
     }
   } finally {
     await rm(out, { recursive: true, force: true });
@@ -73,7 +119,7 @@ test("fonts are self-hosted with their licenses", async () => {
     assert.match(pret, /SIL OPEN FONT LICENSE/i);
     const css = await readFile(join(out, "fonts", "pretendard", "pretendardvariable-dynamic-subset.css"), "utf8");
     assert.doesNotMatch(css, /url\(\s*['"]?https?:/, "font files must load from this site, not a remote server");
-    for (const pkg of ["newsreader", "noto-serif-kr"]) {
+    for (const pkg of ["literata", "fira-sans", "noto-serif-kr"]) {
       assert.match(await readFile(join(out, "fonts", pkg, "LICENSE.txt"), "utf8"), /SIL OPEN FONT LICENSE/i, `${pkg} license`);
       const serif = await readFile(join(out, "fonts", pkg, `${pkg}.css`), "utf8");
       assert.doesNotMatch(serif, /url\(\s*['"]?https?:/, `${pkg} must load from this site`);
@@ -119,7 +165,8 @@ test("the build lists every repo in both languages and in llms.txt", async () =>
     // These pages exist even when repository READMEs have not been synced.
     const expectedPaths = [
       "/", "/ko/", "/privacy/", "/ko/privacy/", "/kit/", "/ko/kit/",
-      "/do-the-thing/", "/do-the-thing/ko/", "/lane-desk/",
+      "/do-the-thing/", "/do-the-thing/ko/", "/lane-desk/", "/failures/", "/ko/failures/",
+      ...["1", "2", "3", "4", "5", "6", "7", "korean"].flatMap((s) => [`/failures/${s}/`, `/ko/failures/${s}/`]),
     ];
     const locations = Array.from(sitemap.matchAll(/<loc>([^<]+)<\/loc>/g), match => match[1]);
     assert.deepEqual(locations.sort(), expectedPaths.map(path => source.site.origin + path).sort());

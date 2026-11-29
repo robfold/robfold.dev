@@ -14,7 +14,7 @@ export { CONSENT_VERSION };
 
 // Paths the hub owns. A repo with one of these names would be shadowed.
 export const RESERVED = new Set([
-  "ko", "en", "api", "assets", "doctrine", "skills", "notes", "uses", "book",
+  "ko", "en", "api", "assets", "doctrine", "skills", "notes", "uses", "book", "failures", "covers",
   "privacy", "subscribed", "subscribe-error", "unsubscribe", "unsubscribed",
   "confirm", "confirmed", "confirm-error",
 ]);
@@ -85,6 +85,31 @@ const T = {
     notes: "Notes",
     latestNotes: "Latest notes",
     allNotes: "All notes",
+    projectsSub: (n) => `${n} open-source skills and tools for working with AI coding agents.`,
+    ruleLabel: "Rule",
+    sceneLabel: "What happened",
+    partOf: "A skill inside",
+    prev: "Previous",
+    next: "Next",
+    nav: { about: "About Rob", tools: "Skills & tools", kit: "Agent team kit", failures: "The seven failures", notes: "Notes", letter: "Letter" },
+    letterTitle: "Get Rob's letter",
+    letterLine: "<em>Letter</em>: new skills and tools for AI coding agents, sent when they ship.",
+    letterFine: "Confirm once by email. One click to unsubscribe.",
+    bio: (p) => [
+      "I'm Rob. I build open-source skills and tools for working with AI coding agents.",
+      "I run my own work with several agents at once, in Korean and English.",
+      `Most of what's here started with something going wrong in that work. I wrote down seven of those failures, each with the rule I follow now: <a href="${p}/failures/">the seven failures</a>.`,
+      `Everything is on <a href="https://github.com/robfold">GitHub</a> and free to use.`,
+    ],
+    kitTitle: "Agent Team Kit",
+    kitSub: "Run several coding agents as one team",
+    kitMeta: "Pre-launch · kit $29 · fixed-price setup $299",
+    kitBody: "Six role files, shared team rules, a card for every task, and a check before anything ships, installed in a project with one script.",
+    kitCta: "Get notified at launch",
+    toolsTitle: "Skills & tools",
+    thanks: "Thanks for visiting. If you want to hear when something new ships, the letter is at the top of this page.",
+    failuresBack: "The seven failures",
+    failuresNote: "Each one links to its own page with the rule and the skills.",
   },
   ko: {
     home: "/ko/",
@@ -113,6 +138,31 @@ const T = {
     notes: "글",
     latestNotes: "최근 글",
     allNotes: "전체 글",
+    projectsSub: (n) => `AI 코딩 에이전트와 일하는 오픈소스 스킬과 도구 ${n}개.`,
+    ruleLabel: "규칙",
+    sceneLabel: "있었던 일",
+    partOf: "들어 있는 저장소:",
+    prev: "이전",
+    next: "다음",
+    nav: { about: "소개", tools: "스킬과 도구", kit: "에이전트 팀 키트", failures: "실패 일곱 가지", notes: "글", letter: "소식" },
+    letterTitle: "Rob의 소식 받기",
+    letterLine: "<em>소식</em>: AI 코딩 에이전트와 일하는 새 스킬과 도구가 나오면 보냅니다.",
+    letterFine: "메일로 한 번 확인합니다. 해지는 한 번 누르면 됩니다.",
+    bio: (p) => [
+      "Rob입니다. AI 코딩 에이전트와 일하는 오픈소스 스킬과 도구를 만듭니다.",
+      "제 일은 여러 에이전트를 한꺼번에 돌려서 하고, 한국어와 영어로 일합니다.",
+      `여기 있는 것은 대부분 그 일에서 무언가 틀어진 데서 시작했습니다. 그중 일곱 가지를 지금 지키는 규칙과 함께 적어 두었습니다: <a href="${p}/failures/">실패 일곱 가지</a>.`,
+      `모두 <a href="https://github.com/robfold">GitHub</a>에 있고, 무료로 쓸 수 있습니다.`,
+    ],
+    kitTitle: "에이전트 팀 키트",
+    kitSub: "코딩 에이전트 여럿을 한 팀으로",
+    kitMeta: "출시 전 · 키트 $29 · 고정가 셋업 $299",
+    kitBody: "역할 파일 6개, 팀 공통 규칙, 일마다 카드 한 장, 내보내기 전 사람 확인. 스크립트 하나로 프로젝트에 설치합니다.",
+    kitCta: "출시 알림 받기",
+    toolsTitle: "스킬과 도구",
+    thanks: "들러 주셔서 고맙습니다. 새것이 나올 때 알림을 받으시려면 이 페이지 맨 위에서 구독하세요.",
+    failuresBack: "실패 일곱 가지",
+    failuresNote: "하나를 열면 규칙과 고치는 스킬이 나옵니다.",
   },
 };
 
@@ -120,6 +170,8 @@ const prefix = (lang) => (lang === "ko" ? "/ko" : "");
 
 // Published notes per language for the current build; layout uses it for the menu and feed link.
 let NOTES_BY_LANG = { en: 0, ko: 0 };
+
+
 
 function layout({ lang, path, title, description, body, data, alts }) {
   const t = T[lang];
@@ -151,17 +203,21 @@ ${alts.map((a) => `<link rel="alternate" hreflang="${a.lang}" href="${origin}${a
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="preload" href="/fonts/newsreader/files/newsreader-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/literata/files/literata-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/fonts/pretendard/pretendardvariable-dynamic-subset.css">
-<link rel="stylesheet" href="/fonts/newsreader/newsreader.css">
+<link rel="stylesheet" href="/fonts/literata/literata.css">
+<link rel="stylesheet" href="/fonts/fira-sans/fira-sans.css">
 <link rel="stylesheet" href="/fonts/noto-serif-kr/noto-serif-kr.css">
 <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
 <header class="top">
-<nav class="nav-start">${hasNotes ? `<a href="${prefix(lang)}/notes/">${t.notes}</a>` : ""}<a href="${path === "/kit/" ? "/ko/kit/" : path === "/ko/kit/" ? "/kit/" : t.other.href}" hreflang="${t.other.lang}" lang="${t.other.lang}">${t.other.label}</a></nav>
-<a class="brand" href="${t.home}">Rob</a>
-<nav class="nav-end"><a class="nav-gh" href="${data.site.github}">GitHub</a>${isKit ? `<a class="nav-cta" href="#subscribe-form">${t.joinWaitlist}</a>` : `<a class="nav-cta" href="${t.home}#subscribe">${t.subscribeLink}</a>`}</nav>
+<a class="monogram" href="${t.home}" aria-label="Rob">R</a>
+<nav class="nav">
+<ul><li><a href="${t.home}#about">${t.nav.about}</a></li><li><a href="${t.home}#projects">${t.nav.tools}</a></li><li><a href="${p}/kit/">${t.nav.kit}</a></li></ul>
+<ul><li><a href="${p}/failures/">${t.nav.failures}</a></li>${hasNotes ? `<li><a href="${p}/notes/">${t.nav.notes}</a></li>` : ""}<li><a href="${isKit ? "#subscribe-form" : `${t.home}#subscribe`}">${t.nav.letter}</a></li></ul>
+</nav>
+<div class="top-end"><a href="${data.site.github}">GitHub</a><a href="${path === "/kit/" ? "/ko/kit/" : path === "/ko/kit/" ? "/kit/" : t.other.href}" hreflang="${t.other.lang}" lang="${t.other.lang}">${t.other.label}</a></div>
 </header>
 <main>
 ${body}
@@ -307,24 +363,105 @@ const skillLinks = (item, lang) => {
   return [...pub, ...soon].join(", ");
 };
 
-// Cover images in static/covers/<failure id>.webp for the current build.
+// Cover images in static/covers/<failure id>.webp, and the home hero image, for the current build.
 let COVERS = new Set();
+let HERO = false;
+let KIT_IMG = false;
 
-function failureItem(item, doctrine, lang, num) {
+// Each failure has its own page, like an article: /failures/1/ … /failures/7/ and /failures/korean/.
+const failureSlug = (item) => (item.n ? String(item.n) : "korean");
+export const failurePath = (item, lang) => `${prefix(lang)}/failures/${failureSlug(item)}/`;
+const failureId = (item) => (item.n ? `failure-${item.n}` : "failure-korean");
+const failureNum = (item) => (item.n ? String(item.n).padStart(2, "0") : "+");
+
+function coverImg(item, cls, eager) {
+  const id = failureId(item);
+  if (!COVERS.has(id)) return "";
+  return `<img class="${cls}" src="/covers/${id}.webp" alt="" width="768" height="512" loading="${eager ? "eager" : "lazy"}" decoding="async">`;
+}
+
+// The letter sign-up, as on a writer's site: a title, one line about what comes, the form, the fine print.
+// A page carries it once, because the form has a fixed id.
+function letterBlock(lang, tag = "h2") {
+  const t = T[lang];
+  return `<section class="letter" id="subscribe">
+<${tag} class="letter-title">${t.letterTitle}</${tag}>
+<p class="letter-line">${t.letterLine}</p>
+${subscribeForm(lang)}
+<p class="fine">${t.letterFine}</p>
+</section>`;
+}
+
+const kicker = (item, doctrine, lang) =>
+  `<span class="num">${failureNum(item)}</span> · <span class="status status-${item.status}">${esc(doctrine.statusLabels[item.status][lang])}</span>`;
+
+// Under each failure, the skills that fix it.
+const byline = (item, lang) => `<p class="byline">${skillLinks(item, lang)}</p>`;
+
+function failureEntry(item, doctrine, lang) {
   const c = item[lang];
-  const id = item.n ? `failure-${item.n}` : "failure-korean";
-  const label = doctrine.statusLabels[item.status][lang];
-  const scene = c.scene ? `<p class="scene">${esc(c.scene)}</p>` : "";
-  // The first row is on screen at load, so only later covers wait.
-  const cover = COVERS.has(id)
-    ? `<img class="cover" src="/covers/${id}.webp" alt="" width="768" height="512" loading="${item.n && item.n <= 4 ? "eager" : "lazy"}" decoding="async">\n`
-    : "";
-  return `<li class="failure" id="${id}">
-${cover}<p class="failure-meta"><span class="num" aria-hidden="true">${num}</span><span class="status status-${item.status}">${esc(label)}</span></p>
-<h2>${esc(c.title)}</h2>
-${scene}<p class="rule">${esc(c.rule)}</p>
-<p class="fix"><span class="fix-label">${T[lang].fixedBy}</span> <span class="fix-skills">${skillLinks(item, lang)}</span></p>
+  return `<li id="${failureId(item)}">
+<p class="kicker">${kicker(item, doctrine, lang)}</p>
+<h2><a href="${failurePath(item, lang)}">${esc(c.title)}</a></h2>
+<p class="desc">${esc(c.rule)}</p>
+${byline(item, lang)}
 </li>`;
+}
+
+// /failures/: the seven failures and the Korean item, listed like a writer's essay index.
+function failuresIndex(doctrine, data, lang) {
+  const t = T[lang];
+  const hero = doctrine.hero[lang];
+  const path = `${prefix(lang)}/failures/`;
+  const all = [...doctrine.failures, doctrine.korean];
+  const body = `<article class="essays">
+<h1>${esc(hero.title)}</h1>
+<p class="intro">${esc(hero.lede)} ${t.failuresNote}</p>
+${HERO ? `<img class="wide" src="/hero.webp" alt="" width="1536" height="1024" decoding="async">\n` : ""}<ol class="essay-list">
+${all.map((x) => failureEntry(x, doctrine, lang)).join("\n")}
+</ol>
+</article>
+${letterBlock(lang)}`;
+  return layout({ lang, path, title: `${hero.title} — Rob`, description: hero.lede, body, data });
+}
+
+function skillEntry(s, data, lang) {
+  const t = T[lang];
+  const ref = skillRef(s);
+  const [repoName, sub] = s.split("/");
+  const repo = data.repos.find((r) => r.repo === repoName);
+  const what = sub ? `${t.partOf} <a href="https://github.com/robfold/${repoName}">${esc(repoName)}</a>` : esc(repo?.[lang] ?? "");
+  const install = repo?.install
+    ? `<div class="install"><code>${esc(repo.install)}</code><button type="button" class="copy" data-copy="${esc(repo.install)}">${t.copy}</button></div>`
+    : "";
+  return `<li><h3><a href="${ref.url}">${esc(ref.label)}</a></h3><p>${what}</p>${install}</li>`;
+}
+
+// A failure's own page, laid out like an essay.
+function failurePage(item, all, doctrine, data, lang) {
+  const t = T[lang];
+  const c = item[lang];
+  const path = failurePath(item, lang);
+  const other = lang === "en" ? "ko" : "en";
+  const alts = [{ lang, path }, { lang: other, path: failurePath(item, other) }, { lang: "x-default", path: failurePath(item, "en") }];
+  const i = all.indexOf(item);
+  const link = (x, cls, label) =>
+    x ? `<a class="${cls}" href="${failurePath(x, lang)}"><span>${label} · ${failureNum(x)}</span>${esc(x[lang].title)}</a>` : "<span></span>";
+  const soon = (item.unreleased ?? []).map((s) => `<li><h3>${esc(s)}</h3><p>${t.notPublic}</p></li>`).join("");
+  const body = `<article class="essay">
+<p class="kicker"><a href="${prefix(lang)}/failures/">${t.failuresBack}</a> · ${kicker(item, doctrine, lang)}</p>
+<h1>${esc(c.title)}</h1>
+${c.scene ? `<p class="dek">${esc(c.scene)}</p>\n` : ""}${coverImg(item, "essay-img", true)}
+<h2>${t.ruleLabel}</h2>
+<p class="rule-text">${esc(c.rule)}</p>
+<h2>${t.fixedBy}</h2>
+<ul class="skill-list">
+${item.skills.map((s) => skillEntry(s, data, lang)).join("\n")}${soon}
+</ul>
+<nav class="story-nav">${link(all[i - 1], "prev", t.prev)}${link(all[i + 1], "next", t.next)}</nav>
+</article>
+${letterBlock(lang)}`;
+  return layout({ lang, path, title: `${c.title} — Rob`, description: c.scene || c.rule, body, data, alts });
 }
 
 // Notes live in notes/<slug>/en.md and notes/<slug>/ko.md with a small front matter block.
@@ -424,8 +561,7 @@ ${entries}
 
 function homePage(data, doctrine, lang, notes = []) {
   const t = T[lang];
-  const hero = doctrine.hero[lang];
-  const failures = doctrine.failures.map((f) => failureItem(f, doctrine, lang, String(f.n).padStart(2, "0"))).join("\n");
+  const p = prefix(lang);
   const groups = data.groups
     .map((g) => {
       const items = data.repos.filter((r) => r.group === g.id);
@@ -438,29 +574,33 @@ ${items.map((r) => repoItem(r, lang)).join("\n")}
 </div>`;
     })
     .join("\n");
-  const body = `<section class="hero">
-<h1>${esc(hero.title)}</h1>
-<p class="lede">${esc(hero.lede)}</p>
-<p class="hero-links"><a href="#subscribe">${t.subscribeLink}</a><a href="#projects">${t.projects}</a></p>
+  // A writer's personal page: the letter first, then the one thing for sale, then who Rob is, then everything he made.
+  const body = `${letterBlock(lang, "h1")}
+<section class="feature">
+${KIT_IMG ? `<a class="feature-img" href="${p}/kit/" tabindex="-1" aria-hidden="true"><img src="/kit.webp" alt="" width="1536" height="1024" decoding="async"></a>\n` : ""}<div class="feature-text">
+<h2><a href="${p}/kit/">${t.kitTitle}</a></h2>
+<p class="feature-sub">${t.kitSub}</p>
+<p class="feature-meta">${t.kitMeta}</p>
+<p>${t.kitBody}</p>
+<p><a class="btn" href="${p}/kit/">${t.kitCta}</a></p>
+</div>
 </section>
-<ol class="failures">
-${failures}
-${failureItem(doctrine.korean, doctrine, lang, "+")}
-</ol>
+<section class="about" id="about">
+<div class="avatar" aria-hidden="true">R</div>
+<div class="about-text">
+${t.bio(p).map((x) => `<p>${x}</p>`).join("\n")}
+</div>
+</section>
 ${notes.length ? `<section class="latest-notes" id="notes">
 <h2>${t.latestNotes}</h2>
 ${noteList(notes.slice(0, 3))}
-<p><a href="${prefix(lang)}/notes/">${t.allNotes}</a></p>
-</section>` : ""}
-<section class="cta" id="subscribe">
-<h2>${t.cta}</h2>
-<p>${t.ctaSub}</p>
-${subscribeForm(lang)}
-</section>
-<section class="projects" id="projects">
-<h2>${t.projects}</h2>
+<p><a href="${p}/notes/">${t.allNotes}</a></p>
+</section>\n` : ""}<section class="projects" id="projects">
+<h2>${t.toolsTitle}</h2>
+<p class="projects-sub">${t.projectsSub(data.repos.length)}</p>
 ${groups}
-</section>`;
+</section>
+<p class="thanks">${t.thanks}</p>`;
   return layout({ lang, path: t.home, title: t.title, description: t.description, body, data });
 }
 
@@ -611,11 +751,12 @@ export function profileReadme(data, doctrine) {
   ].join("\n");
 }
 
-function sitemap(data, notes = []) {
+function sitemap(data, notes = [], doctrine = null) {
   const langs = [...new Set(notes.map((n) => n.lang))];
   const listed = (r) => (r.site ? r.site.index : REPO_PAGES);
   const repoPaths = data.repos.filter(listed).flatMap((r) => repoPages(r).map((p) => p.path));
-  const paths = ["/", "/ko/", "/kit/", "/ko/kit/", "/privacy/", "/ko/privacy/", ...repoPaths, ...langs.map((l) => `${prefix(l)}/notes/`), ...notes.map(notePath)];
+  const failurePaths = doctrine ? ["/failures/", "/ko/failures/", ...[...doctrine.failures, doctrine.korean].flatMap((x) => [failurePath(x, "en"), failurePath(x, "ko")])] : [];
+  const paths = ["/", "/ko/", "/kit/", "/ko/kit/", "/privacy/", "/ko/privacy/", ...failurePaths, ...repoPaths, ...langs.map((l) => `${prefix(l)}/notes/`), ...notes.map(notePath)];
   const urls = paths.map((p) => `  <url><loc>${data.site.origin}${p}</loc></url>`).join("\n");
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`;
 }
@@ -627,19 +768,25 @@ async function copyFonts(outDir) {
   const pretOut = join(outDir, "fonts", "pretendard");
   await cp(join(pret, "woff2-dynamic-subset"), join(pretOut, "woff2-dynamic-subset"), { recursive: true });
   await copyFile(join(pret, "pretendardvariable-dynamic-subset.css"), join(pretOut, "pretendardvariable-dynamic-subset.css"));
-  // Serif faces for headings: Newsreader for Latin, Noto Serif KR for Hangul. Each stylesheet keeps its
-  // unicode ranges, so a page downloads only the slices it uses. Only the files a stylesheet names are copied.
-  for (const { pkg, css } of [{ pkg: "newsreader", css: "standard.css" }, { pkg: "noto-serif-kr", css: "wght.css" }]) {
-    const src = join(nm, "@fontsource-variable", pkg);
-    const out = join(outDir, "fonts", pkg);
-    const text = await readFile(join(src, css), "utf8");
+  // Literata (reading serif) and Fira Sans (small labels) for Latin, Noto Serif KR for Hangul.
+  // Each stylesheet keeps its unicode ranges, so a page downloads only the slices it uses.
+  // Only the files a stylesheet names are copied.
+  const faces = [
+    { dir: "literata", pkg: join("@fontsource-variable", "literata"), css: ["standard.css", "standard-italic.css"] },
+    { dir: "fira-sans", pkg: join("@fontsource", "fira-sans"), css: ["500.css", "700.css"] },
+    { dir: "noto-serif-kr", pkg: join("@fontsource-variable", "noto-serif-kr"), css: ["wght.css"] },
+  ];
+  for (const { dir, pkg, css } of faces) {
+    const src = join(nm, pkg);
+    const out = join(outDir, "fonts", dir);
+    const text = (await Promise.all(css.map((f) => readFile(join(src, f), "utf8")))).join("\n");
     await mkdir(join(out, "files"), { recursive: true });
     for (const [, file] of text.matchAll(/url\(\.\/files\/([^)]+)\)/g)) await copyFile(join(src, "files", file), join(out, "files", file));
-    await writeFile(join(out, `${pkg}.css`), text);
+    await writeFile(join(out, `${dir}.css`), text);
     await copyFile(join(src, "LICENSE"), join(out, "LICENSE.txt"));
   }
-  // The pretendard package ships its notice only in the CSS header; the OFL 1.1 body is the same text Newsreader ships.
-  const ofl = await readFile(join(nm, "@fontsource-variable", "newsreader", "LICENSE"), "utf8");
+  // The pretendard package ships its notice only in the CSS header; the OFL 1.1 body is the same text Literata ships.
+  const ofl = await readFile(join(nm, "@fontsource-variable", "literata", "LICENSE"), "utf8");
   const oflBody = ofl.slice(ofl.indexOf("This Font Software is licensed"));
   await writeFile(join(pretOut, "LICENSE.txt"), `Copyright (c) 2021 Kil Hyung-jin, with Reserved Font Name Pretendard.\nhttps://github.com/orioncactus/pretendard\n\n${oflBody}`);
 }
@@ -662,6 +809,8 @@ export async function build({ outDir = join(ROOT, "public"), data, doctrine, not
   NOTES_BY_LANG = { en: notesIn("en").length, ko: notesIn("ko").length };
   const coverDir = join(ROOT, "static", "covers");
   COVERS = new Set(existsSync(coverDir) ? (await readdir(coverDir)).filter((f) => f.endsWith(".webp")).map((f) => f.slice(0, -5)) : []);
+  HERO = existsSync(join(ROOT, "static", "hero.webp"));
+  KIT_IMG = existsSync(join(ROOT, "static", "kit.webp"));
   await rm(outDir, { recursive: true, force: true });
   const write = async (rel, content) => {
     const file = join(outDir, rel);
@@ -670,6 +819,9 @@ export async function build({ outDir = join(ROOT, "public"), data, doctrine, not
   };
   for (const lang of ["en", "ko"]) {
     await write(`${prefix(lang).slice(1)}/index.html`.replace(/^\//, ""), homePage(data, doctrine, lang, notesIn(lang)));
+    const stories = [...doctrine.failures, doctrine.korean];
+    for (const item of stories) await write(`${failurePath(item, lang).slice(1)}index.html`, failurePage(item, stories, doctrine, data, lang));
+    await write(`${prefix(lang).slice(1)}${lang === "ko" ? "/" : ""}failures/index.html`, failuresIndex(doctrine, data, lang));
     const kitPath = `${prefix(lang)}/kit/`;
     await write(`${kitPath.slice(1)}index.html`, layout({ lang, path: kitPath, title: lang === "en" ? "Agent Team Kit — Rob" : "에이전트 팀 키트 — Rob", description: lang === "en" ? "An installable operating kit for an AI agent team." : "AI 에이전트 팀을 위한 설치형 운영 키트.", body: kit[lang] + subscribeForm(lang, KIT_WAITLIST_VERSION), data }));
     for (const [slug, page] of Object.entries(PAGES)) {
@@ -706,7 +858,7 @@ export async function build({ outDir = join(ROOT, "public"), data, doctrine, not
   await write("404.html", layout({ lang: "en", path: "/404", title: "Not found — Rob", description: T.en.description, body: `<h1>Not found</h1><p><a href="/">Rob</a> · <a href="/ko/" lang="ko">한국어</a></p>`, data }));
   await write("llms.txt", llmsTxt(data, notes));
   await write("skills.json", JSON.stringify(data, null, 2) + "\n");
-  await write("sitemap.xml", sitemap(data, notes));
+  await write("sitemap.xml", sitemap(data, notes, doctrine));
   // A landing page that is not ready for search (site.index false) stays out of crawling, as it did on its old address.
   const unlisted = data.repos.filter((r) => r.site && !r.site.index).map((r) => `Disallow: /${r.repo}/\n`).join("");
   await write("robots.txt", `User-agent: *\nAllow: /\nDisallow: /api/\n${unlisted}\nSitemap: ${data.site.origin}/sitemap.xml\n`);
@@ -714,6 +866,8 @@ export async function build({ outDir = join(ROOT, "public"), data, doctrine, not
     await copyFile(join(ROOT, "static", f), join(outDir, f));
   }
   if (COVERS.size) await cp(coverDir, join(outDir, "covers"), { recursive: true });
+  if (HERO) await copyFile(join(ROOT, "static", "hero.webp"), join(outDir, "hero.webp"));
+  if (KIT_IMG) await copyFile(join(ROOT, "static", "kit.webp"), join(outDir, "kit.webp"));
   await copyFonts(outDir);
   return outDir;
 }
