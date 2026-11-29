@@ -76,6 +76,21 @@ test("every page carries the R. mark icons and a link-preview image in its langu
   }
 });
 
+test("every page footer carries the contact address", async () => {
+  const out = await mkdtemp(join(tmpdir(), "robfold-build-"));
+  try {
+    await build({ outDir: out, data: clone(), contentDir: NO_CONTENT });
+    const link = '<a href="mailto:rob@robfold.dev">rob@robfold.dev</a>';
+    for (const file of ["index.html", join("ko", "index.html"), join("privacy", "index.html"), join("ko", "privacy", "index.html"), join("kit", "index.html"), join("ko", "kit", "index.html")]) {
+      const html = await readFile(join(out, file), "utf8");
+      const footer = html.slice(html.indexOf("<footer>"), html.indexOf("</footer>"));
+      assert.ok(footer.includes(link), `${file} footer contact`);
+    }
+  } finally {
+    await rm(out, { recursive: true, force: true });
+  }
+});
+
 test("fonts are self-hosted with their licenses", async () => {
   const out = await mkdtemp(join(tmpdir(), "robfold-build-"));
   try {

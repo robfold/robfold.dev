@@ -207,6 +207,7 @@ ${body}
 <a href="/llms.txt">llms.txt</a>
 <a href="/skills.json">skills.json</a>
 <a href="${data.site.github}">GitHub</a>
+<a href="mailto:${data.site.email}">${data.site.email}</a>
 </footer>
 <script src="/copy.js" defer></script>
 </body>
