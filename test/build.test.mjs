@@ -96,7 +96,7 @@ test("fonts are self-hosted with their licenses", async () => {
     assert.match(pret, /SIL OPEN FONT LICENSE/i);
     const css = await readFile(join(out, "fonts", "pretendard", "pretendardvariable-dynamic-subset.css"), "utf8");
     assert.doesNotMatch(css, /url\(\s*['"]?https?:/, "font files must load from this site, not a remote server");
-    for (const pkg of ["newsreader", "noto-serif-kr"]) {
+    for (const pkg of ["saira", "doto"]) {
       assert.match(await readFile(join(out, "fonts", pkg, "LICENSE.txt"), "utf8"), /SIL OPEN FONT LICENSE/i, `${pkg} license`);
       const serif = await readFile(join(out, "fonts", pkg, `${pkg}.css`), "utf8");
       assert.doesNotMatch(serif, /url\(\s*['"]?https?:/, `${pkg} must load from this site`);
