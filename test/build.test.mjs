@@ -176,7 +176,7 @@ test("a skill inside a repo links to its folder, a repo links to the repo", () =
 });
 
 
-test("kit pages are generated with language links and an honest unavailable checkout", async () => {
+test("kit pages link both offers to a single launch notification form", async () => {
   const out = await mkdtemp(join(tmpdir(), "robfold-kit-"));
   try {
     await build({ outDir: out, data: clone(), contentDir: NO_CONTENT });
@@ -186,7 +186,14 @@ test("kit pages are generated with language links and an honest unavailable chec
       for (const skill of ["agent-team-roles", "agent-team-protocol"]) {
         assert.ok(html.includes(`href="https://github.com/robfold/${skill}"`), `${file} missing ${skill}`);
       }
-      assert.equal((html.match(/<button class="buy-button" disabled>/g) ?? []).length, 4);
+      const label = file.startsWith("ko/") ? "출시 알림 받기" : "Get notified at launch";
+      assert.equal(html.split(`href="#subscribe-form">${label}</a>`).length - 1, 4);
+      assert.equal(html.split('id="subscribe-form"').length - 1, 1);
+      assert.match(html, /method="post" action="\/api\/subscribe"/);
+      assert.match(html, /name="consent_version" value="kit-waitlist-1"/);
+      assert.match(html, /name="consent" value="yes" required/);
+      assert.match(html, /name="company"/);
+      assert.match(html, file.startsWith("ko/") ? /출시 알림 메일을 한 번/ : /one email when the kit and setup launch/);
       const titles = file.startsWith("ko/") ? ["키트", "고정가 셋업"] : ["Kit", "Fixed-price setup"];
       for (const [index, price] of ["$29", "$299"].entries()) {
         const heading = `<h3>${titles[index]} · ${price}</h3>`;

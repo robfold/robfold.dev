@@ -103,6 +103,35 @@ test("a valid subscription is stored once and redirects to the thank-you page", 
   assert.equal(e.DB.rows.get("reader@example.com").lang, "en");
 });
 
+test("launch signups keep their one-time consent after confirmation and repeat posts", async () => {
+  const e = env();
+  const kit = { ...ok, consent_version: "kit-waitlist-1" };
+  const res = await worker.fetch(post("/api/subscribe", kit), e);
+  assert.equal(res.headers.get("Location"), "/subscribed/");
+  const row = e.DB.rows.get(ok.email);
+  assert.equal(row.consent_version, "kit-waitlist-1");
+  assert.equal(row.confirmed_at, null);
+  const url = new URL(await confirmUrl(e, ok.email, row.created_at, "en"));
+  await worker.fetch(post("/api/confirm", { e: ok.email, t: url.searchParams.get("t") }), e);
+  assert.ok(row.confirmed_at);
+  await worker.fetch(post("/api/subscribe", ok), e);
+  assert.equal(e.DB.rows.get(ok.email).consent_version, "kit-waitlist-1");
+});
+
+test("an existing general subscription keeps its consent when a launch form is posted", async () => {
+  const e = env();
+  await worker.fetch(post("/api/subscribe", ok), e);
+  await worker.fetch(post("/api/subscribe", { ...ok, consent_version: "kit-waitlist-1" }), e);
+  assert.equal(e.DB.rows.get(ok.email).consent_version, "2026-11-28");
+});
+
+test("unknown consent versions are not recorded", async () => {
+  const e = env();
+  const res = await worker.fetch(post("/api/subscribe", { ...ok, consent_version: "unknown" }), e);
+  assert.equal(res.headers.get("Location"), "/subscribe-error/");
+  assert.equal(e.DB.rows.size, 0);
+});
+
 test("Korean form stores ko and redirects to the Korean page", async () => {
   const e = env();
   const res = await worker.fetch(post("/api/subscribe", { ...ok, lang: "ko" }), e);
