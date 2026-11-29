@@ -89,6 +89,45 @@
       "ko": "벅찬 일을 끝이 정해진 체크리스트와 아주 작은 다음 한 걸음으로 쪼갭니다."
     },
     {
+      "repo": "deep-modules",
+      "group": "agent-work",
+      "kind": "skill",
+      "lang": "en",
+      "koReadme": true,
+      "install": "npx skills add robfold/deep-modules",
+      "en": "Find shallow modules, put seams only where something varies, and test through the interface, with evidence for every verdict.",
+      "ko": "얕은 모듈을 찾고, 바뀌는 곳에만 seam을 두고, 인터페이스로 테스트합니다. 판정마다 근거를 붙입니다.",
+      "aliases": [
+        "architecture-survey"
+      ]
+    },
+    {
+      "repo": "bug-diagnosis",
+      "group": "agent-work",
+      "kind": "skill",
+      "lang": "en",
+      "koReadme": true,
+      "install": "npx skills add robfold/bug-diagnosis",
+      "en": "Make the bug fail on command before you explain it, then fix it with a red-then-green test.",
+      "ko": "버그를 설명하기 전에 명령 하나로 재현하고, 실패를 본 테스트가 통과할 때 고쳤다고 말합니다.",
+      "aliases": [
+        "diagnose-bug"
+      ]
+    },
+    {
+      "repo": "pr-body",
+      "group": "agent-work",
+      "kind": "skill",
+      "lang": "en",
+      "koReadme": true,
+      "install": "npx skills add robfold/pr-body",
+      "en": "Write PR bodies a reviewer can trust: the smallest picture of the change, real proof, what wasn't checked, and merge danger.",
+      "ko": "리뷰어가 믿을 수 있는 PR 본문을 씁니다. 가장 작은 그림, 실제 증거, 확인하지 않은 것, 머지 위험을 담습니다.",
+      "aliases": [
+        "write-pr"
+      ]
+    },
+    {
       "repo": "intent-interview",
       "group": "specs",
       "kind": "skill",
@@ -135,6 +174,34 @@
       "ko": "맥락, 대가, 결과, 다시 볼 조건을 밝힌 작은 아키텍처 결정 기록을 근거와 함께 씁니다.",
       "aliases": [
         "write-adr"
+      ]
+    },
+    {
+      "repo": "shared-language",
+      "group": "specs",
+      "kind": "skill",
+      "lang": "en",
+      "koReadme": true,
+      "install": "npx skills add robfold/shared-language",
+      "en": "Stress-test a clear plan one decision at a time, and keep the project's shared language in GLOSSARY.md.",
+      "ko": "분명한 계획을 결정 하나씩 질문으로 검증하고, 프로젝트의 공용 용어를 GLOSSARY.md에 남깁니다.",
+      "aliases": [
+        "grill-plan",
+        "domain-glossary",
+        "grill-with-glossary"
+      ]
+    },
+    {
+      "repo": "decision-questionnaire",
+      "group": "specs",
+      "kind": "skill",
+      "lang": "en",
+      "koReadme": true,
+      "install": "npx skills add robfold/decision-questionnaire",
+      "en": "Turn a decision you can't make alone into a short questionnaire for the one person who can answer it.",
+      "ko": "혼자 내릴 수 없는 결정을, 답을 아는 한 사람에게 보낼 짧은 질문지로 바꿉니다.",
+      "aliases": [
+        "to-questionnaire"
       ]
     },
     {
