@@ -452,7 +452,9 @@ test("a wrong, cut, or other-purpose token confirms nothing", async () => {
     await linkToken(e, "confirm", ok.email),
     await linkToken(e, "confirm", `other@example.com ${createdAt}`),
     t.slice(0, -1),
-    t.slice(0, -1) + (t.endsWith("A") ? "B" : "A"),
+    // The last character's low 2 bits are padding that decoding drops, so A and B there are the same
+    // token. A and E differ in a data bit, and so do any two last characters the encoder can emit.
+    t.slice(0, -1) + (t.endsWith("A") ? "E" : "A"),
     "",
     "x".repeat(43),
   ];
