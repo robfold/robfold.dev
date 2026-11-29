@@ -38,6 +38,29 @@ test("the home page leads with the seven failures and their skills, in both lang
   }
 });
 
+test("each failure has its own page with its rule and skills, linked from the home page", async () => {
+  const out = await mkdtemp(join(tmpdir(), "robfold-build-"));
+  const esc = (s) => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/'/g, "&#39;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  try {
+    await build({ outDir: out, data: clone(), contentDir: NO_CONTENT });
+    for (const lang of ["en", "ko"]) {
+      const p = lang === "ko" ? "/ko" : "";
+      const home = await readFile(join(out, p, "index.html"), "utf8");
+      for (const item of [...doctrine.failures, doctrine.korean]) {
+        const path = `${p}/failures/${item.n ?? "korean"}/`;
+        assert.ok(home.includes(`href="${path}"`), `${lang} home links ${path}`);
+        const html = await readFile(join(out, path, "index.html"), "utf8");
+        assert.ok(html.includes(`<h1>${esc(item[lang].title)}</h1>`), `${lang} ${path} title`);
+        assert.ok(html.includes(esc(item[lang].rule)), `${lang} ${path} rule`);
+        for (const s of item.skills) assert.ok(html.includes(`href="${skillRef(s).url}"`), `${lang} ${path} ${s}`);
+        for (const s of item.unreleased ?? []) assert.ok(!html.includes(`github.com/robfold/${s}"`), `${lang} ${path} links unreleased ${s}`);
+      }
+    }
+  } finally {
+    await rm(out, { recursive: true, force: true });
+  }
+});
+
 test("the profile README carries the seven failures and links back to the site", () => {
   const md = profileReadme(clone(), structuredClone(doctrine));
   assert.match(md, /\]\(https:\/\/robfold\.dev\/\)/);
@@ -120,6 +143,7 @@ test("the build lists every repo in both languages and in llms.txt", async () =>
     const expectedPaths = [
       "/", "/ko/", "/privacy/", "/ko/privacy/", "/kit/", "/ko/kit/",
       "/do-the-thing/", "/do-the-thing/ko/", "/lane-desk/",
+      ...["1", "2", "3", "4", "5", "6", "7", "korean"].flatMap((s) => [`/failures/${s}/`, `/ko/failures/${s}/`]),
     ];
     const locations = Array.from(sitemap.matchAll(/<loc>([^<]+)<\/loc>/g), match => match[1]);
     assert.deepEqual(locations.sort(), expectedPaths.map(path => source.site.origin + path).sort());

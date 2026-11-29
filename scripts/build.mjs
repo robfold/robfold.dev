@@ -14,7 +14,7 @@ export { CONSENT_VERSION };
 
 // Paths the hub owns. A repo with one of these names would be shadowed.
 export const RESERVED = new Set([
-  "ko", "en", "api", "assets", "doctrine", "skills", "notes", "uses", "book",
+  "ko", "en", "api", "assets", "doctrine", "skills", "notes", "uses", "book", "failures", "covers",
   "privacy", "subscribed", "subscribe-error", "unsubscribe", "unsubscribed",
   "confirm", "confirmed", "confirm-error",
 ]);
@@ -85,6 +85,12 @@ const T = {
     notes: "Notes",
     latestNotes: "Latest notes",
     allNotes: "All notes",
+    keepReading: "Keep reading",
+    projectsSub: (n) => `${n} open-source skills and tools for working with AI coding agents.`,
+    ruleLabel: "The rule",
+    partOf: "A skill inside",
+    prev: "Previous",
+    next: "Next",
   },
   ko: {
     home: "/ko/",
@@ -113,6 +119,12 @@ const T = {
     notes: "글",
     latestNotes: "최근 글",
     allNotes: "전체 글",
+    keepReading: "이어서 읽기",
+    projectsSub: (n) => `AI 코딩 에이전트와 일하는 오픈소스 스킬과 도구 ${n}개.`,
+    ruleLabel: "규칙",
+    partOf: "들어 있는 저장소:",
+    prev: "이전",
+    next: "다음",
   },
 };
 
@@ -307,24 +319,98 @@ const skillLinks = (item, lang) => {
   return [...pub, ...soon].join(", ");
 };
 
-// Cover images in static/covers/<failure id>.webp for the current build.
+// Cover images in static/covers/<failure id>.webp, and the home hero image, for the current build.
 let COVERS = new Set();
+let HERO = false;
 
-function failureItem(item, doctrine, lang, num) {
+// Each failure has its own page, like an article: /failures/1/ … /failures/7/ and /failures/korean/.
+const failureSlug = (item) => (item.n ? String(item.n) : "korean");
+export const failurePath = (item, lang) => `${prefix(lang)}/failures/${failureSlug(item)}/`;
+const failureId = (item) => (item.n ? `failure-${item.n}` : "failure-korean");
+const failureNum = (item) => (item.n ? String(item.n).padStart(2, "0") : "+");
+
+function coverImg(item, cls, eager) {
+  const id = failureId(item);
+  if (!COVERS.has(id)) return "";
+  return `<img class="${cls}" src="/covers/${id}.webp" alt="" width="768" height="512" loading="${eager ? "eager" : "lazy"}" decoding="async">`;
+}
+
+const metaLine = (item, doctrine, lang) =>
+  `<p class="meta-line"><span class="num">${failureNum(item)}</span><span class="status status-${item.status}">${esc(doctrine.statusLabels[item.status][lang])}</span></p>`;
+
+// Under each story the skills that fix it stand where an author line would.
+const byline = (item, lang) => `<p class="byline">${skillLinks(item, lang)}</p>`;
+
+// kind: "lead" (big, with the scene as its summary) or "side" (small).
+function storyCard(item, doctrine, lang, kind) {
   const c = item[lang];
-  const id = item.n ? `failure-${item.n}` : "failure-korean";
-  const label = doctrine.statusLabels[item.status][lang];
-  const scene = c.scene ? `<p class="scene">${esc(c.scene)}</p>` : "";
-  // The first row is on screen at load, so only later covers wait.
-  const cover = COVERS.has(id)
-    ? `<img class="cover" src="/covers/${id}.webp" alt="" width="768" height="512" loading="${item.n && item.n <= 4 ? "eager" : "lazy"}" decoding="async">\n`
-    : "";
-  return `<li class="failure" id="${id}">
-${cover}<p class="failure-meta"><span class="num" aria-hidden="true">${num}</span><span class="status status-${item.status}">${esc(label)}</span></p>
-<h2>${esc(c.title)}</h2>
-${scene}<p class="rule">${esc(c.rule)}</p>
-<p class="fix"><span class="fix-label">${T[lang].fixedBy}</span> <span class="fix-skills">${skillLinks(item, lang)}</span></p>
+  const href = failurePath(item, lang);
+  const img = coverImg(item, "cover", true);
+  return `<article class="story story-${kind}" id="${failureId(item)}">
+${img ? `<a class="story-img" href="${href}" tabindex="-1" aria-hidden="true">${img}</a>\n` : ""}${metaLine(item, doctrine, lang)}
+<h2><a href="${href}">${esc(c.title)}</a></h2>
+${kind === "lead" && c.scene ? `<p class="dek">${esc(c.scene)}</p>\n` : ""}${byline(item, lang)}
+</article>`;
+}
+
+function storyRow(item, doctrine, lang) {
+  const c = item[lang];
+  const href = failurePath(item, lang);
+  const img = coverImg(item, "thumb", false);
+  return `<li class="srow" id="${failureId(item)}">
+${img ? `<a class="srow-img" href="${href}" tabindex="-1" aria-hidden="true">${img}</a>\n` : ""}<div>
+${metaLine(item, doctrine, lang)}
+<h3><a href="${href}">${esc(c.title)}</a></h3>
+${byline(item, lang)}
+</div>
 </li>`;
+}
+
+function skillEntry(s, data, lang) {
+  const t = T[lang];
+  const ref = skillRef(s);
+  const [repoName, sub] = s.split("/");
+  const repo = data.repos.find((r) => r.repo === repoName);
+  const what = sub ? `${t.partOf} <a href="https://github.com/robfold/${repoName}">${esc(repoName)}</a>` : esc(repo?.[lang] ?? "");
+  const install = repo?.install
+    ? `<div class="install"><code>${esc(repo.install)}</code><button type="button" class="copy" data-copy="${esc(repo.install)}">${t.copy}</button></div>`
+    : "";
+  return `<li><h3><a href="${ref.url}">${esc(ref.label)}</a></h3><p>${what}</p>${install}</li>`;
+}
+
+function failurePage(item, all, doctrine, data, lang) {
+  const t = T[lang];
+  const c = item[lang];
+  const path = failurePath(item, lang);
+  const other = lang === "en" ? "ko" : "en";
+  const alts = [{ lang, path }, { lang: other, path: failurePath(item, other) }, { lang: "x-default", path: failurePath(item, "en") }];
+  const i = all.indexOf(item);
+  const link = (x, cls, label) => (x ? `<a class="${cls}" href="${failurePath(x, lang)}"><span>${label} · ${failureNum(x)}</span>${esc(x[lang].title)}</a>` : "<span></span>");
+  const soon = (item.unreleased ?? []).map((s) => `<li><h3>${esc(s)}</h3><p>${t.notPublic}</p></li>`).join("");
+  const cover = coverImg(item, "cover-wide", true);
+  const body = `<article class="story-page">
+<header class="story-head">
+${metaLine(item, doctrine, lang)}
+<h1>${esc(c.title)}</h1>
+${c.scene ? `<p class="dek">${esc(c.scene)}</p>` : ""}
+</header>
+${cover}
+<div class="story-body">
+<h2>${t.ruleLabel}</h2>
+<p class="rule-text">${esc(c.rule)}</p>
+<h2>${t.fixedBy}</h2>
+<ul class="skill-list">
+${item.skills.map((s) => skillEntry(s, data, lang)).join("\n")}${soon}
+</ul>
+</div>
+<nav class="story-nav">${link(all[i - 1], "prev", t.prev)}${link(all[i + 1], "next", t.next)}</nav>
+</article>
+<section class="cta" id="subscribe">
+<h2>${t.cta}</h2>
+<p>${t.ctaSub}</p>
+${subscribeForm(lang)}
+</section>`;
+  return layout({ lang, path, title: `${c.title} — Rob`, description: c.scene || c.rule, body, data, alts });
 }
 
 // Notes live in notes/<slug>/en.md and notes/<slug>/ko.md with a small front matter block.
@@ -425,7 +511,7 @@ ${entries}
 function homePage(data, doctrine, lang, notes = []) {
   const t = T[lang];
   const hero = doctrine.hero[lang];
-  const failures = doctrine.failures.map((f) => failureItem(f, doctrine, lang, String(f.n).padStart(2, "0"))).join("\n");
+  const [f1, f2, f3, ...rest] = doctrine.failures;
   const groups = data.groups
     .map((g) => {
       const items = data.repos.filter((r) => r.group === g.id);
@@ -438,15 +524,29 @@ ${items.map((r) => repoItem(r, lang)).join("\n")}
 </div>`;
     })
     .join("\n");
+  // Magazine front: the lead story in the middle, two side stories, the rest as a list (main first for small screens).
   const body = `<section class="hero">
+${HERO ? `<img class="hero-img" src="/hero.webp" alt="" width="1536" height="1024" fetchpriority="high" decoding="async">\n` : ""}<div class="hero-text">
 <h1>${esc(hero.title)}</h1>
 <p class="lede">${esc(hero.lede)}</p>
 <p class="hero-links"><a href="#subscribe">${t.subscribeLink}</a><a href="#projects">${t.projects}</a></p>
+</div>
 </section>
-<ol class="failures">
-${failures}
-${failureItem(doctrine.korean, doctrine, lang, "+")}
+<section class="front">
+<div class="front-main">
+${storyCard(f1, doctrine, lang, "lead")}
+</div>
+<div class="front-side">
+${storyCard(f2, doctrine, lang, "side")}
+${storyCard(f3, doctrine, lang, "side")}
+</div>
+<div class="front-list">
+<h2 class="list-title">${t.keepReading}</h2>
+<ol class="rows">
+${[...rest, doctrine.korean].map((x) => storyRow(x, doctrine, lang)).join("\n")}
 </ol>
+</div>
+</section>
 ${notes.length ? `<section class="latest-notes" id="notes">
 <h2>${t.latestNotes}</h2>
 ${noteList(notes.slice(0, 3))}
@@ -458,7 +558,7 @@ ${noteList(notes.slice(0, 3))}
 ${subscribeForm(lang)}
 </section>
 <section class="projects" id="projects">
-<h2>${t.projects}</h2>
+<div class="band"><h2>${t.projects}</h2><p>${t.projectsSub(data.repos.length)}</p></div>
 ${groups}
 </section>`;
   return layout({ lang, path: t.home, title: t.title, description: t.description, body, data });
@@ -611,11 +711,12 @@ export function profileReadme(data, doctrine) {
   ].join("\n");
 }
 
-function sitemap(data, notes = []) {
+function sitemap(data, notes = [], doctrine = null) {
   const langs = [...new Set(notes.map((n) => n.lang))];
   const listed = (r) => (r.site ? r.site.index : REPO_PAGES);
   const repoPaths = data.repos.filter(listed).flatMap((r) => repoPages(r).map((p) => p.path));
-  const paths = ["/", "/ko/", "/kit/", "/ko/kit/", "/privacy/", "/ko/privacy/", ...repoPaths, ...langs.map((l) => `${prefix(l)}/notes/`), ...notes.map(notePath)];
+  const failurePaths = doctrine ? [...doctrine.failures, doctrine.korean].flatMap((x) => [failurePath(x, "en"), failurePath(x, "ko")]) : [];
+  const paths = ["/", "/ko/", "/kit/", "/ko/kit/", "/privacy/", "/ko/privacy/", ...failurePaths, ...repoPaths, ...langs.map((l) => `${prefix(l)}/notes/`), ...notes.map(notePath)];
   const urls = paths.map((p) => `  <url><loc>${data.site.origin}${p}</loc></url>`).join("\n");
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`;
 }
@@ -662,6 +763,7 @@ export async function build({ outDir = join(ROOT, "public"), data, doctrine, not
   NOTES_BY_LANG = { en: notesIn("en").length, ko: notesIn("ko").length };
   const coverDir = join(ROOT, "static", "covers");
   COVERS = new Set(existsSync(coverDir) ? (await readdir(coverDir)).filter((f) => f.endsWith(".webp")).map((f) => f.slice(0, -5)) : []);
+  HERO = existsSync(join(ROOT, "static", "hero.webp"));
   await rm(outDir, { recursive: true, force: true });
   const write = async (rel, content) => {
     const file = join(outDir, rel);
@@ -670,6 +772,8 @@ export async function build({ outDir = join(ROOT, "public"), data, doctrine, not
   };
   for (const lang of ["en", "ko"]) {
     await write(`${prefix(lang).slice(1)}/index.html`.replace(/^\//, ""), homePage(data, doctrine, lang, notesIn(lang)));
+    const stories = [...doctrine.failures, doctrine.korean];
+    for (const item of stories) await write(`${failurePath(item, lang).slice(1)}index.html`, failurePage(item, stories, doctrine, data, lang));
     const kitPath = `${prefix(lang)}/kit/`;
     await write(`${kitPath.slice(1)}index.html`, layout({ lang, path: kitPath, title: lang === "en" ? "Agent Team Kit — Rob" : "에이전트 팀 키트 — Rob", description: lang === "en" ? "An installable operating kit for an AI agent team." : "AI 에이전트 팀을 위한 설치형 운영 키트.", body: kit[lang] + subscribeForm(lang, KIT_WAITLIST_VERSION), data }));
     for (const [slug, page] of Object.entries(PAGES)) {
@@ -706,7 +810,7 @@ export async function build({ outDir = join(ROOT, "public"), data, doctrine, not
   await write("404.html", layout({ lang: "en", path: "/404", title: "Not found — Rob", description: T.en.description, body: `<h1>Not found</h1><p><a href="/">Rob</a> · <a href="/ko/" lang="ko">한국어</a></p>`, data }));
   await write("llms.txt", llmsTxt(data, notes));
   await write("skills.json", JSON.stringify(data, null, 2) + "\n");
-  await write("sitemap.xml", sitemap(data, notes));
+  await write("sitemap.xml", sitemap(data, notes, doctrine));
   // A landing page that is not ready for search (site.index false) stays out of crawling, as it did on its old address.
   const unlisted = data.repos.filter((r) => r.site && !r.site.index).map((r) => `Disallow: /${r.repo}/\n`).join("");
   await write("robots.txt", `User-agent: *\nAllow: /\nDisallow: /api/\n${unlisted}\nSitemap: ${data.site.origin}/sitemap.xml\n`);
@@ -714,6 +818,7 @@ export async function build({ outDir = join(ROOT, "public"), data, doctrine, not
     await copyFile(join(ROOT, "static", f), join(outDir, f));
   }
   if (COVERS.size) await cp(coverDir, join(outDir, "covers"), { recursive: true });
+  if (HERO) await copyFile(join(ROOT, "static", "hero.webp"), join(outDir, "hero.webp"));
   await copyFonts(outDir);
   return outDir;
 }
