@@ -6,14 +6,19 @@
   },
   "groups": [
     {
-      "id": "agent-work",
-      "en": "Agent work",
-      "ko": "에이전트 작업"
+      "id": "agents",
+      "en": "Running several agents",
+      "ko": "여러 에이전트 운영"
+    },
+    {
+      "id": "proof",
+      "en": "Proof before done",
+      "ko": "끝내기 전 증거"
     },
     {
       "id": "specs",
-      "en": "Specs and decisions",
-      "ko": "스펙과 결정"
+      "en": "Plans and decisions",
+      "ko": "기획과 결정"
     },
     {
       "id": "korean",
@@ -21,46 +26,29 @@
       "ko": "한국어 글쓰기"
     },
     {
-      "id": "tools",
-      "en": "Stack and tools",
-      "ko": "스택과 도구"
+      "id": "stack",
+      "en": "Stack",
+      "ko": "스택"
     }
   ],
   "repos": [
     {
-      "repo": "do-the-thing",
-      "site": { "ko": true, "index": true },
-      "group": "agent-work",
-      "kind": "skill",
-      "lang": "en",
-      "koReadme": false,
-      "install": "npx skills add robfold/do-the-thing",
-      "en": "Give your AI a task. Get it back with evidence for every claim.",
-      "ko": "AI에게 일을 맡기고, 주장마다 증거를 붙여 돌려받습니다."
-    },
-    {
-      "repo": "solo-agent-guards",
-      "group": "agent-work",
-      "kind": "skill",
+      "repo": "lane-desk",
+      "site": {
+        "ko": false,
+        "index": true
+      },
+      "group": "agents",
+      "kind": "app",
       "lang": "en",
       "koReadme": true,
-      "install": "npx skills add robfold/solo-agent-guards",
-      "en": "Stop your coding agent from saying \"done\" when it isn't: prove the test catches the bug, and prove the push landed.",
-      "ko": "끝나지 않았는데 「끝났다」고 말하지 못하게 합니다. 테스트가 버그를 잡는지, push가 실제로 올라갔는지 증명합니다."
-    },
-    {
-      "repo": "scope-harisen",
-      "group": "agent-work",
-      "kind": "skill",
-      "lang": "en",
-      "koReadme": true,
-      "install": null,
-      "en": "Tsukkomi partner for AI coding agents. Stops scope creep and returns to the current Mission.",
-      "ko": "AI 코딩 에이전트의 츳코미 담당입니다. 범위가 번지면 끊고 지금 할 일로 돌려보냅니다."
+      "install": "npx lane-desk",
+      "en": "macOS menu bar app for Claude Code and Codex on more than one account: usage, a per-account weekly run-out forecast, and one-click tmux sessions.",
+      "ko": "계정 여러 개로 Claude Code와 Codex를 쓰는 사람을 위한 macOS 메뉴 막대 앱입니다. 사용량, 계정별 주간 소진 예측, 클릭 한 번 tmux 세션을 줍니다."
     },
     {
       "repo": "agent-team-roles",
-      "group": "agent-work",
+      "group": "agents",
       "kind": "skill",
       "lang": "en",
       "koReadme": true,
@@ -70,7 +58,7 @@
     },
     {
       "repo": "agent-team-protocol",
-      "group": "agent-work",
+      "group": "agents",
       "kind": "skill",
       "lang": "en",
       "koReadme": true,
@@ -79,8 +67,28 @@
       "ko": "오너 한 명이 에이전트 팀 여러 개를 거느릴 때, 누가 누구에게 말하는지·팀마다 창구 하나·이름 적은 승인·대기열 상한을 정합니다."
     },
     {
+      "repo": "stop-the-train",
+      "group": "agents",
+      "kind": "skill",
+      "lang": "en",
+      "koReadme": true,
+      "install": "npx skills add robfold/stop-the-train",
+      "en": "Put a gate before every stage of agent work, write the bar before the work, and let each gate say Hold or Kill as readily as Go.",
+      "ko": "에이전트 일의 단계마다 앞에 관문을 두고 기준을 일보다 먼저 씁니다. 관문은 Go만큼 쉽게 Hold와 Kill도 냅니다."
+    },
+    {
+      "repo": "scope-harisen",
+      "group": "agents",
+      "kind": "skill",
+      "lang": "en",
+      "koReadme": true,
+      "install": null,
+      "en": "Tsukkomi partner for AI coding agents. Stops scope creep and returns to the current Mission.",
+      "ko": "AI 코딩 에이전트의 츳코미 담당입니다. 범위가 번지면 끊고 지금 할 일로 돌려보냅니다."
+    },
+    {
       "repo": "task-breakdown",
-      "group": "agent-work",
+      "group": "agents",
       "kind": "skill",
       "lang": "en",
       "koReadme": true,
@@ -89,8 +97,60 @@
       "ko": "벅찬 일을 끝이 정해진 체크리스트와 아주 작은 다음 한 걸음으로 쪼갭니다."
     },
     {
+      "repo": "solo-agent-guards",
+      "group": "proof",
+      "kind": "skill",
+      "lang": "en",
+      "koReadme": true,
+      "install": "npx skills add robfold/solo-agent-guards",
+      "en": "Stop your coding agent from saying \"done\" when it isn't: prove the test catches the bug, and prove the push landed.",
+      "ko": "끝나지 않았는데 「끝났다」고 말하지 못하게 합니다. 테스트가 버그를 잡는지, push가 실제로 올라갔는지 증명합니다."
+    },
+    {
+      "repo": "do-the-thing",
+      "site": {
+        "ko": true,
+        "index": true
+      },
+      "group": "proof",
+      "kind": "skill",
+      "lang": "en",
+      "koReadme": false,
+      "install": "npx skills add robfold/do-the-thing",
+      "en": "Give your AI a task. Get it back with evidence for every claim.",
+      "ko": "AI에게 일을 맡기고, 주장마다 증거를 붙여 돌려받습니다."
+    },
+    {
+      "repo": "make-it-fail",
+      "group": "proof",
+      "kind": "skill",
+      "lang": "en",
+      "koReadme": true,
+      "install": "npx skills add robfold/make-it-fail",
+      "en": "Make the bug fail on command before you explain it, then fix it with a red-then-green test.",
+      "ko": "버그를 설명하기 전에 명령 하나로 재현하고, 실패를 본 테스트가 통과할 때 고쳤다고 말합니다.",
+      "aliases": [
+        "bug-diagnosis",
+        "diagnose-bug"
+      ]
+    },
+    {
+      "repo": "show-the-proof",
+      "group": "proof",
+      "kind": "skill",
+      "lang": "en",
+      "koReadme": true,
+      "install": "npx skills add robfold/show-the-proof",
+      "en": "Write PR bodies a reviewer can trust: the smallest picture of the change, real proof, what wasn't checked, and merge danger.",
+      "ko": "리뷰어가 믿을 수 있는 PR 본문을 씁니다. 가장 작은 그림, 실제 증거, 확인하지 않은 것, 머지 위험을 담습니다.",
+      "aliases": [
+        "pr-body",
+        "write-pr"
+      ]
+    },
+    {
       "repo": "seam-sense",
-      "group": "agent-work",
+      "group": "proof",
       "kind": "skill",
       "lang": "en",
       "koReadme": true,
@@ -105,44 +165,6 @@
       ]
     },
     {
-      "repo": "make-it-fail",
-      "group": "agent-work",
-      "kind": "skill",
-      "lang": "en",
-      "koReadme": true,
-      "install": "npx skills add robfold/make-it-fail",
-      "en": "Make the bug fail on command before you explain it, then fix it with a red-then-green test.",
-      "ko": "버그를 설명하기 전에 명령 하나로 재현하고, 실패를 본 테스트가 통과할 때 고쳤다고 말합니다.",
-      "aliases": [
-        "bug-diagnosis",
-        "diagnose-bug"
-      ]
-    },
-    {
-      "repo": "show-the-proof",
-      "group": "agent-work",
-      "kind": "skill",
-      "lang": "en",
-      "koReadme": true,
-      "install": "npx skills add robfold/show-the-proof",
-      "en": "Write PR bodies a reviewer can trust: the smallest picture of the change, real proof, what wasn't checked, and merge danger.",
-      "ko": "리뷰어가 믿을 수 있는 PR 본문을 씁니다. 가장 작은 그림, 실제 증거, 확인하지 않은 것, 머지 위험을 담습니다.",
-      "aliases": [
-        "pr-body",
-        "write-pr"
-      ]
-    },
-    {
-      "repo": "stop-the-train",
-      "group": "agent-work",
-      "kind": "skill",
-      "lang": "en",
-      "koReadme": true,
-      "install": "npx skills add robfold/stop-the-train",
-      "en": "Put a gate before every stage of agent work, write the bar before the work, and let each gate say Hold or Kill as readily as Go.",
-      "ko": "에이전트 일의 단계마다 앞에 관문을 두고 기준을 일보다 먼저 씁니다. 관문은 Go만큼 쉽게 Hold와 Kill도 냅니다."
-    },
-    {
       "repo": "intent-interview",
       "group": "specs",
       "kind": "skill",
@@ -153,42 +175,17 @@
       "ko": "AI 에이전트가 엉뚱한 것을 만들기 전에, 객관식 한 문항씩 진짜 원하는 것을 찾습니다."
     },
     {
-      "repo": "user-stories",
+      "repo": "ask-the-decider",
       "group": "specs",
       "kind": "skill",
       "lang": "en",
       "koReadme": true,
-      "install": null,
-      "en": "Turn product ideas into user journeys, thin MVP slices, testable user stories, and explicit unknowns.",
-      "ko": "제품 아이디어를 사용자 여정, 얇은 MVP 조각, 시험할 수 있는 사용자 스토리, 드러낸 미지수로 바꿉니다.",
+      "install": "npx skills add robfold/ask-the-decider",
+      "en": "Turn a decision you can't make alone into a short questionnaire for the one person who can answer it.",
+      "ko": "혼자 내릴 수 없는 결정을, 답을 아는 한 사람에게 보낼 짧은 질문지로 바꿉니다.",
       "aliases": [
-        "write-user-stories"
-      ]
-    },
-    {
-      "repo": "painless-spec",
-      "group": "specs",
-      "kind": "skill",
-      "lang": "en",
-      "koReadme": true,
-      "install": null,
-      "en": "Turn fuzzy feature ideas into readable functional specs and verifiable behavior examples.",
-      "ko": "흐릿한 기능 아이디어를 읽기 쉬운 기능 명세와 확인할 수 있는 동작 예시로 바꿉니다.",
-      "aliases": [
-        "write-painless-specs"
-      ]
-    },
-    {
-      "repo": "architecture-decisions",
-      "group": "specs",
-      "kind": "skill",
-      "lang": "en",
-      "koReadme": true,
-      "install": null,
-      "en": "Write small, evidence-backed architecture decision records with explicit context, trade-offs, consequences, and review triggers.",
-      "ko": "맥락, 대가, 결과, 다시 볼 조건을 밝힌 작은 아키텍처 결정 기록을 근거와 함께 씁니다.",
-      "aliases": [
-        "write-adr"
+        "decision-questionnaire",
+        "to-questionnaire"
       ]
     },
     {
@@ -211,17 +208,42 @@
       ]
     },
     {
-      "repo": "ask-the-decider",
+      "repo": "painless-spec",
       "group": "specs",
       "kind": "skill",
       "lang": "en",
       "koReadme": true,
-      "install": "npx skills add robfold/ask-the-decider",
-      "en": "Turn a decision you can't make alone into a short questionnaire for the one person who can answer it.",
-      "ko": "혼자 내릴 수 없는 결정을, 답을 아는 한 사람에게 보낼 짧은 질문지로 바꿉니다.",
+      "install": null,
+      "en": "Turn fuzzy feature ideas into readable functional specs and verifiable behavior examples.",
+      "ko": "흐릿한 기능 아이디어를 읽기 쉬운 기능 명세와 확인할 수 있는 동작 예시로 바꿉니다.",
       "aliases": [
-        "decision-questionnaire",
-        "to-questionnaire"
+        "write-painless-specs"
+      ]
+    },
+    {
+      "repo": "user-stories",
+      "group": "specs",
+      "kind": "skill",
+      "lang": "en",
+      "koReadme": true,
+      "install": null,
+      "en": "Turn product ideas into user journeys, thin MVP slices, testable user stories, and explicit unknowns.",
+      "ko": "제품 아이디어를 사용자 여정, 얇은 MVP 조각, 시험할 수 있는 사용자 스토리, 드러낸 미지수로 바꿉니다.",
+      "aliases": [
+        "write-user-stories"
+      ]
+    },
+    {
+      "repo": "architecture-decisions",
+      "group": "specs",
+      "kind": "skill",
+      "lang": "en",
+      "koReadme": true,
+      "install": null,
+      "en": "Write small, evidence-backed architecture decision records with explicit context, trade-offs, consequences, and review triggers.",
+      "ko": "맥락, 대가, 결과, 다시 볼 조건을 밝힌 작은 아키텍처 결정 기록을 근거와 함께 씁니다.",
+      "aliases": [
+        "write-adr"
       ]
     },
     {
@@ -276,7 +298,7 @@
     },
     {
       "repo": "flavored-stack",
-      "group": "tools",
+      "group": "stack",
       "kind": "guide",
       "lang": "en",
       "koReadme": true,
@@ -286,7 +308,7 @@
     },
     {
       "repo": "next-on-workers",
-      "group": "tools",
+      "group": "stack",
       "kind": "skill",
       "lang": "en",
       "koReadme": true,
@@ -295,26 +317,40 @@
       "ko": "Next.js + Tailwind 앱을 Cloudflare Workers에 올리고, 라이브 주소가 이 빌드인지 증명합니다. 모르는 자원을 만들지 않고, 먼저 workerd에서 미리 봅니다."
     },
     {
-      "repo": "lane-desk",
-      "site": { "ko": false, "index": true },
-      "group": "tools",
-      "kind": "app",
-      "lang": "en",
-      "koReadme": true,
-      "install": "npx lane-desk",
-      "en": "macOS menu bar app for Claude Code and Codex on more than one account: usage, a per-account weekly run-out forecast, and one-click tmux sessions.",
-      "ko": "계정 여러 개로 Claude Code와 Codex를 쓰는 사람을 위한 macOS 메뉴 막대 앱입니다. 사용량, 계정별 주간 소진 예측, 클릭 한 번 tmux 세션을 줍니다."
-    },
-    {
       "repo": "ctx-registry",
-      "site": { "ko": true, "index": false },
-      "group": "tools",
+      "site": {
+        "ko": true,
+        "index": false
+      },
+      "group": "stack",
       "kind": "app",
       "lang": "en",
       "koReadme": true,
       "install": null,
       "en": "An open-source Context7 alternative on your own Cloudflare edge: the same two MCP tools, keyword and meaning search over official docs, no quota.",
       "ko": "내 Cloudflare 엣지에서 돌리는 오픈소스 Context7 대안입니다. 같은 MCP 도구 두 개로 공식 문서를 키워드와 의미로 찾고, 한도가 없습니다."
+    }
+  ],
+  "featured": [
+    {
+      "repo": "lane-desk",
+      "en": "See every account and session",
+      "ko": "계정과 세션을 한눈에"
+    },
+    {
+      "repo": "agent-team-roles",
+      "en": "Split the work into roles",
+      "ko": "일을 역할로 나누기"
+    },
+    {
+      "repo": "agent-team-protocol",
+      "en": "Set handoffs and approvals",
+      "ko": "넘김과 승인 정하기"
+    },
+    {
+      "repo": "solo-agent-guards",
+      "en": "Proof before done",
+      "ko": "끝내기 전 증거"
     }
   ]
 }
