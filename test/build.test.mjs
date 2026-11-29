@@ -107,8 +107,13 @@ test("the build lists every repo in both languages and in llms.txt", async () =>
     assert.match(ko, /<html lang="ko">/);
     assert.deepEqual(JSON.parse(await readFile(join(out, "skills.json"), "utf8")), source);
     const sitemap = await readFile(join(out, "sitemap.xml"), "utf8");
-    // Home and privacy in two languages, plus the landing pages open to search (they exist without a README sync).
-    assert.equal(sitemap.match(/<loc>/g).length, 7);
+    // These pages exist even when repository READMEs have not been synced.
+    const expectedPaths = [
+      "/", "/ko/", "/privacy/", "/ko/privacy/", "/kit/", "/ko/kit/",
+      "/do-the-thing/", "/do-the-thing/ko/", "/lane-desk/",
+    ];
+    const locations = Array.from(sitemap.matchAll(/<loc>([^<]+)<\/loc>/g), match => match[1]);
+    assert.deepEqual(locations.sort(), expectedPaths.map(path => source.site.origin + path).sort());
     for (const page of ["privacy", "subscribed", "subscribe-error", "unsubscribe", "unsubscribed", "confirm", "confirmed", "confirm-error"]) {
       await readFile(join(out, page, "index.html"));
       await readFile(join(out, "ko", page, "index.html"));
@@ -178,6 +183,9 @@ test("kit pages are generated with language links and an honest unavailable chec
     for (const [file, other] of [["kit/index.html", "/ko/kit/"], ["ko/kit/index.html", "/kit/"]]) {
       const html = await readFile(join(out, file), "utf8");
       assert.ok(html.includes(`href="${other}" hreflang=`));
+      for (const skill of ["agent-team-roles", "agent-team-protocol"]) {
+        assert.ok(html.includes(`href="https://github.com/robfold/${skill}"`), `${file} missing ${skill}`);
+      }
       assert.equal((html.match(/<button class="buy-button" disabled>/g) ?? []).length, 4);
       assert.match(html, file.startsWith("ko/") ? /고정가 셋업/ : /Fixed-price setup/);
       assert.doesNotMatch(html, /href="#buy"|payment provider|19–29/);
