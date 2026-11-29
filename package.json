@@ -8,7 +8,7 @@
     "build": "node scripts/build.mjs",
     "test": "node --test \"test/*.test.mjs\"",
     "check": "npm run build && npm test",
-    "cf:deploy": "npm run sync && npm run check && wrangler deploy"
+    "cf:deploy": "bash scripts/ship.sh"
   },
   "devDependencies": {
     "@fontsource-variable/newsreader": "^5.3.0",
