@@ -191,7 +191,7 @@ button:hover { opacity: 0.85; }
 .price { font: 800 clamp(2rem, 4vw, 2.8rem)/1 "Bricolage Grotesque", var(--body); letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
 .price small { font: 500 0.95rem var(--body); color: var(--muted); letter-spacing: 0; margin-left: 0.35rem; }
 .buy-button { display: inline-block; font-weight: 700; padding: 0.85rem 1.4rem; border-radius: 8px; background: var(--accent); color: var(--accent-ink); text-decoration: none; transition: opacity 150ms ease; }
-.buy-button[aria-disabled="true"] { opacity: 0.6; cursor: not-allowed; }
+.buy-button:disabled { opacity: 0.6; cursor: not-allowed; }
 .buy-button:hover { color: var(--accent-ink); opacity: 0.88; }
 .buy-note { flex-basis: 100%; color: var(--muted); font-size: 0.9rem; margin: 0; }
 .kit-list { list-style: none; margin: 0; padding: 0; border-top: 2px solid var(--ink); }
@@ -212,3 +212,6 @@ button:hover { opacity: 0.85; }
   .compare { grid-template-columns: 1fr; gap: 1.5rem; }
   .buy-button { width: 100%; text-align: center; }
 }
+
+.kit-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; }
+@media (max-width: 720px) { .kit-options { grid-template-columns: 1fr; } }

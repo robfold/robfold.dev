@@ -178,7 +178,8 @@ test("kit pages are generated with language links and an honest unavailable chec
     for (const [file, other] of [["kit/index.html", "/ko/kit/"], ["ko/kit/index.html", "/kit/"]]) {
       const html = await readFile(join(out, file), "utf8");
       assert.ok(html.includes(`href="${other}" hreflang=`));
-      assert.match(html, /aria-disabled="true"/);
+      assert.equal((html.match(/<button class="buy-button" disabled>/g) ?? []).length, 4);
+      assert.match(html, file.startsWith("ko/") ? /고정가 셋업/ : /Fixed-price setup/);
       assert.doesNotMatch(html, /href="#buy"|payment provider|19–29/);
     }
     const sitemap = await readFile(join(out, "sitemap.xml"), "utf8");
