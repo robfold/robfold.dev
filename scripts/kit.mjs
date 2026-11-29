@@ -9,8 +9,8 @@ const offers = [
   {
     price: "$299",
     checkoutUrl: "",
-    en: ["Fixed-price setup", "We install the team structure in your repository.", "Buy setup", "Setup — coming soon"],
-    ko: ["고정가 셋업", "저장소에 팀 틀을 설치해 드립니다.", "셋업 구매", "셋업 판매 준비 중"],
+    en: ["Fixed-price setup", "I install the kit in one repository and adapt the roles and rules to your project, delivered as one pull request within 5 business days of payment. One round of changes. Written messages only, no calls.", "Buy setup", "Setup — coming soon"],
+    ko: ["고정가 셋업", "저장소 1개에 키트를 깔고 프로젝트에 맞게 역할과 규칙을 고쳐 PR 1개로 드립니다. 결제 뒤 영업일 5일 안에 드리고, 한 번 고쳐 드립니다. 글로만 진행합니다(통화 없음).", "셋업 구매", "셋업 판매 준비 중"],
   },
 ];
 
