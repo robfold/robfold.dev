@@ -1,3 +1,4 @@
+import { kit } from "./kit.mjs";
 // Builds the static site in ./public from skills.json, the single source of truth.
 import { mkdir, readFile, writeFile, copyFile, cp, rm, readdir } from "node:fs/promises";
 import { existsSync } from "node:fs";
@@ -150,7 +151,7 @@ ${alts.map((a) => `<link rel="alternate" hreflang="${a.lang}" href="${origin}${a
 <body>
 <header class="top">
 <a class="brand" href="${t.home}">Rob</a>
-<nav>${hasNotes ? `<a href="${prefix(lang)}/notes/">${t.notes}</a>` : ""}<a href="${t.other.href}" hreflang="${t.other.lang}" lang="${t.other.lang}">${t.other.label}</a><a href="${data.site.github}">GitHub</a></nav>
+<nav>${hasNotes ? `<a href="${prefix(lang)}/notes/">${t.notes}</a>` : ""}<a href="${path === "/kit/" ? "/ko/kit/" : path === "/ko/kit/" ? "/kit/" : t.other.href}" hreflang="${t.other.lang}" lang="${t.other.lang}">${t.other.label}</a><a href="${data.site.github}">GitHub</a></nav>
 </header>
 <main>
 ${body}
@@ -555,7 +556,7 @@ function llmsTxt(data, notes = []) {
     for (const n of en) lines.push(`- [${n.title}](${data.site.origin}${notePath(n)}): ${n.summary}`);
     lines.push("");
   }
-  lines.push("## Optional", "", `- [Privacy](${data.site.origin}/privacy/)`, `- [Machine-readable list](${data.site.origin}/skills.json)`, "");
+  lines.push("## Optional", "", `- [Agent Team Kit](${data.site.origin}/kit/)`, `- [Privacy](${data.site.origin}/privacy/)`, `- [Machine-readable list](${data.site.origin}/skills.json)`, "");
   return lines.join("\n");
 }
 
@@ -594,7 +595,7 @@ function sitemap(data, notes = []) {
   const langs = [...new Set(notes.map((n) => n.lang))];
   const listed = (r) => (r.site ? r.site.index : REPO_PAGES);
   const repoPaths = data.repos.filter(listed).flatMap((r) => repoPages(r).map((p) => p.path));
-  const paths = ["/", "/ko/", "/privacy/", "/ko/privacy/", ...repoPaths, ...langs.map((l) => `${prefix(l)}/notes/`), ...notes.map(notePath)];
+  const paths = ["/", "/ko/", "/kit/", "/ko/kit/", "/privacy/", "/ko/privacy/", ...repoPaths, ...langs.map((l) => `${prefix(l)}/notes/`), ...notes.map(notePath)];
   const urls = paths.map((p) => `  <url><loc>${data.site.origin}${p}</loc></url>`).join("\n");
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`;
 }
@@ -639,6 +640,8 @@ export async function build({ outDir = join(ROOT, "public"), data, doctrine, not
   };
   for (const lang of ["en", "ko"]) {
     await write(`${prefix(lang).slice(1)}/index.html`.replace(/^\//, ""), homePage(data, doctrine, lang, notesIn(lang)));
+    const kitPath = `${prefix(lang)}/kit/`;
+    await write(`${kitPath.slice(1)}index.html`, layout({ lang, path: kitPath, title: lang === "en" ? "Agent Team Kit — Rob" : "에이전트 팀 키트 — Rob", description: lang === "en" ? "An installable operating kit for an AI agent team." : "AI 에이전트 팀을 위한 설치형 운영 키트.", body: kit[lang], data }));
     for (const [slug, page] of Object.entries(PAGES)) {
       const p = page[lang];
       const path = `${prefix(lang)}/${slug}/`;

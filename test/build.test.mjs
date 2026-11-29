@@ -169,3 +169,20 @@ test("a skill inside a repo links to its folder, a repo links to the repo", () =
   bad.failures[5].skills = ["no-such-repo/done-checklist"];
   assert.throws(() => validateDoctrine(bad, source), /not in skills\.json/);
 });
+
+
+test("kit pages are generated with language links and an honest unavailable checkout", async () => {
+  const out = await mkdtemp(join(tmpdir(), "robfold-kit-"));
+  try {
+    await build({ outDir: out, data: clone(), contentDir: NO_CONTENT });
+    for (const [file, other] of [["kit/index.html", "/ko/kit/"], ["ko/kit/index.html", "/kit/"]]) {
+      const html = await readFile(join(out, file), "utf8");
+      assert.ok(html.includes(`href="${other}" hreflang=`));
+      assert.match(html, /aria-disabled="true"/);
+      assert.doesNotMatch(html, /href="#buy"|payment provider|19–29/);
+    }
+    const sitemap = await readFile(join(out, "sitemap.xml"), "utf8");
+    assert.match(sitemap, /robfold\.dev\/ko\/kit\//);
+    assert.match(await readFile(join(out, "llms.txt"), "utf8"), /robfold\.dev\/kit\//);
+  } finally { await rm(out, { recursive: true, force: true }); }
+});
