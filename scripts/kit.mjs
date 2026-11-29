@@ -1,9 +1,36 @@
+// Fill in each public Stripe Payment Link when it is available.
+const offers = [
+  {
+    price: "$29",
+    checkoutUrl: "",
+    en: ["Kit", "Install the team files yourself.", "Buy the kit", "Kit — coming soon"],
+    ko: ["키트", "팀 파일을 직접 설치합니다.", "키트 구매", "키트 판매 준비 중"],
+  },
+  {
+    price: "$299",
+    checkoutUrl: "",
+    en: ["Fixed-price setup", "We install the team structure in your repository.", "Buy setup", "Setup — coming soon"],
+    ko: ["고정가 셋업", "저장소에 팀 틀을 설치해 드립니다.", "셋업 구매", "셋업 판매 준비 중"],
+  },
+];
+
+function purchaseOptions(lang) {
+  const options = offers.map(offer => {
+    const [title, description, buy, pending] = offer[lang];
+    const button = offer.checkoutUrl
+      ? `<a class="buy-button" href="${offer.checkoutUrl}">${buy}</a>`
+      : `<button class="buy-button" disabled>${pending}</button>`;
+    return `<div><h3>${title} · ${offer.price}</h3><p>${description}</p>${button}</div>`;
+  });
+  return `<div class="kit-options">${options.join("")}</div>`;
+}
+
 export const kit = {
   en: `
 <section class="kit-hero">
 <h1>Run a team of AI agents from one folder.</h1>
 <p class="lede">A ready-made setup for running several coding agents as one team: six roles, a card for every task, and a check before anything ships. Install it in a project and adapt it to your team.</p>
-<div class="kit-options"><div><h3>Kit</h3><p>Install the team files yourself. Price to be announced.</p><button class="buy-button" disabled>Kit — coming soon</button></div><div><h3>Fixed-price setup</h3><p>We install the team structure in your repository. Price to be announced.</p><button class="buy-button" disabled>Setup — coming soon</button></div></div>
+${purchaseOptions("en")}
 </section>
 
 <section class="kit-section">
@@ -34,14 +61,14 @@ export const kit = {
 
 <section class="cta" id="buy-bottom">
 <h2>Set up your agent team.</h2>
-<div class="kit-options"><div><h3>Kit</h3><p>Install the team files yourself. Price to be announced.</p><button class="buy-button" disabled>Kit — coming soon</button></div><div><h3>Fixed-price setup</h3><p>We install the team structure in your repository. Price to be announced.</p><button class="buy-button" disabled>Setup — coming soon</button></div></div>
+${purchaseOptions("en")}
 </section>
 `,
   ko: `
 <section class="kit-hero">
 <h1>폴더 하나로 AI 에이전트 팀을 굴립니다.</h1>
 <p class="lede">코딩 에이전트 여럿을 한 팀으로 쓰는 완성 틀입니다. 역할 여섯 개, 일마다 카드 한 장, 내보내기 전 사람 확인까지 들어 있습니다. 프로젝트에 설치하고 팀에 맞게 고쳐 쓰세요.</p>
-<div class="kit-options"><div><h3>키트</h3><p>팀 파일을 직접 설치합니다. 가격은 추후 안내합니다.</p><button class="buy-button" disabled>키트 판매 준비 중</button></div><div><h3>고정가 셋업</h3><p>네 저장소에 팀 틀을 깔아 드립니다. 가격은 추후 안내합니다.</p><button class="buy-button" disabled>셋업 판매 준비 중</button></div></div>
+${purchaseOptions("ko")}
 </section>
 
 <section class="kit-section">
@@ -72,7 +99,7 @@ export const kit = {
 
 <section class="cta" id="buy-bottom">
 <h2>에이전트 팀을 준비하세요.</h2>
-<div class="kit-options"><div><h3>키트</h3><p>팀 파일을 직접 설치합니다. 가격은 추후 안내합니다.</p><button class="buy-button" disabled>키트 판매 준비 중</button></div><div><h3>고정가 셋업</h3><p>네 저장소에 팀 틀을 깔아 드립니다. 가격은 추후 안내합니다.</p><button class="buy-button" disabled>셋업 판매 준비 중</button></div></div>
+${purchaseOptions("ko")}
 </section>
 `
 };

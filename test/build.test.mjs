@@ -187,7 +187,11 @@ test("kit pages are generated with language links and an honest unavailable chec
         assert.ok(html.includes(`href="https://github.com/robfold/${skill}"`), `${file} missing ${skill}`);
       }
       assert.equal((html.match(/<button class="buy-button" disabled>/g) ?? []).length, 4);
-      assert.match(html, file.startsWith("ko/") ? /고정가 셋업/ : /Fixed-price setup/);
+      const titles = file.startsWith("ko/") ? ["키트", "고정가 셋업"] : ["Kit", "Fixed-price setup"];
+      for (const [index, price] of ["$29", "$299"].entries()) {
+        const heading = `<h3>${titles[index]} · ${price}</h3>`;
+        assert.equal(html.split(heading).length - 1, 2, `${file} shows ${heading} in both offer sections`);
+      }
       assert.doesNotMatch(html, /href="#buy"|payment provider|19–29/);
     }
     const sitemap = await readFile(join(out, "sitemap.xml"), "utf8");
