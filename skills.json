@@ -69,6 +69,16 @@
       "ko": "실제로 모자란 것을 기준으로 에이전트 팀 규모를 정하고, 자리마다 흐려지지 않는 역할을 줍니다."
     },
     {
+      "repo": "agent-team-protocol",
+      "group": "agent-work",
+      "kind": "skill",
+      "lang": "en",
+      "koReadme": true,
+      "install": "npx skills add robfold/agent-team-protocol",
+      "en": "One owner, several agent teams: fix who messages whom, one front door per team, named approvals, and capped queues.",
+      "ko": "오너 한 명이 에이전트 팀 여러 개를 거느릴 때, 누가 누구에게 말하는지·팀마다 창구 하나·이름 적은 승인·대기열 상한을 정합니다."
+    },
+    {
       "repo": "task-breakdown",
       "group": "agent-work",
       "kind": "skill",
