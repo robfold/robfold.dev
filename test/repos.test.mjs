@@ -108,7 +108,7 @@ test("validate refuses a malformed site marker", () => {
   for (const site of [true, { ko: "yes", index: true }, { ko: true }]) {
     assert.throws(() => validate({ ...source, repos: [{ ...repo, site }] }), /site must be \{ ko, index \}/, JSON.stringify(site));
   }
-  assert.doesNotThrow(() => validate({ ...source, repos: [{ ...repo, site: { ko: false, index: false } }] }));
+  assert.doesNotThrow(() => validate({ ...source, featured: [], repos: [{ ...repo, site: { ko: false, index: false } }] }));
 });
 
 test("a build with a stale sync (a repo missing) stops instead of shipping a hole", async () => {

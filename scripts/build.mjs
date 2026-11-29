@@ -35,23 +35,12 @@ export function validate(data) {
     for (const a of r.aliases ?? []) if (!/^[a-z0-9][a-z0-9-]*$/.test(a) || RESERVED.has(a)) errors.push(`${r.repo}: bad alias ${a}`);
     if (r.site !== undefined && (typeof r.site?.ko !== "boolean" || typeof r.site?.index !== "boolean")) errors.push(`${r.repo}: site must be { ko, index } with true/false values`);
   }
-  if (errors.length) throw new Error(`skills.json is invalid:\n${errors.join("\n")}`);
-}
-
-export function validateDoctrine(doctrine, data) {
-  const errors = [];
-  const repos = new Set(data.repos.map((r) => r.repo));
-  const statuses = new Set(Object.keys(doctrine.statusLabels));
-  const ns = doctrine.failures.map((f) => f.n);
-  if (ns.join(",") !== "1,2,3,4,5,6,7") errors.push(`failures must be numbered 1..7, got ${ns.join(",")}`);
-  for (const item of [...doctrine.failures, doctrine.korean]) {
-    const id = item.n ?? "korean";
-    if (!statuses.has(item.status)) errors.push(`${id}: unknown status ${item.status}`);
-    for (const s of item.skills) if (!repos.has(s.split("/")[0])) errors.push(`${id}: skill ${s} is not in skills.json`);
-    for (const s of item.unreleased ?? []) if (repos.has(s)) errors.push(`${id}: ${s} is public; move it to skills`);
-    for (const lang of ["en", "ko"]) if (!item[lang]?.title || !item[lang]?.rule) errors.push(`${id}: needs ${lang} title and rule`);
+  const names = new Set(data.repos.map((r) => r.repo));
+  for (const f of data.featured ?? []) {
+    if (!names.has(f.repo)) errors.push(`featured: ${f.repo} is not in repos`);
+    if (!f.en || !f.ko) errors.push(`featured: ${f.repo} needs en and ko labels`);
   }
-  if (errors.length) throw new Error(`doctrine.json is invalid:\n${errors.join("\n")}`);
+  if (errors.length) throw new Error(`skills.json is invalid:\n${errors.join("\n")}`);
 }
 
 const esc = (s) =>
@@ -91,25 +80,20 @@ const T = {
     partOf: "A skill inside",
     prev: "Previous",
     next: "Next",
-    nav: { about: "About Rob", tools: "Skills & tools", kit: "Agent team kit", failures: "The seven failures", notes: "Notes", letter: "Letter" },
+    nav: { tools: "Tools", kit: "Agent team kit", notes: "Notes", letter: "Letter" },
     letterTitle: "Get Rob's letter",
     letterLine: "<em>Letter</em>: new skills and tools for AI coding agents, sent when they ship.",
     letterFine: "Confirm once by email. One click to unsubscribe.",
-    bio: (p) => [
-      "I'm Rob. I build open-source skills and tools for working with AI coding agents.",
-      "I run my own work with several agents at once, in Korean and English.",
-      `Most of what's here started with something going wrong in that work. I wrote down seven of those failures, each with the rule I follow now: <a href="${p}/failures/">the seven failures</a>.`,
-      `Everything is on <a href="https://github.com/robfold">GitHub</a> and free to use.`,
-    ],
+    introTitle: "I'm Rob. I work by running several AI coding agents at once, on my own.",
+    introLine: "These are the open-source skills and tools I use for it: see every account and session, split the work into roles, and make agents show proof before they say done.",
+    coreTitle: "Start with these four",
+    star: "Star on GitHub",
+    docs: "Read more",
     kitTitle: "Agent Team Kit",
-    kitSub: "Run several coding agents as one team",
+    kitLine: "The four tools above, set up as one installable team: role files, shared rules, task cards, and a check before anything ships.",
     kitMeta: "Pre-launch · kit $29 · fixed-price setup $299",
-    kitBody: "Six role files, shared team rules, a card for every task, and a check before anything ships, installed in a project with one script.",
     kitCta: "Get notified at launch",
-    toolsTitle: "Skills & tools",
-    thanks: "Thanks for visiting. If you want to hear when something new ships, the letter is at the top of this page.",
-    failuresBack: "The seven failures",
-    failuresNote: "Each one links to its own page with the rule and the skills.",
+    toolsTitle: "All tools",
   },
   ko: {
     home: "/ko/",
@@ -144,25 +128,20 @@ const T = {
     partOf: "들어 있는 저장소:",
     prev: "이전",
     next: "다음",
-    nav: { about: "소개", tools: "스킬과 도구", kit: "에이전트 팀 키트", failures: "실패 일곱 가지", notes: "글", letter: "소식" },
+    nav: { tools: "도구", kit: "에이전트 팀 키트", notes: "글", letter: "소식" },
     letterTitle: "Rob의 소식 받기",
     letterLine: "<em>소식</em>: AI 코딩 에이전트와 일하는 새 스킬과 도구가 나오면 보냅니다.",
     letterFine: "메일로 한 번 확인합니다. 해지는 한 번 누르면 됩니다.",
-    bio: (p) => [
-      "Rob입니다. AI 코딩 에이전트와 일하는 오픈소스 스킬과 도구를 만듭니다.",
-      "제 일은 여러 에이전트를 한꺼번에 돌려서 하고, 한국어와 영어로 일합니다.",
-      `여기 있는 것은 대부분 그 일에서 무언가 틀어진 데서 시작했습니다. 그중 일곱 가지를 지금 지키는 규칙과 함께 적어 두었습니다: <a href="${p}/failures/">실패 일곱 가지</a>.`,
-      `모두 <a href="https://github.com/robfold">GitHub</a>에 있고, 무료로 쓸 수 있습니다.`,
-    ],
+    introTitle: "Rob입니다. AI 코딩 에이전트 여럿을 혼자 한꺼번에 굴리며 일합니다.",
+    introLine: "그때 쓰는 스킬과 도구를 오픈소스로 공개합니다. 계정과 세션을 한눈에 보고, 일을 역할로 나누고, 에이전트가 끝났다고 하기 전에 증거를 내게 합니다.",
+    coreTitle: "이 넷부터",
+    star: "GitHub에서 별 주기",
+    docs: "자세히",
     kitTitle: "에이전트 팀 키트",
-    kitSub: "코딩 에이전트 여럿을 한 팀으로",
+    kitLine: "위의 네 도구를 한 팀으로 설치해 쓰는 묶음입니다. 역할 파일, 공통 규칙, 작업 카드, 내보내기 전 확인이 들어 있습니다.",
     kitMeta: "출시 전 · 키트 $29 · 고정가 셋업 $299",
-    kitBody: "역할 파일 6개, 팀 공통 규칙, 일마다 카드 한 장, 내보내기 전 사람 확인. 스크립트 하나로 프로젝트에 설치합니다.",
     kitCta: "출시 알림 받기",
-    toolsTitle: "스킬과 도구",
-    thanks: "들러 주셔서 고맙습니다. 새것이 나올 때 알림을 받으시려면 이 페이지 맨 위에서 구독하세요.",
-    failuresBack: "실패 일곱 가지",
-    failuresNote: "하나를 열면 규칙과 고치는 스킬이 나옵니다.",
+    toolsTitle: "전체 도구",
   },
 };
 
@@ -214,8 +193,8 @@ ${alts.map((a) => `<link rel="alternate" hreflang="${a.lang}" href="${origin}${a
 <header class="top">
 <a class="monogram" href="${t.home}" aria-label="Rob">R</a>
 <nav class="nav">
-<ul><li><a href="${t.home}#about">${t.nav.about}</a></li><li><a href="${t.home}#projects">${t.nav.tools}</a></li><li><a href="${p}/kit/">${t.nav.kit}</a></li></ul>
-<ul><li><a href="${p}/failures/">${t.nav.failures}</a></li>${hasNotes ? `<li><a href="${p}/notes/">${t.nav.notes}</a></li>` : ""}<li><a href="${isKit ? "#subscribe-form" : `${t.home}#subscribe`}">${t.nav.letter}</a></li></ul>
+<ul><li><a href="${t.home}#projects">${t.nav.tools}</a></li><li><a href="${p}/kit/">${t.nav.kit}</a></li></ul>
+<ul>${hasNotes ? `<li><a href="${p}/notes/">${t.nav.notes}</a></li>` : ""}<li><a href="${isKit ? "#subscribe-form" : `${t.home}#subscribe`}">${t.nav.letter}</a></li></ul>
 </nav>
 <div class="top-end"><a href="${data.site.github}">GitHub</a><a href="${path === "/kit/" ? "/ko/kit/" : path === "/ko/kit/" ? "/kit/" : t.other.href}" hreflang="${t.other.lang}" lang="${t.other.lang}">${t.other.label}</a></div>
 </header>
@@ -282,7 +261,7 @@ function repoItem(r, lang) {
   return `<li class="repo" id="${r.repo}">
 <h4><a href="${own}">${esc(r.repo)}</a>${badge}</h4>
 <p>${esc(r[lang])}</p>
-${install}<p class="links"><a href="${gh}">GitHub</a>${ko}</p>
+${install}<p class="links"><a href="${gh}">GitHub ★</a>${ko}</p>
 </li>`;
 }
 
@@ -333,7 +312,7 @@ function repoPage(r, page, html, data) {
     ? `<div class="install"><code>${esc(r.install)}</code><button type="button" class="copy" data-copy="${esc(r.install)}">${t.copy}</button></div>`
     : "";
   const body = `<article class="note readme">
-<p class="note-meta"><a href="${t.home}#projects">${t.projects}</a> · <a href="${gh}">GitHub</a>${twin ? ` · <a href="${twin.path}" hreflang="${twin.lang}" lang="${twin.lang}">${t.other.label}</a>` : ""}</p>
+<p class="note-meta"><a href="${t.home}#projects">${t.projects}</a> · <a href="${gh}">GitHub</a> · <a class="star" href="${gh}">★ ${t.star}</a>${twin ? ` · <a href="${twin.path}" hreflang="${twin.lang}" lang="${twin.lang}">${t.other.label}</a>` : ""}</p>
 <h1>${esc(r.repo)}</h1>
 <p class="lede">${esc(r[lang])}</p>
 ${install}
@@ -349,38 +328,7 @@ ${subscribeForm(lang)}
   return layout({ lang, path: page.path, title: `${r.repo} — Rob`, description: r[lang], body, data, alts });
 }
 
-// A doctrine skill is either a repo ("ste-ko") or one skill inside a repo ("solo-agent-guards/done-checklist").
-export function skillRef(s) {
-  const [repo, skill] = s.split("/");
-  return skill
-    ? { label: skill, url: `https://github.com/robfold/${repo}/tree/main/skills/${skill}` }
-    : { label: repo, url: `https://github.com/robfold/${repo}` };
-}
-
-const skillLinks = (item, lang) => {
-  const pub = item.skills.map((s) => skillRef(s)).map((r) => `<a href="${r.url}">${esc(r.label)}</a>`);
-  const soon = (item.unreleased ?? []).map((s) => `<span class="soon">${esc(s)} <small>(${T[lang].notPublic})</small></span>`);
-  return [...pub, ...soon].join(", ");
-};
-
-// Cover images in static/covers/<failure id>.webp, and the home hero image, for the current build.
-let COVERS = new Set();
-let HERO = false;
-let KIT_IMG = false;
-
-// Each failure has its own page, like an article: /failures/1/ … /failures/7/ and /failures/korean/.
-const failureSlug = (item) => (item.n ? String(item.n) : "korean");
-export const failurePath = (item, lang) => `${prefix(lang)}/failures/${failureSlug(item)}/`;
-const failureId = (item) => (item.n ? `failure-${item.n}` : "failure-korean");
-const failureNum = (item) => (item.n ? String(item.n).padStart(2, "0") : "+");
-
-function coverImg(item, cls, eager) {
-  const id = failureId(item);
-  if (!COVERS.has(id)) return "";
-  return `<img class="${cls}" src="/covers/${id}.webp" alt="" width="768" height="512" loading="${eager ? "eager" : "lazy"}" decoding="async">`;
-}
-
-// The letter sign-up, as on a writer's site: a title, one line about what comes, the form, the fine print.
+// The letter sign-up: a title, one line about what comes, the form, the fine print.
 // A page carries it once, because the form has a fixed id.
 function letterBlock(lang, tag = "h2") {
   const t = T[lang];
@@ -392,76 +340,23 @@ ${subscribeForm(lang)}
 </section>`;
 }
 
-const kicker = (item, doctrine, lang) =>
-  `<span class="num">${failureNum(item)}</span> · <span class="status status-${item.status}">${esc(doctrine.statusLabels[item.status][lang])}</span>`;
-
-// Under each failure, the skills that fix it.
-const byline = (item, lang) => `<p class="byline">${skillLinks(item, lang)}</p>`;
-
-function failureEntry(item, doctrine, lang) {
-  const c = item[lang];
-  return `<li id="${failureId(item)}">
-<p class="kicker">${kicker(item, doctrine, lang)}</p>
-<h2><a href="${failurePath(item, lang)}">${esc(c.title)}</a></h2>
-<p class="desc">${esc(c.rule)}</p>
-${byline(item, lang)}
-</li>`;
-}
-
-// /failures/: the seven failures and the Korean item, listed like a writer's essay index.
-function failuresIndex(doctrine, data, lang) {
+// One of the four tools the home page puts first: what it is for, what it does, how to install it, where to star it.
+function coreCard(f, i, data, lang) {
   const t = T[lang];
-  const hero = doctrine.hero[lang];
-  const path = `${prefix(lang)}/failures/`;
-  const all = [...doctrine.failures, doctrine.korean];
-  const body = `<article class="essays">
-<h1>${esc(hero.title)}</h1>
-<p class="intro">${esc(hero.lede)} ${t.failuresNote}</p>
-${HERO ? `<img class="wide" src="/hero.webp" alt="" width="1536" height="1024" decoding="async">\n` : ""}<ol class="essay-list">
-${all.map((x) => failureEntry(x, doctrine, lang)).join("\n")}
-</ol>
-</article>
-${letterBlock(lang)}`;
-  return layout({ lang, path, title: `${hero.title} — Rob`, description: hero.lede, body, data });
-}
-
-function skillEntry(s, data, lang) {
-  const t = T[lang];
-  const ref = skillRef(s);
-  const [repoName, sub] = s.split("/");
-  const repo = data.repos.find((r) => r.repo === repoName);
-  const what = sub ? `${t.partOf} <a href="https://github.com/robfold/${repoName}">${esc(repoName)}</a>` : esc(repo?.[lang] ?? "");
-  const install = repo?.install
-    ? `<div class="install"><code>${esc(repo.install)}</code><button type="button" class="copy" data-copy="${esc(repo.install)}">${t.copy}</button></div>`
+  const r = data.repos.find((x) => x.repo === f.repo);
+  const gh = `https://github.com/robfold/${r.repo}`;
+  const pages = repoPages(r);
+  const local = REPO_PAGES || Boolean(r.site);
+  const own = local ? (pages.find((p) => p.lang === lang) ?? pages[0]).path : gh;
+  const install = r.install
+    ? `<div class="install"><code>${esc(r.install)}</code><button type="button" class="copy" data-copy="${esc(r.install)}">${t.copy}</button></div>`
     : "";
-  return `<li><h3><a href="${ref.url}">${esc(ref.label)}</a></h3><p>${what}</p>${install}</li>`;
-}
-
-// A failure's own page, laid out like an essay.
-function failurePage(item, all, doctrine, data, lang) {
-  const t = T[lang];
-  const c = item[lang];
-  const path = failurePath(item, lang);
-  const other = lang === "en" ? "ko" : "en";
-  const alts = [{ lang, path }, { lang: other, path: failurePath(item, other) }, { lang: "x-default", path: failurePath(item, "en") }];
-  const i = all.indexOf(item);
-  const link = (x, cls, label) =>
-    x ? `<a class="${cls}" href="${failurePath(x, lang)}"><span>${label} · ${failureNum(x)}</span>${esc(x[lang].title)}</a>` : "<span></span>";
-  const soon = (item.unreleased ?? []).map((s) => `<li><h3>${esc(s)}</h3><p>${t.notPublic}</p></li>`).join("");
-  const body = `<article class="essay">
-<p class="kicker"><a href="${prefix(lang)}/failures/">${t.failuresBack}</a> · ${kicker(item, doctrine, lang)}</p>
-<h1>${esc(c.title)}</h1>
-${c.scene ? `<p class="dek">${esc(c.scene)}</p>\n` : ""}${coverImg(item, "essay-img", true)}
-<h2>${t.ruleLabel}</h2>
-<p class="rule-text">${esc(c.rule)}</p>
-<h2>${t.fixedBy}</h2>
-<ul class="skill-list">
-${item.skills.map((s) => skillEntry(s, data, lang)).join("\n")}${soon}
-</ul>
-<nav class="story-nav">${link(all[i - 1], "prev", t.prev)}${link(all[i + 1], "next", t.next)}</nav>
-</article>
-${letterBlock(lang)}`;
-  return layout({ lang, path, title: `${c.title} — Rob`, description: c.scene || c.rule, body, data, alts });
+  return `<li class="core-card" id="core-${r.repo}">
+<p class="kicker">${i + 1} · ${esc(f[lang])}</p>
+<h3><a href="${own}">${esc(r.repo)}</a></h3>
+<p>${esc(r[lang])}</p>
+${install}<p class="links"><a href="${gh}">★ ${t.star}</a> · <a href="${own}">${t.docs}</a></p>
+</li>`;
 }
 
 // Notes live in notes/<slug>/en.md and notes/<slug>/ko.md with a small front matter block.
@@ -559,7 +454,7 @@ ${entries}
 `;
 }
 
-function homePage(data, doctrine, lang, notes = []) {
+function homePage(data, lang, notes = []) {
   const t = T[lang];
   const p = prefix(lang);
   const groups = data.groups
@@ -574,33 +469,35 @@ ${items.map((r) => repoItem(r, lang)).join("\n")}
 </div>`;
     })
     .join("\n");
-  // A writer's personal page: the letter first, then the one thing for sale, then who Rob is, then everything he made.
-  const body = `${letterBlock(lang, "h1")}
-<section class="feature">
-${KIT_IMG ? `<a class="feature-img" href="${p}/kit/" tabindex="-1" aria-hidden="true"><img src="/kit.webp" alt="" width="1536" height="1024" decoding="async"></a>\n` : ""}<div class="feature-text">
-<h2><a href="${p}/kit/">${t.kitTitle}</a></h2>
-<p class="feature-sub">${t.kitSub}</p>
-<p class="feature-meta">${t.kitMeta}</p>
-<p>${t.kitBody}</p>
-<p><a class="btn" href="${p}/kit/">${t.kitCta}</a></p>
-</div>
+  // Who Rob is in two lines, the four tools to start with, every tool, then the letter and the kit, small.
+  const body = `<section class="intro" id="about">
+<h1>${t.introTitle}</h1>
+<p>${t.introLine}</p>
 </section>
-<section class="about" id="about">
-<div class="avatar" aria-hidden="true">R</div>
-<div class="about-text">
-${t.bio(p).map((x) => `<p>${x}</p>`).join("\n")}
-</div>
+<section class="core">
+<h2>${t.coreTitle}</h2>
+<ol class="core-list">
+${(data.featured ?? []).map((f, i) => coreCard(f, i, data, lang)).join("\n")}
+</ol>
+</section>
+<section class="projects" id="projects">
+<h2>${t.toolsTitle}</h2>
+<p class="projects-sub">${t.projectsSub(data.repos.length)}</p>
+${groups}
 </section>
 ${notes.length ? `<section class="latest-notes" id="notes">
 <h2>${t.latestNotes}</h2>
 ${noteList(notes.slice(0, 3))}
 <p><a href="${p}/notes/">${t.allNotes}</a></p>
-</section>\n` : ""}<section class="projects" id="projects">
-<h2>${t.toolsTitle}</h2>
-<p class="projects-sub">${t.projectsSub(data.repos.length)}</p>
-${groups}
+</section>\n` : ""}<div class="end">
+${letterBlock(lang)}
+<section class="kit-box">
+<h2><a href="${p}/kit/">${t.kitTitle}</a></h2>
+<p>${t.kitLine}</p>
+<p class="kit-meta">${t.kitMeta}</p>
+<p><a class="btn" href="${p}/kit/">${t.kitCta}</a></p>
 </section>
-<p class="thanks">${t.thanks}</p>`;
+</div>`;
   return layout({ lang, path: t.home, title: t.title, description: t.description, body, data });
 }
 
@@ -721,46 +618,49 @@ function llmsTxt(data, notes = []) {
 }
 
 // The GitHub profile README (robfold/robfold), generated from the same sources as the site.
-// Same order as the home page: who Rob is, the letter, the kit, everything he made, then the failures as one link.
-export function profileReadme(data, doctrine) {
+// Same order as the home page: who Rob is, the four tools to start with, every tool by group, the letter and the kit.
+export function profileReadme(data) {
   const origin = data.site.origin;
   const t = T.en;
-  const plain = (html) => html.replace(/<a href="([^"]+)">([^<]+)<\/a>/g, (m, href, text) => `[${text}](${href.startsWith("/") ? origin + href : href})`);
-  const [intro, work] = t.bio("");
+  const link = (r) => `[${r.repo}](https://github.com/robfold/${r.repo})`;
+  const core = (data.featured ?? []).map((f, i) => {
+    const r = data.repos.find((x) => x.repo === f.repo);
+    return `${i + 1}. **${link(r)}** — ${f.en}. ${r.en}`;
+  });
   const groups = data.groups
     .map((g) => {
       const items = data.repos.filter((r) => r.group === g.id);
-      if (!items.length) return null;
-      return `**${g.en}**: ${items.map((r) => `[${r.repo}](https://github.com/robfold/${r.repo})`).join(" · ")}`;
+      return items.length ? `**${g.en}**: ${items.map(link).join(" · ")}` : null;
     })
     .filter(Boolean);
   return [
     "## Rob",
     "",
-    `${plain(intro)} ${plain(work)}`,
+    `${t.introTitle} ${t.introLine}`,
     "",
     `**[robfold.dev](${origin}/)** · [한국어](${origin}/ko/) · [Get the letter](${origin}/#subscribe)`,
     "",
-    `### ${t.kitTitle}`,
+    `### ${t.coreTitle}`,
     "",
-    `${t.kitBody} ${t.kitMeta.replace(/ · /g, ", ")}: [get notified at launch](${origin}/kit/).`,
+    ...core,
     "",
     `### ${t.toolsTitle}`,
     "",
     ...groups.flatMap((line) => [line, ""]),
-    `Most of these started with something going wrong in my own work: [the seven failures](${origin}/failures/).`,
+    `### ${t.kitTitle}`,
+    "",
+    `${t.kitLine} ${t.kitMeta.replace(/ · /g, ", ")}: [get notified at launch](${origin}/kit/).`,
     "",
     `<sub>Generated from [robfold.dev](https://github.com/robfold/robfold.dev).</sub>`,
     "",
   ].join("\n");
 }
 
-function sitemap(data, notes = [], doctrine = null) {
+function sitemap(data, notes = []) {
   const langs = [...new Set(notes.map((n) => n.lang))];
   const listed = (r) => (r.site ? r.site.index : REPO_PAGES);
   const repoPaths = data.repos.filter(listed).flatMap((r) => repoPages(r).map((p) => p.path));
-  const failurePaths = doctrine ? ["/failures/", "/ko/failures/", ...[...doctrine.failures, doctrine.korean].flatMap((x) => [failurePath(x, "en"), failurePath(x, "ko")])] : [];
-  const paths = ["/", "/ko/", "/kit/", "/ko/kit/", "/privacy/", "/ko/privacy/", ...failurePaths, ...repoPaths, ...langs.map((l) => `${prefix(l)}/notes/`), ...notes.map(notePath)];
+  const paths = ["/", "/ko/", "/kit/", "/ko/kit/", "/privacy/", "/ko/privacy/", ...repoPaths, ...langs.map((l) => `${prefix(l)}/notes/`), ...notes.map(notePath)];
   const urls = paths.map((p) => `  <url><loc>${data.site.origin}${p}</loc></url>`).join("\n");
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`;
 }
@@ -795,11 +695,9 @@ async function copyFonts(outDir) {
   await writeFile(join(pretOut, "LICENSE.txt"), `Copyright (c) 2021 Kil Hyung-jin, with Reserved Font Name Pretendard.\nhttps://github.com/orioncactus/pretendard\n\n${oflBody}`);
 }
 
-export async function build({ outDir = join(ROOT, "public"), data, doctrine, notesDir = join(ROOT, "notes"), contentDir = join(ROOT, "content", "repos") } = {}) {
+export async function build({ outDir = join(ROOT, "public"), data, notesDir = join(ROOT, "notes"), contentDir = join(ROOT, "content", "repos") } = {}) {
   data ??= JSON.parse(await readFile(join(ROOT, "skills.json"), "utf8"));
-  doctrine ??= JSON.parse(await readFile(join(ROOT, "doctrine.json"), "utf8"));
   validate(data);
-  validateDoctrine(doctrine, data);
   const manifestFile = join(contentDir, "manifest.json");
   REPO_PAGES = existsSync(manifestFile);
   const manifest = REPO_PAGES ? JSON.parse(await readFile(manifestFile, "utf8")) : null;
@@ -811,10 +709,6 @@ export async function build({ outDir = join(ROOT, "public"), data, doctrine, not
   validateNotes(notes);
   const notesIn = (lang) => notes.filter((n) => n.lang === lang);
   NOTES_BY_LANG = { en: notesIn("en").length, ko: notesIn("ko").length };
-  const coverDir = join(ROOT, "static", "covers");
-  COVERS = new Set(existsSync(coverDir) ? (await readdir(coverDir)).filter((f) => f.endsWith(".webp")).map((f) => f.slice(0, -5)) : []);
-  HERO = existsSync(join(ROOT, "static", "hero.webp"));
-  KIT_IMG = existsSync(join(ROOT, "static", "kit.webp"));
   await rm(outDir, { recursive: true, force: true });
   const write = async (rel, content) => {
     const file = join(outDir, rel);
@@ -822,10 +716,7 @@ export async function build({ outDir = join(ROOT, "public"), data, doctrine, not
     await writeFile(file, content);
   };
   for (const lang of ["en", "ko"]) {
-    await write(`${prefix(lang).slice(1)}/index.html`.replace(/^\//, ""), homePage(data, doctrine, lang, notesIn(lang)));
-    const stories = [...doctrine.failures, doctrine.korean];
-    for (const item of stories) await write(`${failurePath(item, lang).slice(1)}index.html`, failurePage(item, stories, doctrine, data, lang));
-    await write(`${prefix(lang).slice(1)}${lang === "ko" ? "/" : ""}failures/index.html`, failuresIndex(doctrine, data, lang));
+    await write(`${prefix(lang).slice(1)}/index.html`.replace(/^\//, ""), homePage(data, lang, notesIn(lang)));
     const kitPath = `${prefix(lang)}/kit/`;
     await write(`${kitPath.slice(1)}index.html`, layout({ lang, path: kitPath, title: lang === "en" ? "Agent Team Kit — Rob" : "에이전트 팀 키트 — Rob", description: lang === "en" ? "An installable operating kit for an AI agent team." : "AI 에이전트 팀을 위한 설치형 운영 키트.", body: kit[lang] + subscribeForm(lang, KIT_WAITLIST_VERSION), data }));
     for (const [slug, page] of Object.entries(PAGES)) {
@@ -858,20 +749,19 @@ export async function build({ outDir = join(ROOT, "public"), data, doctrine, not
     }
   }
   const redirects = data.repos.flatMap((r) => (r.aliases ?? []).flatMap((a) => [`/${a} /${r.repo}/ 301`, `/${a}/ /${r.repo}/ 301`]));
-  if (redirects.length) await write("_redirects", redirects.join("\n") + "\n");
+  // The seven-failures pages were removed on 2026-11-29; their old addresses go to the home page.
+  redirects.push("/failures / 301", "/failures/* / 301", "/ko/failures /ko/ 301", "/ko/failures/* /ko/ 301");
+  await write("_redirects", redirects.join("\n") + "\n");
   await write("404.html", layout({ lang: "en", path: "/404", title: "Not found — Rob", description: T.en.description, body: `<h1>Not found</h1><p><a href="/">Rob</a> · <a href="/ko/" lang="ko">한국어</a></p>`, data }));
   await write("llms.txt", llmsTxt(data, notes));
   await write("skills.json", JSON.stringify(data, null, 2) + "\n");
-  await write("sitemap.xml", sitemap(data, notes, doctrine));
+  await write("sitemap.xml", sitemap(data, notes));
   // A landing page that is not ready for search (site.index false) stays out of crawling, as it did on its old address.
   const unlisted = data.repos.filter((r) => r.site && !r.site.index).map((r) => `Disallow: /${r.repo}/\n`).join("");
   await write("robots.txt", `User-agent: *\nAllow: /\nDisallow: /api/\n${unlisted}\nSitemap: ${data.site.origin}/sitemap.xml\n`);
   for (const f of ["styles.css", "copy.js", "favicon.svg", "favicon-32.png", "apple-touch-icon.png", "og-en.png", "og-ko.png"]) {
     await copyFile(join(ROOT, "static", f), join(outDir, f));
   }
-  if (COVERS.size) await cp(coverDir, join(outDir, "covers"), { recursive: true });
-  if (HERO) await copyFile(join(ROOT, "static", "hero.webp"), join(outDir, "hero.webp"));
-  if (KIT_IMG) await copyFile(join(ROOT, "static", "kit.webp"), join(outDir, "kit.webp"));
   await copyFonts(outDir);
   return outDir;
 }
