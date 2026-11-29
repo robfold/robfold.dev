@@ -75,7 +75,7 @@ test("notes build per language, pair across languages, and skip drafts", async (
     assert.ok(llms.includes("## Notes") && llms.includes("[Hello](https://robfold.dev/notes/hello/)"));
 
     const home = await readFile(join(out, "index.html"), "utf8");
-    assert.ok(home.includes('class="latest-notes"') && home.includes('<a href="/notes/">Notes</a>'));
+    assert.ok(home.includes('class="latest-notes"') && home.includes('<a class="nav-item" href="/notes/">'));
     assert.ok(home.includes('type="application/atom+xml"'));
   });
 });

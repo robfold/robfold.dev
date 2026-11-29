@@ -85,12 +85,24 @@ const T = {
     notes: "Notes",
     latestNotes: "Latest notes",
     allNotes: "All notes",
-    keepReading: "Keep reading",
     projectsSub: (n) => `${n} open-source skills and tools for working with AI coding agents.`,
-    ruleLabel: "The rule",
+    ruleLabel: "Rule",
+    sceneLabel: "What happened",
     partOf: "A skill inside",
     prev: "Previous",
     next: "Next",
+    seriesName: "failure series",
+    specsName: "seven failures",
+    specsNote: "Each one happened in my own work. Open one for its rule and the skills that fix it.",
+    letterName: "letter",
+    price: "<span>only</span> 0 usd",
+    navSub: {
+      failures: "seven · rules · skills",
+      kit: "agent team · waitlist",
+      letter: "subscribe · free",
+      notes: "writing",
+      github: (n) => `open source · ${n} repos`,
+    },
   },
   ko: {
     home: "/ko/",
@@ -119,12 +131,24 @@ const T = {
     notes: "글",
     latestNotes: "최근 글",
     allNotes: "전체 글",
-    keepReading: "이어서 읽기",
     projectsSub: (n) => `AI 코딩 에이전트와 일하는 오픈소스 스킬과 도구 ${n}개.`,
     ruleLabel: "규칙",
+    sceneLabel: "있었던 일",
     partOf: "들어 있는 저장소:",
     prev: "이전",
     next: "다음",
+    seriesName: "실패 시리즈",
+    specsName: "실패 일곱 가지",
+    specsNote: "모두 제 작업에서 있었던 일입니다. 하나를 열면 규칙과 고치는 스킬이 나옵니다.",
+    letterName: "소식",
+    price: "<span>구독료</span> 0원",
+    navSub: {
+      failures: "일곱 가지 · 규칙 · 스킬",
+      kit: "에이전트 팀 · 대기 명단",
+      letter: "구독 · 무료",
+      notes: "글",
+      github: (n) => `오픈소스 · 저장소 ${n}개`,
+    },
   },
 };
 
@@ -132,6 +156,20 @@ const prefix = (lang) => (lang === "ko" ? "/ko" : "");
 
 // Published notes per language for the current build; layout uses it for the menu and feed link.
 let NOTES_BY_LANG = { en: 0, ko: 0 };
+
+// Header menu: a thin line icon, a lowercase word, and a tiny second line under it.
+const svg = (inner) => `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true">${inner}</svg>`;
+const ICONS = {
+  failures: svg('<rect x="2.5" y="6.5" width="4" height="4"/><rect x="7.5" y="6.5" width="4" height="4"/><rect x="12.5" y="6.5" width="4" height="4"/><rect x="17.5" y="6.5" width="4" height="4"/><rect x="2.5" y="13.5" width="4" height="4"/><rect x="7.5" y="13.5" width="4" height="4"/><rect x="12.5" y="13.5" width="4" height="4"/><rect x="17.5" y="13.5" width="4" height="4"/>'),
+  kit: svg('<rect x="3.5" y="7.5" width="17" height="12"/><path d="M9.5 7.5v-3h5v3M3.5 12.5h17"/>'),
+  letter: svg('<rect x="3.5" y="6.5" width="17" height="12"/><path d="M3.5 6.5l8.5 7 8.5-7"/>'),
+  notes: svg('<path d="M6.5 3.5h9l3 3v14h-12z"/><path d="M9 10.5h6M9 13.5h6M9 16.5h4"/>'),
+  code: svg('<path d="M8.5 7.5l-5 4.5 5 4.5M15.5 7.5l5 4.5-5 4.5M13.5 5.5l-3 13"/>'),
+};
+const navItem = (href, icon, label, sub) =>
+  `<a class="nav-item" href="${href}">${icon}<span class="nav-label">${label}</span><span class="nav-sub">${sub}</span></a>`;
+// The R. mark from the favicon, without its tile.
+const MARK = `<svg viewBox="15 20 70 60" width="58" height="50" aria-hidden="true"><path fill="currentColor" d="M17.0 77.06V21.85H40.51Q45.11 21.85 48.87 22.56Q52.63 23.27 55.52 24.65Q58.41 26.03 60.41 28Q62.42 29.97 63.43 32.52Q64.43 35.07 64.43 38.16Q64.43 41.09 63.51 43.43Q62.59 45.78 60.71 47.53Q58.83 49.29 55.98 50.38Q53.14 51.46 49.37 51.97V53.22Q54.14 53.72 56.78 55.35Q59.41 56.98 60.83 59.66Q62.25 62.34 63.34 66.1L66.52 77.06H51.55L49.12 66.94Q48.37 63.59 47.07 61.75Q45.78 59.91 43.77 59.2Q41.76 58.49 38.75 58.49H30.47V77.06ZM30.47 48.54H39.59Q44.69 48.54 47.53 46.53Q50.38 44.52 50.38 40.25Q50.38 36.07 47.78 34.06Q45.19 32.06 39.92 32.06H30.47Z"/><circle cx="74.3" cy="70.6" r="7.6" fill="#ff3b30"/></svg>`;
 
 function layout({ lang, path, title, description, body, data, alts }) {
   const t = T[lang];
@@ -163,17 +201,23 @@ ${alts.map((a) => `<link rel="alternate" hreflang="${a.lang}" href="${origin}${a
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="preload" href="/fonts/newsreader/files/newsreader-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/saira/files/saira-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/fonts/pretendard/pretendardvariable-dynamic-subset.css">
-<link rel="stylesheet" href="/fonts/newsreader/newsreader.css">
-<link rel="stylesheet" href="/fonts/noto-serif-kr/noto-serif-kr.css">
+<link rel="stylesheet" href="/fonts/saira/saira.css">
+<link rel="stylesheet" href="/fonts/doto/doto.css">
 <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
 <header class="top">
-<nav class="nav-start">${hasNotes ? `<a href="${prefix(lang)}/notes/">${t.notes}</a>` : ""}<a href="${path === "/kit/" ? "/ko/kit/" : path === "/ko/kit/" ? "/kit/" : t.other.href}" hreflang="${t.other.lang}" lang="${t.other.lang}">${t.other.label}</a></nav>
-<a class="brand" href="${t.home}">Rob</a>
-<nav class="nav-end"><a class="nav-gh" href="${data.site.github}">GitHub</a>${isKit ? `<a class="nav-cta" href="#subscribe-form">${t.joinWaitlist}</a>` : `<a class="nav-cta" href="${t.home}#subscribe">${t.subscribeLink}</a>`}</nav>
+<a class="brand" href="${t.home}"><span>rob</span><span>fold</span></a>
+<nav class="nav-main">
+${navItem(`${t.home}#failures`, ICONS.failures, "failures", t.navSub.failures)}
+${navItem(`${p}/kit/`, ICONS.kit, "kit", t.navSub.kit)}
+${navItem(isKit ? "#subscribe-form" : `${t.home}#subscribe`, ICONS.letter, "letter", t.navSub.letter)}
+${hasNotes ? navItem(`${p}/notes/`, ICONS.notes, "notes", t.navSub.notes) : ""}
+${navItem(data.site.github, ICONS.code, "github", t.navSub.github(data.repos.length))}
+</nav>
+<div class="top-end"><a class="lang" href="${path === "/kit/" ? "/ko/kit/" : path === "/ko/kit/" ? "/kit/" : t.other.href}" hreflang="${t.other.lang}" lang="${t.other.lang}">${t.other.label}</a><a class="mark" href="${t.home}" aria-label="Rob">${MARK}</a></div>
 </header>
 <main>
 ${body}
@@ -335,35 +379,39 @@ function coverImg(item, cls, eager) {
   return `<img class="${cls}" src="/covers/${id}.webp" alt="" width="768" height="512" loading="${eager ? "eager" : "lazy"}" decoding="async">`;
 }
 
-const metaLine = (item, doctrine, lang) =>
-  `<p class="meta-line"><span class="num">${failureNum(item)}</span><span class="status status-${item.status}">${esc(doctrine.statusLabels[item.status][lang])}</span></p>`;
+// A name plate in the style of a hardware label: a short code, then a name, each line with a thin rule under it.
+const plate = (code, name) => `<p class="plate"><span class="plate-code">${code}</span><span class="plate-name">${name}</span></p>`;
 
-// Under each story the skills that fix it stand where an author line would.
+const statusTag = (item, doctrine, lang) =>
+  `<span class="status status-${item.status}">${esc(doctrine.statusLabels[item.status][lang])}</span>`;
+
+// Under each failure, the skills that fix it.
 const byline = (item, lang) => `<p class="byline">${skillLinks(item, lang)}</p>`;
 
-// kind: "lead" (big, with the scene as its summary) or "side" (small).
-function storyCard(item, doctrine, lang, kind) {
+// One line of the spec list: LED number and title (links to the failure's page), then status and skills.
+function specItem(item, doctrine, lang) {
   const c = item[lang];
-  const href = failurePath(item, lang);
-  const img = coverImg(item, "cover", true);
-  return `<article class="story story-${kind}" id="${failureId(item)}">
-${img ? `<a class="story-img" href="${href}" tabindex="-1" aria-hidden="true">${img}</a>\n` : ""}${metaLine(item, doctrine, lang)}
-<h2><a href="${href}">${esc(c.title)}</a></h2>
-${kind === "lead" && c.scene ? `<p class="dek">${esc(c.scene)}</p>\n` : ""}${byline(item, lang)}
-</article>`;
+  return `<li class="spec" id="${failureId(item)}">
+<a class="spec-link" href="${failurePath(item, lang)}"><span class="led">${failureNum(item)}</span><span class="spec-title">${esc(c.title)}</span></a>
+<div class="spec-meta">${statusTag(item, doctrine, lang)}${byline(item, lang)}</div>
+</li>`;
 }
 
-function storyRow(item, doctrine, lang) {
-  const c = item[lang];
-  const href = failurePath(item, lang);
-  const img = coverImg(item, "thumb", false);
-  return `<li class="srow" id="${failureId(item)}">
-${img ? `<a class="srow-img" href="${href}" tabindex="-1" aria-hidden="true">${img}</a>\n` : ""}<div>
-${metaLine(item, doctrine, lang)}
-<h3><a href="${href}">${esc(c.title)}</a></h3>
-${byline(item, lang)}
-</div>
-</li>`;
+// One picture of the photo grid, with a tiny caption.
+function tile(item, lang) {
+  const img = coverImg(item, "tile-img", Boolean(item.n && item.n <= 4));
+  return `<a class="tile" href="${failurePath(item, lang)}">${img}<span class="tile-cap"><span class="led">${failureNum(item)}</span><span>${esc(item[lang].title)}</span></span></a>`;
+}
+
+function ctaSection(lang) {
+  const t = T[lang];
+  return `<section class="cta" id="subscribe">
+${plate("RF/LTR", t.letterName)}
+<h2>${t.cta}</h2>
+<p class="price">${t.price}</p>
+<p class="cta-sub">${t.ctaSub}</p>
+${subscribeForm(lang)}
+</section>`;
 }
 
 function skillEntry(s, data, lang) {
@@ -378,6 +426,7 @@ function skillEntry(s, data, lang) {
   return `<li><h3><a href="${ref.url}">${esc(ref.label)}</a></h3><p>${what}</p>${install}</li>`;
 }
 
+// A failure's own page, laid out like a product page: name plate, picture, spec table.
 function failurePage(item, all, doctrine, data, lang) {
   const t = T[lang];
   const c = item[lang];
@@ -385,31 +434,25 @@ function failurePage(item, all, doctrine, data, lang) {
   const other = lang === "en" ? "ko" : "en";
   const alts = [{ lang, path }, { lang: other, path: failurePath(item, other) }, { lang: "x-default", path: failurePath(item, "en") }];
   const i = all.indexOf(item);
-  const link = (x, cls, label) => (x ? `<a class="${cls}" href="${failurePath(x, lang)}"><span>${label} · ${failureNum(x)}</span>${esc(x[lang].title)}</a>` : "<span></span>");
+  const link = (x, cls, label) =>
+    x ? `<a class="${cls}" href="${failurePath(x, lang)}"><span>${label} · ${failureNum(x)}</span>${esc(x[lang].title)}</a>` : "<span></span>";
   const soon = (item.unreleased ?? []).map((s) => `<li><h3>${esc(s)}</h3><p>${t.notPublic}</p></li>`).join("");
-  const cover = coverImg(item, "cover-wide", true);
-  const body = `<article class="story-page">
-<header class="story-head">
-${metaLine(item, doctrine, lang)}
+  const body = `<article class="product">
+<header class="product-head">
+${plate(`RF/7 — ${failureNum(item)}`, t.seriesName)}
 <h1>${esc(c.title)}</h1>
-${c.scene ? `<p class="dek">${esc(c.scene)}</p>` : ""}
+<p class="product-status">${statusTag(item, doctrine, lang)}</p>
 </header>
-${cover}
-<div class="story-body">
-<h2>${t.ruleLabel}</h2>
-<p class="rule-text">${esc(c.rule)}</p>
-<h2>${t.fixedBy}</h2>
-<ul class="skill-list">
+${coverImg(item, "product-img", true)}
+<dl class="spec-table">
+${c.scene ? `<dt>${t.sceneLabel}</dt><dd class="scene-text">${esc(c.scene)}</dd>\n` : ""}<dt>${t.ruleLabel}</dt><dd><p class="rule-text">${esc(c.rule)}</p></dd>
+<dt>${t.fixedBy}</dt><dd><ul class="skill-list">
 ${item.skills.map((s) => skillEntry(s, data, lang)).join("\n")}${soon}
-</ul>
-</div>
+</ul></dd>
+</dl>
 <nav class="story-nav">${link(all[i - 1], "prev", t.prev)}${link(all[i + 1], "next", t.next)}</nav>
 </article>
-<section class="cta" id="subscribe">
-<h2>${t.cta}</h2>
-<p>${t.ctaSub}</p>
-${subscribeForm(lang)}
-</section>`;
+${ctaSection(lang)}`;
   return layout({ lang, path, title: `${c.title} — Rob`, description: c.scene || c.rule, body, data, alts });
 }
 
@@ -511,7 +554,7 @@ ${entries}
 function homePage(data, doctrine, lang, notes = []) {
   const t = T[lang];
   const hero = doctrine.hero[lang];
-  const [f1, f2, f3, ...rest] = doctrine.failures;
+  const all = [...doctrine.failures, doctrine.korean];
   const groups = data.groups
     .map((g) => {
       const items = data.repos.filter((r) => r.group === g.id);
@@ -524,41 +567,36 @@ ${items.map((r) => repoItem(r, lang)).join("\n")}
 </div>`;
     })
     .join("\n");
-  // Magazine front: the lead story in the middle, two side stories, the rest as a list (main first for small screens).
+  // Laid out like a hardware maker's product page: name plate over a line-up picture, a numbered spec list,
+  // a photo grid, a price line for the letter, then every project.
   const body = `<section class="hero">
-${HERO ? `<img class="hero-img" src="/hero.webp" alt="" width="1536" height="1024" fetchpriority="high" decoding="async">\n` : ""}<div class="hero-text">
+<div class="hero-plate">
+${plate("RF/7", t.seriesName)}
 <h1>${esc(hero.title)}</h1>
 <p class="lede">${esc(hero.lede)}</p>
 <p class="hero-links"><a href="#subscribe">${t.subscribeLink}</a><a href="#projects">${t.projects}</a></p>
 </div>
-</section>
-<section class="front">
-<div class="front-main">
-${storyCard(f1, doctrine, lang, "lead")}
+${HERO ? `<img class="hero-img" src="/hero.webp" alt="" width="1536" height="1024" fetchpriority="high" decoding="async">\n` : ""}</section>
+<section class="specs" id="failures">
+<div class="specs-head">
+${plate("RF/7 — 01–07", t.specsName)}
+<p class="specs-note">${t.specsNote}</p>
 </div>
-<div class="front-side">
-${storyCard(f2, doctrine, lang, "side")}
-${storyCard(f3, doctrine, lang, "side")}
-</div>
-<div class="front-list">
-<h2 class="list-title">${t.keepReading}</h2>
-<ol class="rows">
-${[...rest, doctrine.korean].map((x) => storyRow(x, doctrine, lang)).join("\n")}
+<ol class="spec-list">
+${all.map((x) => specItem(x, doctrine, lang)).join("\n")}
 </ol>
-</div>
+</section>
+<section class="tiles" aria-label="${esc(t.specsName)}">
+${all.map((x) => tile(x, lang)).join("\n")}
 </section>
 ${notes.length ? `<section class="latest-notes" id="notes">
 <h2>${t.latestNotes}</h2>
 ${noteList(notes.slice(0, 3))}
 <p><a href="${prefix(lang)}/notes/">${t.allNotes}</a></p>
 </section>` : ""}
-<section class="cta" id="subscribe">
-<h2>${t.cta}</h2>
-<p>${t.ctaSub}</p>
-${subscribeForm(lang)}
-</section>
+${ctaSection(lang)}
 <section class="projects" id="projects">
-<div class="band"><h2>${t.projects}</h2><p>${t.projectsSub(data.repos.length)}</p></div>
+<div class="band">${plate("RF/OSS", t.projects)}<p>${t.projectsSub(data.repos.length)}</p></div>
 ${groups}
 </section>`;
   return layout({ lang, path: t.home, title: t.title, description: t.description, body, data });
@@ -728,9 +766,10 @@ async function copyFonts(outDir) {
   const pretOut = join(outDir, "fonts", "pretendard");
   await cp(join(pret, "woff2-dynamic-subset"), join(pretOut, "woff2-dynamic-subset"), { recursive: true });
   await copyFile(join(pret, "pretendardvariable-dynamic-subset.css"), join(pretOut, "pretendardvariable-dynamic-subset.css"));
-  // Serif faces for headings: Newsreader for Latin, Noto Serif KR for Hangul. Each stylesheet keeps its
-  // unicode ranges, so a page downloads only the slices it uses. Only the files a stylesheet names are copied.
-  for (const { pkg, css } of [{ pkg: "newsreader", css: "standard.css" }, { pkg: "noto-serif-kr", css: "wght.css" }]) {
+  // Saira (width and weight axes) for the narrow name-plate labels, Doto (dot matrix) for the LED numbers.
+  // Each stylesheet keeps its unicode ranges, so a page downloads only the slices it uses.
+  // Only the files a stylesheet names are copied.
+  for (const { pkg, css } of [{ pkg: "saira", css: "standard.css" }, { pkg: "doto", css: "wght.css" }]) {
     const src = join(nm, "@fontsource-variable", pkg);
     const out = join(outDir, "fonts", pkg);
     const text = await readFile(join(src, css), "utf8");
@@ -739,8 +778,8 @@ async function copyFonts(outDir) {
     await writeFile(join(out, `${pkg}.css`), text);
     await copyFile(join(src, "LICENSE"), join(out, "LICENSE.txt"));
   }
-  // The pretendard package ships its notice only in the CSS header; the OFL 1.1 body is the same text Newsreader ships.
-  const ofl = await readFile(join(nm, "@fontsource-variable", "newsreader", "LICENSE"), "utf8");
+  // The pretendard package ships its notice only in the CSS header; the OFL 1.1 body is the same text Saira ships.
+  const ofl = await readFile(join(nm, "@fontsource-variable", "saira", "LICENSE"), "utf8");
   const oflBody = ofl.slice(ofl.indexOf("This Font Software is licensed"));
   await writeFile(join(pretOut, "LICENSE.txt"), `Copyright (c) 2021 Kil Hyung-jin, with Reserved Font Name Pretendard.\nhttps://github.com/orioncactus/pretendard\n\n${oflBody}`);
 }
