@@ -2,7 +2,8 @@
   "site": {
     "origin": "https://robfold.dev",
     "github": "https://github.com/robfold",
-    "author": "Rob"
+    "author": "Rob",
+    "email": "rob@robfold.dev"
   },
   "groups": [
     {
