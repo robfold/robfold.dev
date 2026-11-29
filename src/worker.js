@@ -1,5 +1,5 @@
 // robfold.dev: static pages from ./public, plus the email subscribe, confirm, and unsubscribe endpoints.
-const CONSENT_VERSION = "2026-11-28";
+import { CONSENT_VERSION, KIT_WAITLIST_VERSION } from "./consent.js";
 const ORIGIN = "https://robfold.dev";
 const EMAIL_RE = /^[^\s@<>()[\]\\,;:"]{1,64}@[^\s@<>()[\]\\,;:"]+\.[^\s@<>()[\]\\,;:".]{2,}$/;
 
@@ -221,10 +221,12 @@ export async function subscribe(request, env) {
   if (String(form.get("company") ?? "") !== "") return redirect(`${p}/subscribed/`);
   const email = normalizeEmail(form.get("email"));
   if (!email || form.get("consent") !== "yes") return redirect(`${p}/subscribe-error/`);
+  const version = form.get("consent_version") ?? CONSENT_VERSION;
+  if (version !== CONSENT_VERSION && version !== KIT_WAITLIST_VERSION) return redirect(`${p}/subscribe-error/`);
   await env.DB.prepare(
     "INSERT INTO subscribers (email, lang, consent_version, created_at) VALUES (?1, ?2, ?3, ?4) ON CONFLICT(email) DO NOTHING",
   )
-    .bind(email, lang, CONSENT_VERSION, new Date().toISOString())
+    .bind(email, lang, version, new Date().toISOString())
     .run();
   await sendConfirmation(env, email, lang);
   // Same answer for new and existing addresses, so the form does not reveal who is on the list.

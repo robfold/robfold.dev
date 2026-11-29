@@ -1,3 +1,5 @@
+import { CONSENT_VERSION, KIT_WAITLIST_VERSION } from "../src/consent.js";
+import { kit } from "./kit.mjs";
 // Builds the static site in ./public from skills.json, the single source of truth.
 import { mkdir, readFile, writeFile, copyFile, cp, rm, readdir } from "node:fs/promises";
 import { existsSync } from "node:fs";
@@ -8,7 +10,7 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 
-export const CONSENT_VERSION = "2026-11-28";
+export { CONSENT_VERSION };
 
 // Paths the hub owns. A repo with one of these names would be shadowed.
 export const RESERVED = new Set([
@@ -65,6 +67,8 @@ const T = {
     intro: "Everything so far is below. Subscribe to hear when something new ships.",
     email: "Email",
     consent: (p) => `I agree to the <a href="${p}">privacy notice</a>: Rob keeps my email address to send updates until I unsubscribe.`,
+    waitlistConsent: (p) => `I agree to the <a href="${p}">privacy notice</a> and want one email when the kit and setup launch.`,
+    joinWaitlist: "Join the waitlist",
     subscribe: "Subscribe",
     copy: "Copy",
     korean: "Korean",
@@ -91,6 +95,8 @@ const T = {
     intro: "지금까지 만든 것을 모두 아래에 두었습니다. 새로 나오면 메일로 알려 드립니다.",
     email: "이메일",
     consent: (p) => `<a href="${p}">개인정보 안내</a>에 동의합니다. 소식을 보내기 위해, 구독을 해지할 때까지 이메일 주소를 보관합니다.`,
+    waitlistConsent: (p) => `<a href="${p}">개인정보 안내</a>에 동의하며 키트·셋업 출시 알림 메일을 한 번 받겠습니다.`,
+    joinWaitlist: "대기 명단 신청",
     subscribe: "구독하기",
     copy: "복사",
     korean: null,
@@ -150,7 +156,7 @@ ${alts.map((a) => `<link rel="alternate" hreflang="${a.lang}" href="${origin}${a
 <body>
 <header class="top">
 <a class="brand" href="${t.home}">Rob</a>
-<nav>${hasNotes ? `<a href="${prefix(lang)}/notes/">${t.notes}</a>` : ""}<a href="${t.other.href}" hreflang="${t.other.lang}" lang="${t.other.lang}">${t.other.label}</a><a href="${data.site.github}">GitHub</a></nav>
+<nav>${hasNotes ? `<a href="${prefix(lang)}/notes/">${t.notes}</a>` : ""}<a href="${path === "/kit/" ? "/ko/kit/" : path === "/ko/kit/" ? "/kit/" : t.other.href}" hreflang="${t.other.lang}" lang="${t.other.lang}">${t.other.label}</a><a href="${data.site.github}">GitHub</a></nav>
 </header>
 <main>
 ${body}
@@ -168,15 +174,19 @@ ${body}
 `;
 }
 
-function subscribeForm(lang) {
+function subscribeForm(lang, version = CONSENT_VERSION) {
   const t = T[lang];
   const p = prefix(lang);
+  const waitlist = version === KIT_WAITLIST_VERSION;
+  const notice = `${p}/privacy/`;
+  const consent = waitlist ? t.waitlistConsent(notice) : t.consent(notice);
   return `<form id="subscribe-form" class="subscribe" method="post" action="/api/subscribe">
 <input type="hidden" name="lang" value="${lang}">
+${waitlist ? `<input type="hidden" name="consent_version" value="${version}">` : ""}
 <label for="email">${t.email}</label>
-<div class="row"><input id="email" name="email" type="email" required maxlength="254" autocomplete="email" placeholder="you@example.com"><button type="submit">${t.subscribe}</button></div>
+<div class="row"><input id="email" name="email" type="email" required maxlength="254" autocomplete="email" placeholder="you@example.com"><button type="submit">${waitlist ? t.joinWaitlist : t.subscribe}</button></div>
 <div class="hp" aria-hidden="true"><label>Company <input name="company" tabindex="-1" autocomplete="off"></label></div>
-<label class="consent"><input type="checkbox" name="consent" value="yes" required> <span>${t.consent(`${p}/privacy/`)}</span></label>
+<label class="consent"><input type="checkbox" name="consent" value="yes" required> <span>${consent}</span></label>
 </form>`;
 }
 
@@ -452,7 +462,7 @@ const PAGES = {
 <h2>What I keep</h2>
 <p>If you subscribe: your email address, the language you picked, when you subscribed, which version of this notice you agreed to, and when you confirmed. Nothing else. There are no cookies, analytics, or ads on this site.</p>
 <h2>Why</h2>
-<p>To email you when a new skill, tool, or note ships, and later about things I make. Before the first update, I email you once to confirm the address. Until you confirm, you get nothing else.</p>
+<p>To email you when a new skill, tool, or note ships, and later about things I make. For the kit waitlist, the update is a single launch notice. Before the first update, I email you once to confirm the address. Until you confirm, you get nothing else.</p>
 <h2>How long</h2>
 <p>Until you unsubscribe. Unsubscribing deletes your address.</p>
 <p>One exception: after a confirmation email goes out, a scrambled form of the address is kept for one day, even if you unsubscribe, so that this form cannot be used to flood someone's inbox. It cannot be turned back into the address, and it is deleted after a day.</p>
@@ -470,7 +480,7 @@ const PAGES = {
 <h2>수집 항목</h2>
 <p>구독하면 이메일 주소, 고른 언어, 구독한 때, 동의한 안내문 판, 확인한 때를 보관합니다. 그 밖에는 없습니다. 이 사이트에는 쿠키, 방문 분석, 광고가 없습니다.</p>
 <h2>이용 목적</h2>
-<p>새 스킬, 도구, 글이 나오면 메일로 알리고, 나중에 제가 만드는 것을 알리기 위해서입니다. 첫 소식을 보내기 전에 주소를 확인하는 메일을 한 번 보냅니다. 확인하기 전에는 다른 메일을 보내지 않습니다.</p>
+<p>새 스킬, 도구, 글이 나오면 메일로 알리고, 나중에 제가 만드는 것을 알리기 위해서입니다. 키트 대기 명단에는 출시 소식을 한 번 알립니다. 첫 소식을 보내기 전에 주소를 확인하는 메일을 한 번 보냅니다. 확인하기 전에는 다른 메일을 보내지 않습니다.</p>
 <h2>보유 기간</h2>
 <p>구독을 해지할 때까지입니다. 해지하면 이메일 주소를 지웁니다.</p>
 <p>예외가 하나 있습니다. 확인 메일을 보내면, 해지하더라도 주소를 알아볼 수 없게 뒤섞은 값을 하루 동안 남깁니다. 이 폼으로 남의 메일함에 메일을 쏟아붓지 못하게 하려는 것입니다. 이 값으로는 주소를 되살릴 수 없고, 하루가 지나면 지웁니다.</p>
@@ -484,8 +494,8 @@ const PAGES = {
   },
   // Same page for new and known addresses, so the form does not reveal who is on the list.
   subscribed: {
-    en: { title: "Check your inbox — Rob", body: `<h1>Check your inbox</h1><p>I sent a confirmation link to that address, unless it is already confirmed. Open the link to finish subscribing.</p><p>Nothing there? Look in spam, or try again tomorrow.</p><p><a href="/">Back to Rob</a></p>` },
-    ko: { title: "메일함을 확인하세요 — Rob", body: `<h1>메일함을 확인하세요</h1><p>그 주소로 확인 링크를 보냈습니다. 이미 확인한 주소라면 보내지 않습니다. 링크를 열어 확인하면 구독이 끝납니다.</p><p>메일이 없으면 스팸함을 보거나 내일 다시 신청하세요.</p><p><a href="/ko/">처음으로</a></p>` },
+    en: { title: "Check your inbox — Rob", body: `<h1>Check your inbox</h1><p>I sent a confirmation link to that address, unless it is already confirmed. Open the link to finish subscribing.</p><p>If you already receive general updates, your subscription stays the same. Signing up with that address won’t add it to the launch list.</p><p>Nothing there? Look in spam, or try again tomorrow.</p><p><a href="/">Back to Rob</a></p>` },
+    ko: { title: "메일함을 확인하세요 — Rob", body: `<h1>메일함을 확인하세요</h1><p>그 주소로 확인 링크를 보냈습니다. 이미 확인한 주소라면 보내지 않습니다. 링크를 열어 확인하면 구독이 끝납니다.</p><p>이미 일반 소식을 구독 중이라면 기존 구독은 그대로 유지됩니다. 같은 주소로 신청해도 출시 알림 대기 명단에 따로 추가되지 않습니다.</p><p>메일이 없으면 스팸함을 보거나 내일 다시 신청하세요.</p><p><a href="/ko/">처음으로</a></p>` },
   },
   // The confirmation link opens this page and the Worker fills in the hidden fields. Mail scanners
   // open links on their own, so only the button press confirms.
@@ -502,16 +512,16 @@ const PAGES = {
     },
   },
   confirmed: {
-    en: { title: "Subscribed — Rob", body: `<h1>You're subscribed</h1><p>Thanks. I'll email you when something new ships.</p><p>Changed your mind? <a href="/unsubscribe/">Unsubscribe</a>.</p><p><a href="/">Back to Rob</a></p>` },
-    ko: { title: "구독 완료 — Rob", body: `<h1>구독했습니다</h1><p>고맙습니다. 새로 나오면 메일로 알려 드리겠습니다.</p><p>마음이 바뀌면 <a href="/ko/unsubscribe/">구독을 해지</a>하세요.</p><p><a href="/ko/">처음으로</a></p>` },
+    en: { title: "Subscribed — Rob", body: `<h1>You're subscribed</h1><p>Your email address is confirmed.</p><p>Changed your mind? <a href="/unsubscribe/">Unsubscribe</a>.</p><p><a href="/">Back to Rob</a></p>` },
+    ko: { title: "구독 완료 — Rob", body: `<h1>구독했습니다</h1><p>이메일 주소를 확인했습니다.</p><p>마음이 바뀌면 <a href="/ko/unsubscribe/">구독을 해지</a>하세요.</p><p><a href="/ko/">처음으로</a></p>` },
   },
   "confirm-error": {
     en: { title: "Link did not work — Rob", body: `<h1>That link didn't work</h1><p>It may be cut off, or the address was removed from the list. Subscribe again to get a new link.</p><p><a href="/#subscribe">Subscribe</a></p>` },
     ko: { title: "링크 오류 — Rob", body: `<h1>링크가 작동하지 않았습니다</h1><p>링크가 잘렸거나, 목록에서 지운 주소일 수 있습니다. 다시 신청하면 새 링크를 보냅니다.</p><p><a href="/ko/#subscribe">다시 신청</a></p>` },
   },
   "subscribe-error": {
-    en: { title: "Not subscribed — Rob", body: `<h1>That didn't go through</h1><p>Enter a valid email address and tick the consent box, then try again.</p><p><a href="/#subscribe">Try again</a></p>` },
-    ko: { title: "구독 실패 — Rob", body: `<h1>구독하지 못했습니다</h1><p>올바른 이메일 주소를 넣고 동의 칸을 체크한 뒤 다시 시도하세요.</p><p><a href="/ko/#subscribe">다시 시도</a></p>` },
+    en: { title: "Not subscribed — Rob", body: `<h1>That didn't go through</h1><p>Enter a valid email address and tick the consent box, then try again.</p><p><a href="/#subscribe">General updates</a> · <a href="/kit/#subscribe-form">Kit launch list</a></p>` },
+    ko: { title: "구독 실패 — Rob", body: `<h1>구독하지 못했습니다</h1><p>올바른 이메일 주소를 넣고 동의 칸을 체크한 뒤 다시 시도하세요.</p><p><a href="/ko/#subscribe">일반 구독</a> · <a href="/ko/kit/#subscribe-form">키트 출시 알림</a></p>` },
   },
   unsubscribe: {
     en: {
@@ -555,7 +565,7 @@ function llmsTxt(data, notes = []) {
     for (const n of en) lines.push(`- [${n.title}](${data.site.origin}${notePath(n)}): ${n.summary}`);
     lines.push("");
   }
-  lines.push("## Optional", "", `- [Privacy](${data.site.origin}/privacy/)`, `- [Machine-readable list](${data.site.origin}/skills.json)`, "");
+  lines.push("## Optional", "", `- [Agent Team Kit](${data.site.origin}/kit/)`, `- [Privacy](${data.site.origin}/privacy/)`, `- [Machine-readable list](${data.site.origin}/skills.json)`, "");
   return lines.join("\n");
 }
 
@@ -594,7 +604,7 @@ function sitemap(data, notes = []) {
   const langs = [...new Set(notes.map((n) => n.lang))];
   const listed = (r) => (r.site ? r.site.index : REPO_PAGES);
   const repoPaths = data.repos.filter(listed).flatMap((r) => repoPages(r).map((p) => p.path));
-  const paths = ["/", "/ko/", "/privacy/", "/ko/privacy/", ...repoPaths, ...langs.map((l) => `${prefix(l)}/notes/`), ...notes.map(notePath)];
+  const paths = ["/", "/ko/", "/kit/", "/ko/kit/", "/privacy/", "/ko/privacy/", ...repoPaths, ...langs.map((l) => `${prefix(l)}/notes/`), ...notes.map(notePath)];
   const urls = paths.map((p) => `  <url><loc>${data.site.origin}${p}</loc></url>`).join("\n");
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`;
 }
@@ -639,6 +649,8 @@ export async function build({ outDir = join(ROOT, "public"), data, doctrine, not
   };
   for (const lang of ["en", "ko"]) {
     await write(`${prefix(lang).slice(1)}/index.html`.replace(/^\//, ""), homePage(data, doctrine, lang, notesIn(lang)));
+    const kitPath = `${prefix(lang)}/kit/`;
+    await write(`${kitPath.slice(1)}index.html`, layout({ lang, path: kitPath, title: lang === "en" ? "Agent Team Kit — Rob" : "에이전트 팀 키트 — Rob", description: lang === "en" ? "An installable operating kit for an AI agent team." : "AI 에이전트 팀을 위한 설치형 운영 키트.", body: kit[lang] + subscribeForm(lang, KIT_WAITLIST_VERSION), data }));
     for (const [slug, page] of Object.entries(PAGES)) {
       const p = page[lang];
       const path = `${prefix(lang)}/${slug}/`;
