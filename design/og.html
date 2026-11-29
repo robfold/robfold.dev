@@ -3,36 +3,40 @@
 <head>
 <meta charset="utf-8">
 <!-- Link-preview image template (1200x630). Run `npm run build`, serve the repo root locally, open /design/og.html#en or #ko,
-     and screenshot at 1200x630 to static/og-en.png / static/og-ko.png. Text comes from doctrine.json. -->
+     and screenshot at 1200x630 to static/og-en.png / static/og-ko.png. -->
 <link rel="stylesheet" href="/public/fonts/pretendard/pretendardvariable-dynamic-subset.css">
-<link rel="stylesheet" href="/public/fonts/saira/saira.css">
+<link rel="stylesheet" href="/public/fonts/literata/literata.css">
+<link rel="stylesheet" href="/public/fonts/fira-sans/fira-sans.css">
+<link rel="stylesheet" href="/public/fonts/noto-serif-kr/noto-serif-kr.css">
 <style>
 html, body { margin: 0; }
-body { width: 1200px; height: 630px; background: #000; color: #ececec; position: relative; overflow: hidden; word-break: keep-all; font-family: "Pretendard Variable", sans-serif; }
-.lineup { position: absolute; left: 0; right: 0; bottom: -110px; width: 1200px; height: auto; }
-.brand { position: absolute; left: 64px; top: 44px; font: 300 26px/1.08 "Pretendard Variable", sans-serif; color: #bdbdbd; }
-.plate { position: absolute; left: 64px; top: 116px; display: flex; flex-direction: column; min-width: 220px; font: 600 26px/1.2 "Saira Variable", sans-serif; font-stretch: 68%; text-transform: uppercase; }
-.plate span { border-bottom: 1px solid rgb(255 255 255 / 0.45); padding: 2px 40px 2px 0; }
-.plate span + span { font-weight: 400; }
-h1 { position: absolute; left: 64px; top: 208px; width: fit-content; max-width: 760px; margin: 0; font: 600 64px/1.12 "Saira Variable", "Pretendard Variable", sans-serif; font-stretch: 68%; text-transform: uppercase; background-image: repeating-linear-gradient(to bottom, transparent 0, transparent calc(1lh - 1px), rgb(255 255 255 / 0.45) calc(1lh - 1px), rgb(255 255 255 / 0.45) 1lh); }
-:lang(ko) h1 { font-size: 52px; line-height: 1.36; letter-spacing: -0.03em; }
-.site { position: absolute; right: 64px; top: 48px; font: 300 22px "Pretendard Variable", sans-serif; color: #7f7f7f; }
+body { width: 1200px; height: 630px; background: #fff; color: #333; position: relative; overflow: hidden; word-break: keep-all; }
+.avatar { position: absolute; left: 96px; top: 175px; width: 280px; height: 280px; border-radius: 50%; background: #2b2b2b; color: #fff; display: grid; place-items: center; font: 400 120px/1 "Literata Variable", serif; }
+.text { position: absolute; left: 448px; top: 178px; width: 660px; }
+.label { font: 700 20px/1 "Fira Sans", "Pretendard Variable", sans-serif; letter-spacing: 0.08em; text-transform: uppercase; color: #999; margin: 0 0 22px; }
+h1 { margin: 0 0 20px; font: 500 64px/1.12 "Literata Variable", "Noto Serif KR Variable", serif; color: #111; }
+p.sub { margin: 0; font: 400 30px/1.45 "Literata Variable", "Noto Serif KR Variable", serif; color: #555; }
+:lang(ko) h1 { font-weight: 600; letter-spacing: -0.02em; }
+:lang(ko) p.sub { font-size: 27px; line-height: 1.6; }
+.rule { position: absolute; left: 96px; right: 96px; bottom: 72px; border-top: 1px solid #e2e2e2; padding-top: 20px; display: flex; justify-content: space-between; font: 700 18px "Fira Sans", sans-serif; letter-spacing: 0.08em; text-transform: uppercase; color: #999; }
 </style>
 </head>
 <body>
-<img class="lineup" src="/static/hero.webp" alt="">
-<div class="brand">rob<br>fold</div>
-<div class="site">robfold.dev</div>
-<p class="plate"><span>RF/7</span><span id="series"></span></p>
-<h1 id="title"></h1>
+<div class="avatar">R</div>
+<div class="text">
+<p class="label">robfold.dev</p>
+<h1>Rob</h1>
+<p class="sub" id="sub"></p>
+</div>
+<div class="rule"><span id="foot-l"></span><span>github.com/robfold</span></div>
 <script>
 const lang = location.hash === "#ko" ? "ko" : "en";
 document.documentElement.lang = lang;
-fetch("/doctrine.json").then((r) => r.json()).then((d) => {
-  document.getElementById("title").textContent = d.hero[lang].title;
-  document.getElementById("series").textContent = lang === "ko" ? "실패 시리즈" : "failure series";
-  document.fonts.ready.then(() => { document.body.dataset.ready = "1"; });
-});
+document.getElementById("sub").textContent = lang === "ko"
+  ? "AI 코딩 에이전트와 일하는 오픈소스 스킬과 도구를 만듭니다."
+  : "I build open-source skills and tools for working with AI coding agents.";
+document.getElementById("foot-l").textContent = lang === "ko" ? "스킬 · 도구 · 소식" : "Skills · tools · letter";
+document.fonts.ready.then(() => { document.body.dataset.ready = "1"; });
 </script>
 </body>
 </html>
