@@ -28,9 +28,9 @@ function purchaseOptions(lang) {
 export const kit = {
   en: `
 <section class="kit-hero">
-<h1>Run a team of AI agents from one folder.</h1>
-<p class="lede">A ready-made setup for running several coding agents as one team: six roles, a card for every task, and a check before anything ships. Install it in a project and adapt it to your team.</p>
-<p>Pre-launch. No payment is being taken.</p>
+<h1>Role files and team rules for running several coding agents. $29.</h1>
+<p class="lede">This is the rules file and the six role files I use to split work between coding agents, with a card template and one filled-in example card. An install script copies them into an agent-team/ folder in your repository. Then you edit them for your project.</p>
+<p>Not on sale yet. Leave your email below and I'll send one email when it is.</p>
 ${purchaseOptions("en")}
 </section>
 
@@ -48,7 +48,7 @@ ${purchaseOptions("en")}
 
 <section class="kit-section">
 <h2>Free skills or the kit?</h2>
-<p class="lede" style="font-size:1.1rem">The free skills explain how to run the team. The kit gives you the files to install in your repository.</p>
+<p class="lede kit-comparison-intro">The free skills explain how to run the team. The kit gives you the files to install in your repository.</p>
 <div class="compare">
 <div><h3>Free on GitHub</h3><ul>
 <li><a href="https://github.com/robfold/agent-team-roles">agent-team-roles</a> — Choose roles and size your team.</li>
@@ -61,15 +61,15 @@ ${purchaseOptions("en")}
 
 
 <section class="cta" id="buy-bottom">
-<h2>Set up your agent team.</h2>
+<h2>Get one email when the kit and setup go on sale.</h2>
 ${purchaseOptions("en")}
 </section>
 `,
   ko: `
 <section class="kit-hero">
-<h1>폴더 하나로 AI 에이전트 팀을 굴립니다.</h1>
-<p class="lede">코딩 에이전트 여럿을 한 팀으로 쓰는 완성 틀입니다. 역할 여섯 개, 일마다 카드 한 장, 내보내기 전 사람 확인까지 들어 있습니다. 프로젝트에 설치하고 팀에 맞게 고쳐 쓰세요.</p>
-<p>출시 전입니다. 아직 결제는 받지 않습니다.</p>
+<h1>코딩 에이전트 여럿을 한 팀으로 쓰는 역할 파일과 규칙, $29</h1>
+<p class="lede">제가 코딩 에이전트들에게 일을 나눠 맡길 때 쓰는 공통 규칙 파일과 역할 파일 6개, 카드 틀과 채워 둔 예시 카드 1장입니다. 설치 스크립트가 저장소 안 agent-team/ 폴더에 복사합니다. 그다음 프로젝트에 맞게 고쳐 쓰시면 됩니다.</p>
+<p>아직 팔지 않습니다. 아래에 메일 주소를 남기시면 판매를 시작할 때 한 번 알려 드립니다.</p>
 ${purchaseOptions("ko")}
 </section>
 
@@ -87,7 +87,7 @@ ${purchaseOptions("ko")}
 
 <section class="kit-section">
 <h2>무료 스킬과 무엇이 다른가요</h2>
-<p class="lede" style="font-size:1.1rem">무료 스킬은 팀 운영 방법을 설명합니다. 키트는 저장소에 설치해 쓰는 파일을 제공합니다.</p>
+<p class="lede kit-comparison-intro">무료 스킬은 팀 운영 방법을 설명합니다. 키트는 저장소에 설치해 쓰는 파일을 제공합니다.</p>
 <div class="compare">
 <div><h3>GitHub 무료 스킬</h3><ul>
 <li><a href="https://github.com/robfold/agent-team-roles">agent-team-roles</a> — 역할과 팀 규모를 정하는 법을 설명합니다.</li>
@@ -100,7 +100,7 @@ ${purchaseOptions("ko")}
 
 
 <section class="cta" id="buy-bottom">
-<h2>에이전트 팀을 준비하세요.</h2>
+<h2>키트와 셋업 판매를 시작하면 메일로 한 번 알려 드립니다.</h2>
 ${purchaseOptions("ko")}
 </section>
 `
