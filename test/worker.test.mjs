@@ -445,6 +445,9 @@ test("a wrong, cut, or other-purpose token confirms nothing", async () => {
   const { t } = linkParams(mailLink(e.EMAIL.sent[0]));
   const createdAt = e.DB.rows.get(ok.email).created_at;
   const subject = `${ok.email} ${createdAt}`;
+  // Change one signature bit before encoding the negative test case.
+  const wrongSignature = Buffer.from(t, "base64url");
+  wrongSignature[0] ^= 1;
   const bads = [
     await linkToken({ SUBSCRIBE_SECRET: "another-secret-0123456789abcdef0123456789" }, "confirm", subject),
     await linkToken(e, "unsubscribe", ok.email),
@@ -452,7 +455,7 @@ test("a wrong, cut, or other-purpose token confirms nothing", async () => {
     await linkToken(e, "confirm", ok.email),
     await linkToken(e, "confirm", `other@example.com ${createdAt}`),
     t.slice(0, -1),
-    t.slice(0, -1) + (t.endsWith("A") ? "B" : "A"),
+    wrongSignature.toString("base64url"),
     "",
     "x".repeat(43),
   ];
