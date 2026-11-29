@@ -123,6 +123,8 @@ let NOTES_BY_LANG = { en: 0, ko: 0 };
 
 function layout({ lang, path, title, description, body, data, alts }) {
   const t = T[lang];
+  // On the kit pages the header button goes to that page's waitlist form, not the general list.
+  const isKit = path === "/kit/" || path === "/ko/kit/";
   const enPath = lang === "ko" ? path.replace(/^\/ko/, "") || "/" : path;
   const koPath = lang === "ko" ? path : `/ko${path}`;
   alts ??= [{ lang: "en", path: enPath }, { lang: "ko", path: koPath }, { lang: "x-default", path: enPath }];
@@ -149,14 +151,17 @@ ${alts.map((a) => `<link rel="alternate" hreflang="${a.lang}" href="${origin}${a
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="preload" href="/fonts/bricolage-grotesque-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/newsreader/files/newsreader-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/fonts/pretendard/pretendardvariable-dynamic-subset.css">
+<link rel="stylesheet" href="/fonts/newsreader/newsreader.css">
+<link rel="stylesheet" href="/fonts/noto-serif-kr/noto-serif-kr.css">
 <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
 <header class="top">
+<nav class="nav-start">${hasNotes ? `<a href="${prefix(lang)}/notes/">${t.notes}</a>` : ""}<a href="${path === "/kit/" ? "/ko/kit/" : path === "/ko/kit/" ? "/kit/" : t.other.href}" hreflang="${t.other.lang}" lang="${t.other.lang}">${t.other.label}</a></nav>
 <a class="brand" href="${t.home}">Rob</a>
-<nav>${hasNotes ? `<a href="${prefix(lang)}/notes/">${t.notes}</a>` : ""}<a href="${path === "/kit/" ? "/ko/kit/" : path === "/ko/kit/" ? "/kit/" : t.other.href}" hreflang="${t.other.lang}" lang="${t.other.lang}">${t.other.label}</a><a href="${data.site.github}">GitHub</a></nav>
+<nav class="nav-end"><a class="nav-gh" href="${data.site.github}">GitHub</a>${isKit ? `<a class="nav-cta" href="#subscribe-form">${t.joinWaitlist}</a>` : `<a class="nav-cta" href="${t.home}#subscribe">${t.subscribeLink}</a>`}</nav>
 </header>
 <main>
 ${body}
@@ -302,17 +307,23 @@ const skillLinks = (item, lang) => {
   return [...pub, ...soon].join(", ");
 };
 
+// Cover images in static/covers/<failure id>.webp for the current build.
+let COVERS = new Set();
+
 function failureItem(item, doctrine, lang, num) {
   const c = item[lang];
+  const id = item.n ? `failure-${item.n}` : "failure-korean";
   const label = doctrine.statusLabels[item.status][lang];
   const scene = c.scene ? `<p class="scene">${esc(c.scene)}</p>` : "";
-  return `<li class="failure" id="${item.n ? `failure-${item.n}` : "failure-korean"}">
-<span class="num" aria-hidden="true">${num}</span>
-<div class="failure-body">
+  // The first row is on screen at load, so only later covers wait.
+  const cover = COVERS.has(id)
+    ? `<img class="cover" src="/covers/${id}.webp" alt="" width="768" height="512" loading="${item.n && item.n <= 4 ? "eager" : "lazy"}" decoding="async">\n`
+    : "";
+  return `<li class="failure" id="${id}">
+${cover}<p class="failure-meta"><span class="num" aria-hidden="true">${num}</span><span class="status status-${item.status}">${esc(label)}</span></p>
 <h2>${esc(c.title)}</h2>
 ${scene}<p class="rule">${esc(c.rule)}</p>
-<p class="fix"><span class="status status-${item.status}">${esc(label)}</span><span class="fix-skills">${skillLinks(item, lang)}</span></p>
-</div>
+<p class="fix"><span class="fix-label">${T[lang].fixedBy}</span> <span class="fix-skills">${skillLinks(item, lang)}</span></p>
 </li>`;
 }
 
@@ -616,13 +627,21 @@ async function copyFonts(outDir) {
   const pretOut = join(outDir, "fonts", "pretendard");
   await cp(join(pret, "woff2-dynamic-subset"), join(pretOut, "woff2-dynamic-subset"), { recursive: true });
   await copyFile(join(pret, "pretendardvariable-dynamic-subset.css"), join(pretOut, "pretendardvariable-dynamic-subset.css"));
-  const bri = join(nm, "@fontsource-variable", "bricolage-grotesque");
-  // The pretendard package ships its notice only in the CSS header; the OFL 1.1 body is the same text Bricolage ships.
-  const ofl = await readFile(join(bri, "LICENSE"), "utf8");
+  // Serif faces for headings: Newsreader for Latin, Noto Serif KR for Hangul. Each stylesheet keeps its
+  // unicode ranges, so a page downloads only the slices it uses. Only the files a stylesheet names are copied.
+  for (const { pkg, css } of [{ pkg: "newsreader", css: "standard.css" }, { pkg: "noto-serif-kr", css: "wght.css" }]) {
+    const src = join(nm, "@fontsource-variable", pkg);
+    const out = join(outDir, "fonts", pkg);
+    const text = await readFile(join(src, css), "utf8");
+    await mkdir(join(out, "files"), { recursive: true });
+    for (const [, file] of text.matchAll(/url\(\.\/files\/([^)]+)\)/g)) await copyFile(join(src, "files", file), join(out, "files", file));
+    await writeFile(join(out, `${pkg}.css`), text);
+    await copyFile(join(src, "LICENSE"), join(out, "LICENSE.txt"));
+  }
+  // The pretendard package ships its notice only in the CSS header; the OFL 1.1 body is the same text Newsreader ships.
+  const ofl = await readFile(join(nm, "@fontsource-variable", "newsreader", "LICENSE"), "utf8");
   const oflBody = ofl.slice(ofl.indexOf("This Font Software is licensed"));
   await writeFile(join(pretOut, "LICENSE.txt"), `Copyright (c) 2021 Kil Hyung-jin, with Reserved Font Name Pretendard.\nhttps://github.com/orioncactus/pretendard\n\n${oflBody}`);
-  await copyFile(join(bri, "files", "bricolage-grotesque-latin-wght-normal.woff2"), join(outDir, "fonts", "bricolage-grotesque-latin-wght.woff2"));
-  await copyFile(join(bri, "LICENSE"), join(outDir, "fonts", "bricolage-grotesque-LICENSE.txt"));
 }
 
 export async function build({ outDir = join(ROOT, "public"), data, doctrine, notesDir = join(ROOT, "notes"), contentDir = join(ROOT, "content", "repos") } = {}) {
@@ -641,6 +660,8 @@ export async function build({ outDir = join(ROOT, "public"), data, doctrine, not
   validateNotes(notes);
   const notesIn = (lang) => notes.filter((n) => n.lang === lang);
   NOTES_BY_LANG = { en: notesIn("en").length, ko: notesIn("ko").length };
+  const coverDir = join(ROOT, "static", "covers");
+  COVERS = new Set(existsSync(coverDir) ? (await readdir(coverDir)).filter((f) => f.endsWith(".webp")).map((f) => f.slice(0, -5)) : []);
   await rm(outDir, { recursive: true, force: true });
   const write = async (rel, content) => {
     const file = join(outDir, rel);
@@ -692,6 +713,7 @@ export async function build({ outDir = join(ROOT, "public"), data, doctrine, not
   for (const f of ["styles.css", "copy.js", "favicon.svg", "favicon-32.png", "apple-touch-icon.png", "og-en.png", "og-ko.png"]) {
     await copyFile(join(ROOT, "static", f), join(outDir, f));
   }
+  if (COVERS.size) await cp(coverDir, join(outDir, "covers"), { recursive: true });
   await copyFonts(outDir);
   return outDir;
 }

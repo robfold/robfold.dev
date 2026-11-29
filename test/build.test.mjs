@@ -22,6 +22,8 @@ test("the home page leads with the seven failures and their skills, in both lang
       for (const f of doctrine.failures) {
         const at = html.indexOf(`id="failure-${f.n}"`);
         assert.ok(at > 0, `${lang} failure ${f.n}`);
+        assert.ok(html.includes(`src="/covers/failure-${f.n}.webp"`), `${lang} cover ${f.n}`);
+        await readFile(join(out, "covers", `failure-${f.n}.webp`));
         for (const s of f.skills) assert.ok(html.includes(`href="${skillRef(s).url}"`), `${lang} ${f.n} ${s}`);
         for (const s of f.unreleased ?? []) assert.ok(!html.includes(`github.com/robfold/${s}"`), `${lang} links unreleased ${s}`);
       }
@@ -66,13 +68,20 @@ test("fonts are self-hosted with their licenses", async () => {
   const out = await mkdtemp(join(tmpdir(), "robfold-build-"));
   try {
     await build({ outDir: out, data: clone(), contentDir: NO_CONTENT });
-    await readFile(join(out, "fonts", "bricolage-grotesque-latin-wght.woff2"));
-    await readFile(join(out, "fonts", "bricolage-grotesque-LICENSE.txt"));
     const pret = await readFile(join(out, "fonts", "pretendard", "LICENSE.txt"), "utf8");
     assert.match(pret, /Pretendard/);
     assert.match(pret, /SIL OPEN FONT LICENSE/i);
     const css = await readFile(join(out, "fonts", "pretendard", "pretendardvariable-dynamic-subset.css"), "utf8");
     assert.doesNotMatch(css, /url\(\s*['"]?https?:/, "font files must load from this site, not a remote server");
+    for (const pkg of ["newsreader", "noto-serif-kr"]) {
+      assert.match(await readFile(join(out, "fonts", pkg, "LICENSE.txt"), "utf8"), /SIL OPEN FONT LICENSE/i, `${pkg} license`);
+      const serif = await readFile(join(out, "fonts", pkg, `${pkg}.css`), "utf8");
+      assert.doesNotMatch(serif, /url\(\s*['"]?https?:/, `${pkg} must load from this site`);
+      // Every file the stylesheet names is there.
+      for (const [, file] of serif.matchAll(/url\(\.\/files\/([^)]+)\)/g)) await readFile(join(out, "fonts", pkg, "files", file));
+    }
+    const home = await readFile(join(out, "index.html"), "utf8");
+    for (const [, href] of home.matchAll(/<link rel="(?:stylesheet|preload)" href="(\/fonts\/[^"]+)"/g)) await readFile(join(out, href));
   } finally {
     await rm(out, { recursive: true, force: true });
   }

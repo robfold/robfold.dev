@@ -2,22 +2,25 @@
 <html>
 <head>
 <meta charset="utf-8">
-<!-- Link-preview image template (1200x630). Serve the repo root locally, open /design/og.html#en or #ko,
+<!-- Link-preview image template (1200x630). Run `npm run build`, serve the repo root locally, open /design/og.html#en or #ko,
      and screenshot at 1200x630 to static/og-en.png / static/og-ko.png. Text comes from doctrine.json. -->
 <link rel="stylesheet" href="/public/fonts/pretendard/pretendardvariable-dynamic-subset.css">
+<link rel="stylesheet" href="/public/fonts/newsreader/newsreader.css">
+<link rel="stylesheet" href="/public/fonts/noto-serif-kr/noto-serif-kr.css">
 <style>
-@font-face { font-family: "Bricolage Grotesque"; src: url("/public/fonts/bricolage-grotesque-latin-wght.woff2") format("woff2"); font-weight: 200 800; }
 html, body { margin: 0; }
-body { width: 1200px; height: 630px; background: #fcfcfb; color: #121212; position: relative; overflow: hidden; word-break: keep-all; }
-.mark { position: absolute; top: 64px; right: 72px; width: 112px; height: 112px; }
-h1 { position: absolute; left: 72px; top: 150px; width: 900px; margin: 0; font: 800 92px/0.96 "Bricolage Grotesque", "Pretendard Variable", sans-serif; letter-spacing: -0.045em; text-wrap: balance; }
-:lang(ko) h1 { font-family: "Pretendard Variable", sans-serif; font-size: 78px; line-height: 1.1; letter-spacing: -0.035em; }
-.foot { position: absolute; left: 72px; bottom: 60px; right: 72px; display: flex; justify-content: space-between; align-items: baseline; border-top: 3px solid #121212; padding-top: 22px; font: 700 30px "Bricolage Grotesque", "Pretendard Variable", sans-serif; letter-spacing: -0.02em; }
-.foot span:last-child { font-weight: 400; color: #66665f; font-family: "Pretendard Variable", sans-serif; letter-spacing: 0; }
+body { width: 1200px; height: 630px; background: #0b0b0b; color: #f3f3ef; position: relative; overflow: hidden; word-break: keep-all; }
+.cover { position: absolute; top: 0; right: 0; width: 470px; height: 630px; object-fit: cover; object-position: 38% 50%; }
+.brand { position: absolute; left: 72px; top: 56px; font: 400 44px/1 "Newsreader Variable", serif; letter-spacing: -0.03em; }
+h1 { position: absolute; left: 72px; top: 150px; width: 600px; margin: 0; font: 400 84px/0.98 "Newsreader Variable", serif; letter-spacing: -0.035em; text-wrap: balance; }
+:lang(ko) h1 { font: 500 66px/1.2 "Newsreader Variable", "Noto Serif KR Variable", serif; letter-spacing: -0.045em; }
+.foot { position: absolute; left: 72px; bottom: 56px; width: 586px; display: flex; justify-content: space-between; align-items: baseline; border-top: 1px dotted #5a5a55; padding-top: 22px; font: 600 24px "Pretendard Variable", sans-serif; }
+.foot span:last-child { font-weight: 400; color: #9a9a93; }
 </style>
 </head>
 <body>
-<img class="mark" src="/static/favicon.svg" alt="">
+<img class="cover" src="/static/covers/failure-1.webp" alt="">
+<div class="brand">Rob</div>
 <h1 id="title"></h1>
 <div class="foot"><span>robfold.dev</span><span id="sub"></span></div>
 <script>
@@ -26,7 +29,7 @@ document.documentElement.lang = lang;
 fetch("/doctrine.json").then((r) => r.json()).then((d) => {
   document.getElementById("title").textContent = d.hero[lang].title;
   document.getElementById("sub").textContent = lang === "ko" ? "Rob · 오픈소스 에이전트 스킬" : "Rob · open-source agent skills";
-  document.body.dataset.ready = "1";
+  document.fonts.ready.then(() => { document.body.dataset.ready = "1"; });
 });
 </script>
 </body>
