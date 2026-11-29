@@ -84,15 +84,15 @@ test("each failure has its own page with its cover, rule, and skills, linked fro
   }
 });
 
-test("the profile README carries the seven failures and links back to the site", () => {
+test("the profile README introduces Rob, lists every project, and links back to the site", () => {
   const md = profileReadme(clone(), structuredClone(doctrine));
+  assert.match(md, /^## Rob\n\nI'm Rob\./);
   assert.match(md, /\]\(https:\/\/robfold\.dev\/\)/);
-  for (const f of doctrine.failures) {
-    assert.ok(md.includes(`| ${String(f.n).padStart(2, "0")} | ${f.en.title} |`), `row ${f.n}`);
-    for (const s of f.skills) assert.ok(md.includes(`[${skillRef(s).label}](${skillRef(s).url})`), `${f.n} ${s}`);
-    for (const s of f.unreleased ?? []) assert.ok(!md.includes(`github.com/robfold/${s})`), `links unreleased ${s}`);
-  }
-  assert.ok(md.includes(`All ${source.repos.length} projects`));
+  assert.ok(md.includes("(https://robfold.dev/#subscribe)"), "letter");
+  assert.ok(md.includes("(https://robfold.dev/kit/)"), "kit");
+  assert.ok(md.includes("(https://robfold.dev/failures/)"), "failures");
+  for (const r of source.repos) assert.ok(md.includes(`[${r.repo}](https://github.com/robfold/${r.repo})`), `repo ${r.repo}`);
+  assert.ok(!/<[a-z]/.test(md.replace(/<\/?sub>/g, "")), "no HTML left from the site strings");
 });
 
 test("every page carries the R. mark icons and a link-preview image in its language", async () => {

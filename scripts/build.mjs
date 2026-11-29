@@ -721,30 +721,34 @@ function llmsTxt(data, notes = []) {
 }
 
 // The GitHub profile README (robfold/robfold), generated from the same sources as the site.
+// Same order as the home page: who Rob is, the letter, the kit, everything he made, then the failures as one link.
 export function profileReadme(data, doctrine) {
   const origin = data.site.origin;
-  const gh = (s) => { const r = skillRef(s); return `[${r.label}](${r.url})`; };
-  const cell = (item) =>
-    [...item.skills.map(gh), ...(item.unreleased ?? []).map((s) => `${s} (${T.en.notPublic})`)].join(", ");
-  const status = (item) => doctrine.statusLabels[item.status].en;
-  const rows = doctrine.failures.map(
-    (f) => `| ${String(f.n).padStart(2, "0")} | ${f.en.title} | ${cell(f)} | ${status(f)} |`,
-  );
-  rows.push(`| + | ${doctrine.korean.en.title} | ${cell(doctrine.korean)} | ${status(doctrine.korean)} |`);
+  const t = T.en;
+  const plain = (html) => html.replace(/<a href="([^"]+)">([^<]+)<\/a>/g, (m, href, text) => `[${text}](${href.startsWith("/") ? origin + href : href})`);
+  const [intro, work] = t.bio("");
+  const groups = data.groups
+    .map((g) => {
+      const items = data.repos.filter((r) => r.group === g.id);
+      if (!items.length) return null;
+      return `**${g.en}**: ${items.map((r) => `[${r.repo}](https://github.com/robfold/${r.repo})`).join(" · ")}`;
+    })
+    .filter(Boolean);
   return [
     "## Rob",
     "",
-    `### ${doctrine.hero.en.title}`,
+    `${plain(intro)} ${plain(work)}`,
     "",
-    doctrine.hero.en.lede,
+    `**[robfold.dev](${origin}/)** · [한국어](${origin}/ko/) · [Get the letter](${origin}/#subscribe)`,
     "",
-    `**[robfold.dev](${origin}/)** · [한국어](${origin}/ko/) · [Subscribe](${origin}/#subscribe)`,
+    `### ${t.kitTitle}`,
     "",
-    "| | Failure | Skills | Status |",
-    "|---|---|---|---|",
-    ...rows,
+    `${t.kitBody} ${t.kitMeta.replace(/ · /g, ", ")}: [get notified at launch](${origin}/kit/).`,
     "",
-    `All ${data.repos.length} projects: [robfold.dev/#projects](${origin}/#projects)`,
+    `### ${t.toolsTitle}`,
+    "",
+    ...groups.flatMap((line) => [line, ""]),
+    `Most of these started with something going wrong in my own work: [the seven failures](${origin}/failures/).`,
     "",
     `<sub>Generated from [robfold.dev](https://github.com/robfold/robfold.dev).</sub>`,
     "",
