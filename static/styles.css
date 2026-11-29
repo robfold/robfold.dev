@@ -297,7 +297,8 @@ button:hover { opacity: 0.85; }
 .faq dt { font: 400 1.3rem/1.3 var(--serif); margin-top: 1.5rem; }
 .faq dd { margin: 0.35rem 0 0; color: var(--soft); max-width: 42rem; }
 .tbd { background: var(--code-bg); border: 1px dashed var(--muted); border-radius: 3px; padding: 0 0.3rem; font: 0.85em var(--mono); color: var(--muted); }
-.kit-section + .subscribe, main > .subscribe:last-child { margin-top: 2.5rem; }
+.cta .kit-options { text-align: left; margin-top: 2.5rem; }
+.cta + .subscribe { margin: 2.5rem auto 0; }
 @media (max-width: 720px) {
   .kit-list li { grid-template-columns: 1fr; }
   .compare { grid-template-columns: 1fr; gap: 1.5rem; }
