@@ -69,7 +69,6 @@ const T = {
     consent: (p) => `I agree to the <a href="${p}">privacy notice</a>: Rob keeps my email address to send updates until I unsubscribe.`,
     waitlistConsent: (p) => `I agree to the <a href="${p}">privacy notice</a> and want one email when the kit and setup launch.`,
     joinWaitlist: "Join the waitlist",
-    waitlistEmailHint: "Already subscribed to general updates? Use a different email for the launch list.",
     subscribe: "Subscribe",
     copy: "Copy",
     korean: "Korean",
@@ -98,7 +97,6 @@ const T = {
     consent: (p) => `<a href="${p}">개인정보 안내</a>에 동의합니다. 소식을 보내기 위해, 구독을 해지할 때까지 이메일 주소를 보관합니다.`,
     waitlistConsent: (p) => `<a href="${p}">개인정보 안내</a>에 동의하며 키트·셋업 출시 알림 메일을 한 번 받겠습니다.`,
     joinWaitlist: "대기 명단 신청",
-    waitlistEmailHint: "이미 일반 소식을 구독 중이라면 대기 명단에는 다른 이메일 주소를 사용하세요.",
     subscribe: "구독하기",
     copy: "복사",
     korean: null,
@@ -184,8 +182,7 @@ function subscribeForm(lang, version = CONSENT_VERSION) {
   const consent = waitlist ? t.waitlistConsent(notice) : t.consent(notice);
   return `<form id="subscribe-form" class="subscribe" method="post" action="/api/subscribe">
 <input type="hidden" name="lang" value="${lang}">
-${waitlist ? `<input type="hidden" name="consent_version" value="${version}">
-<p>${t.waitlistEmailHint}</p>` : ""}
+${waitlist ? `<input type="hidden" name="consent_version" value="${version}">` : ""}
 <label for="email">${t.email}</label>
 <div class="row"><input id="email" name="email" type="email" required maxlength="254" autocomplete="email" placeholder="you@example.com"><button type="submit">${waitlist ? t.joinWaitlist : t.subscribe}</button></div>
 <div class="hp" aria-hidden="true"><label>Company <input name="company" tabindex="-1" autocomplete="off"></label></div>
@@ -497,8 +494,8 @@ const PAGES = {
   },
   // Same page for new and known addresses, so the form does not reveal who is on the list.
   subscribed: {
-    en: { title: "Check your inbox — Rob", body: `<h1>Check your inbox</h1><p>I sent a confirmation link to that address, unless it is already confirmed. Open the link to finish subscribing.</p><p>Nothing there? Look in spam, or try again tomorrow.</p><p><a href="/">Back to Rob</a></p>` },
-    ko: { title: "메일함을 확인하세요 — Rob", body: `<h1>메일함을 확인하세요</h1><p>그 주소로 확인 링크를 보냈습니다. 이미 확인한 주소라면 보내지 않습니다. 링크를 열어 확인하면 구독이 끝납니다.</p><p>메일이 없으면 스팸함을 보거나 내일 다시 신청하세요.</p><p><a href="/ko/">처음으로</a></p>` },
+    en: { title: "Check your inbox — Rob", body: `<h1>Check your inbox</h1><p>I sent a confirmation link to that address, unless it is already confirmed. Open the link to finish subscribing.</p><p>If you already receive general updates, your subscription stays the same. Signing up with that address won’t add it to the launch list.</p><p>Nothing there? Look in spam, or try again tomorrow.</p><p><a href="/">Back to Rob</a></p>` },
+    ko: { title: "메일함을 확인하세요 — Rob", body: `<h1>메일함을 확인하세요</h1><p>그 주소로 확인 링크를 보냈습니다. 이미 확인한 주소라면 보내지 않습니다. 링크를 열어 확인하면 구독이 끝납니다.</p><p>이미 일반 소식을 구독 중이라면 기존 구독은 그대로 유지됩니다. 같은 주소로 신청해도 출시 알림 대기 명단에 따로 추가되지 않습니다.</p><p>메일이 없으면 스팸함을 보거나 내일 다시 신청하세요.</p><p><a href="/ko/">처음으로</a></p>` },
   },
   // The confirmation link opens this page and the Worker fills in the hidden fields. Mail scanners
   // open links on their own, so only the button press confirms.
