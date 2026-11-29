@@ -285,6 +285,16 @@
       "ko": "아키텍처 룰렛 없이 바이브 코딩하도록, 취향이 분명한 스택 기본값을 고릅니다."
     },
     {
+      "repo": "next-on-workers",
+      "group": "tools",
+      "kind": "skill",
+      "lang": "en",
+      "koReadme": true,
+      "install": "npx skills add robfold/next-on-workers",
+      "en": "Publish a Next.js + Tailwind app to Cloudflare Workers, and prove the live URL serves this build: no surprise resources, a preview in workerd first.",
+      "ko": "Next.js + Tailwind 앱을 Cloudflare Workers에 올리고, 라이브 주소가 이 빌드인지 증명합니다. 모르는 자원을 만들지 않고, 먼저 workerd에서 미리 봅니다."
+    },
+    {
       "repo": "lane-desk",
       "site": { "ko": false, "index": true },
       "group": "tools",
