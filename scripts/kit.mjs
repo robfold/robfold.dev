@@ -51,8 +51,8 @@ ${purchaseOptions("en")}
 <p class="lede kit-comparison-intro">The free skills explain how to run the team. The kit gives you the files to install in your repository.</p>
 <div class="compare">
 <div><h3>Free on GitHub</h3><ul>
-<li><a href="https://github.com/robfold/agent-team-roles">agent-team-roles</a> — Choose roles and size your team.</li>
-<li><a href="https://github.com/robfold/agent-team-protocol">agent-team-protocol</a> — Use task cards, handoffs, owner approval and reports.</li>
+<li>agent-team-roles — Choose roles and size your team.</li>
+<li>agent-team-protocol — Use task cards, handoffs, owner approval and reports.</li>
 </ul></div>
 <div><h3>Kit</h3><ul><li>Install six editable role files, shared rules and a sample card with one command.</li><li>Check the installation using the README.</li></ul></div>
 </div>
@@ -90,8 +90,8 @@ ${purchaseOptions("ko")}
 <p class="lede kit-comparison-intro">무료 스킬은 팀 운영 방법을 설명합니다. 키트는 저장소에 설치해 쓰는 파일을 제공합니다.</p>
 <div class="compare">
 <div><h3>GitHub 무료 스킬</h3><ul>
-<li><a href="https://github.com/robfold/agent-team-roles">agent-team-roles</a> — 역할과 팀 규모를 정하는 법을 설명합니다.</li>
-<li><a href="https://github.com/robfold/agent-team-protocol">agent-team-protocol</a> — 작업 카드, 인수인계, 책임자 승인과 보고 방법을 설명합니다.</li>
+<li>agent-team-roles — 역할과 팀 규모를 정하는 법을 설명합니다.</li>
+<li>agent-team-protocol — 작업 카드, 인수인계, 책임자 승인과 보고 방법을 설명합니다.</li>
 </ul></div>
 <div><h3>키트</h3><ul><li>명령 하나로 수정 가능한 역할 파일 6개와 공통 규칙, 예시 카드를 설치합니다.</li><li>안내서의 명령으로 설치 결과를 확인합니다.</li></ul></div>
 </div>

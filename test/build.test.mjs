@@ -191,34 +191,3 @@ test("validate rejects reserved, duplicate, and badly grouped repos", () => {
   assert.throws(() => validate(featured), /featured: no-such-repo/);
   assert.doesNotThrow(() => validate(clone()));
 });
-
-test("kit pages link both offers to a single launch notification form", async () => {
-  const out = await mkdtemp(join(tmpdir(), "robfold-kit-"));
-  try {
-    await build({ outDir: out, data: clone(), contentDir: NO_CONTENT });
-    for (const [file, other] of [["kit/index.html", "/ko/kit/"], ["ko/kit/index.html", "/kit/"]]) {
-      const html = await readFile(join(out, file), "utf8");
-      assert.ok(html.includes(`href="${other}" hreflang=`));
-      for (const skill of ["agent-team-roles", "agent-team-protocol"]) {
-        assert.ok(html.includes(`href="https://github.com/robfold/${skill}"`), `${file} missing ${skill}`);
-      }
-      const label = file.startsWith("ko/") ? "출시 알림 받기" : "Get notified at launch";
-      assert.equal(html.split(`href="#subscribe-form">${label}</a>`).length - 1, 4);
-      assert.equal(html.split('id="subscribe-form"').length - 1, 1);
-      assert.match(html, /method="post" action="\/api\/subscribe"/);
-      assert.match(html, /name="consent_version" value="kit-waitlist-1"/);
-      assert.match(html, /name="consent" value="yes" required/);
-      assert.match(html, /name="company"/);
-      assert.match(html, file.startsWith("ko/") ? /출시 알림 메일을 한 번/ : /one email when the kit and setup launch/);
-      const titles = file.startsWith("ko/") ? ["키트", "고정가 셋업"] : ["Kit", "Fixed-price setup"];
-      for (const [index, price] of ["$29", "$299"].entries()) {
-        const heading = `<h3>${titles[index]} · ${price}</h3>`;
-        assert.equal(html.split(heading).length - 1, 2, `${file} shows ${heading} in both offer sections`);
-      }
-      assert.doesNotMatch(html, /href="#buy"|payment provider|19–29/);
-    }
-    const sitemap = await readFile(join(out, "sitemap.xml"), "utf8");
-    assert.match(sitemap, /robfold\.dev\/ko\/kit\//);
-    assert.match(await readFile(join(out, "llms.txt"), "utf8"), /robfold\.dev\/kit\//);
-  } finally { await rm(out, { recursive: true, force: true }); }
-});

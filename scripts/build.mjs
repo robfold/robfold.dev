@@ -12,6 +12,29 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 
 export { CONSENT_VERSION };
 
+// The primary language determines where bookmarks to retired tool pages land.
+const retiredTools = new Map([
+  ["agent-team-protocol", "/"], ["agent-team-roles", "/"], ["copywriting-ko", "/ko/"],
+  ["intent-interview", "/"], ["solo-agent-guards", "/"], ["ux-writing-ko", "/ko/"],
+  ["flavored-stack", "/"],
+]);
+
+function isRetiredLink(href, base) {
+  if (!href) return false;
+  const url = URL.parse(href, base);
+  if (!url) return false;
+  const parts = url.pathname.toLowerCase().split("/").filter(Boolean);
+  const host = url.hostname.toLowerCase();
+  if (["github.com", "www.github.com", "raw.githubusercontent.com", "skills.sh"].includes(host)) {
+    return parts[0] === "robfold" && retiredTools.has(parts[1]?.replace(/\.git$/, ""));
+  }
+  if (host === "robfold.dev" || host === "www.robfold.dev") {
+    return retiredTools.has(parts[0] === "ko" ? parts[1] : parts[0]);
+  }
+  if (host.endsWith(".workers.dev")) return retiredTools.has(host.split(".")[0].replace(/-site$/, ""));
+  return false;
+}
+
 // Paths the hub owns. A repo with one of these names would be shadowed.
 export const RESERVED = new Set([
   "ko", "en", "api", "assets", "doctrine", "skills", "notes", "uses", "book", "failures", "covers",
@@ -86,11 +109,11 @@ const T = {
     letterFine: "Confirm once by email. One click to unsubscribe.",
     introTitle: "I'm Rob. I work by running several AI coding agents at once, on my own.",
     introLine: "These are the open-source skills and tools I use for it: see every account and session, split the work into roles, and make agents show proof before they say done.",
-    coreTitle: "Start with these four",
+    coreTitle: "Featured tool",
     star: "Star on GitHub",
     docs: "Read more",
     kitTitle: "Agent Team Kit",
-    kitLine: "The four tools above, set up as one installable team: role files, shared rules, task cards, and a check before anything ships.",
+    kitLine: "Install role files, shared rules, task cards, and a review step for your agent team.",
     kitMeta: "Pre-launch · kit $29 · fixed-price setup $299",
     kitCta: "Get notified at launch",
     toolsTitle: "All tools",
@@ -134,11 +157,11 @@ const T = {
     letterFine: "메일로 한 번 확인합니다. 해지는 한 번 누르면 됩니다.",
     introTitle: "Rob입니다. AI 코딩 에이전트 여럿을 혼자 한꺼번에 굴리며 일합니다.",
     introLine: "그때 쓰는 스킬과 도구를 오픈소스로 공개합니다. 계정과 세션을 한눈에 보고, 일을 역할로 나누고, 에이전트가 끝났다고 하기 전에 증거를 내게 합니다.",
-    coreTitle: "이 넷부터",
+    coreTitle: "추천 도구",
     star: "GitHub에서 별 주기",
     docs: "자세히",
     kitTitle: "에이전트 팀 키트",
-    kitLine: "위의 네 도구를 한 팀으로 설치해 쓰는 묶음입니다. 역할 파일, 공통 규칙, 작업 카드, 내보내기 전 확인이 들어 있습니다.",
+    kitLine: "팀에 설치해 쓰는 역할 파일, 공통 규칙, 작업 카드와 출시 전 확인 절차입니다.",
     kitMeta: "출시 전 · 키트 $29 · 고정가 셋업 $299",
     kitCta: "출시 알림 받기",
     toolsTitle: "전체 도구",
@@ -268,10 +291,15 @@ ${install}<p class="links"><a href="${gh}">GitHub ★</a>${ko}</p>
 
 // README HTML comes from other repositories, so only an allowlist survives: no scripts, styles, frames,
 // forms, or event attributes, and only http, https, mailto, or relative URLs. CSP is the second wall.
-export function cleanReadme(html) {
+export function cleanReadme(html, base = "https://robfold.dev/") {
   return sanitizeHtml(html, {
     allowedTags: [...new Set([...sanitizeHtml.defaults.allowedTags, "img", "h1", "h2", "details", "summary", "sub", "sup", "picture", "source"])],
     allowedAttributes: { a: ["href", "name", "title"], img: ["src", "alt", "title", "width", "height"], source: ["srcset", "media", "type"], th: ["align"], td: ["align"], "*": ["id"] },
+    transformTags: {
+      a: (tagName, attribs) => isRetiredLink(attribs.href, base)
+        ? { tagName: "span", attribs: {} }
+        : { tagName, attribs },
+    },
     allowedSchemes: ["http", "https", "mailto"],
     allowedSchemesByTag: {},
     allowProtocolRelative: false,
@@ -341,7 +369,7 @@ ${subscribeForm(lang)}
 </section>`;
 }
 
-// One of the four tools the home page puts first: what it is for, what it does, how to install it, where to star it.
+// One of the tools the home page puts first: what it is for, what it does, how to install it, where to star it.
 function coreCard(f, i, data, lang) {
   const t = T[lang];
   const r = data.repos.find((x) => x.repo === f.repo);
@@ -470,7 +498,7 @@ ${items.map((r) => repoItem(r, lang)).join("\n")}
 </div>`;
     })
     .join("\n");
-  // Who Rob is in two lines, the four tools to start with, every tool, then the letter and the kit, small.
+  // Who Rob is in two lines, the featured tools, every tool, then the letter and the kit, small.
   const body = `<section class="intro" id="about">
 <h1>${t.introTitle}</h1>
 <p>${t.introLine}</p>
@@ -619,7 +647,7 @@ function llmsTxt(data, notes = []) {
 }
 
 // The GitHub profile README (robfold/robfold), generated from the same sources as the site.
-// Same order as the home page: who Rob is, the four tools to start with, every tool by group, the letter and the kit.
+// Same order as the home page: who Rob is, the featured tools, every tool by group, the letter and the kit.
 export function profileReadme(data) {
   const origin = data.site.origin;
   const t = T.en;
@@ -740,7 +768,7 @@ export async function build({ outDir = join(ROOT, "public"), data, notesDir = jo
       if (r.site) continue;
       for (const page of repoPages(r)) {
         const md = await readFile(join(contentDir, r.repo, page.file), "utf8");
-        const html = rewriteReadme(cleanReadme(marked.parse(md)), r.repo, names);
+        const html = rewriteReadme(cleanReadme(marked.parse(md), data.site.origin + page.path), r.repo, names);
         await write(`${page.path.slice(1)}index.html`, repoPage(r, page, html, data));
       }
       for (const img of manifest.repos[r.repo].images) {
@@ -750,6 +778,10 @@ export async function build({ outDir = join(ROOT, "public"), data, notesDir = jo
     }
   }
   const redirects = data.repos.flatMap((r) => (r.aliases ?? []).flatMap((a) => [`/${a} /${r.repo}/ 301`, `/${a}/ /${r.repo}/ 301`]));
+  for (const [repo, home] of retiredTools) {
+    redirects.push(`/${repo} ${home} 301`, `/${repo}/ ${home} 301`,
+      `/${repo}/ko /ko/ 301`, `/${repo}/ko/ /ko/ 301`, `/${repo}/* ${home} 301`);
+  }
   // The seven-failures pages were removed on 2026-11-29; their old addresses go to the home page.
   redirects.push("/failures / 301", "/failures/* / 301", "/ko/failures /ko/ 301", "/ko/failures/* /ko/ 301");
   await write("_redirects", redirects.join("\n") + "\n");
