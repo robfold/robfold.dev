@@ -6,7 +6,7 @@
   "scripts": {
     "sync": "node scripts/sync-readmes.mjs",
     "build": "node scripts/build.mjs",
-    "test": "node --test \"test/*.test.mjs\"",
+    "test": "node --test \"test/*.test.mjs\" && vitest run test/features",
     "check": "npm run build && npm test",
     "cf:deploy": "bash scripts/ship.sh"
   },
@@ -17,6 +17,7 @@
     "marked": "^18.3.0",
     "pretendard": "^1.3.9",
     "sanitize-html": "^2.18.2",
+    "vitest": "^5.1.2",
     "wrangler": "^4.166.0"
   }
 }

@@ -48,26 +48,6 @@
       "ko": "계정 여러 개로 Claude Code와 Codex를 쓰는 사람을 위한 macOS 메뉴 막대 앱입니다. 사용량, 계정별 주간 소진 예측, 클릭 한 번 tmux 세션을 줍니다."
     },
     {
-      "repo": "agent-team-roles",
-      "group": "agents",
-      "kind": "skill",
-      "lang": "en",
-      "koReadme": true,
-      "install": "npx skills add robfold/agent-team-roles",
-      "en": "Size an agent team by what is actually short, and give each seat a role it cannot blur.",
-      "ko": "실제로 모자란 것을 기준으로 에이전트 팀 규모를 정하고, 자리마다 흐려지지 않는 역할을 줍니다."
-    },
-    {
-      "repo": "agent-team-protocol",
-      "group": "agents",
-      "kind": "skill",
-      "lang": "en",
-      "koReadme": true,
-      "install": "npx skills add robfold/agent-team-protocol",
-      "en": "One owner, several agent teams: fix who messages whom, one front door per team, named approvals, and capped queues.",
-      "ko": "오너 한 명이 에이전트 팀 여러 개를 거느릴 때, 누가 누구에게 말하는지·팀마다 창구 하나·이름 적은 승인·대기열 상한을 정합니다."
-    },
-    {
       "repo": "stop-the-train",
       "group": "agents",
       "kind": "skill",
@@ -96,16 +76,6 @@
       "install": null,
       "en": "Turn overwhelming work into bounded, actionable checklists with one tiny next step.",
       "ko": "벅찬 일을 끝이 정해진 체크리스트와 아주 작은 다음 한 걸음으로 쪼갭니다."
-    },
-    {
-      "repo": "solo-agent-guards",
-      "group": "proof",
-      "kind": "skill",
-      "lang": "en",
-      "koReadme": true,
-      "install": "npx skills add robfold/solo-agent-guards",
-      "en": "Stop your coding agent from saying \"done\" when it isn't: prove the test catches the bug, and prove the push landed.",
-      "ko": "끝나지 않았는데 「끝났다」고 말하지 못하게 합니다. 테스트가 버그를 잡는지, push가 실제로 올라갔는지 증명합니다."
     },
     {
       "repo": "do-the-thing",
@@ -164,16 +134,6 @@
         "deep-modules",
         "architecture-survey"
       ]
-    },
-    {
-      "repo": "intent-interview",
-      "group": "specs",
-      "kind": "skill",
-      "lang": "en",
-      "koReadme": true,
-      "install": "npx skills add robfold/intent-interview",
-      "en": "Find out what you actually want before your AI agent builds the wrong thing — one multiple-choice question at a time.",
-      "ko": "AI 에이전트가 엉뚱한 것을 만들기 전에, 객관식 한 문항씩 진짜 원하는 것을 찾습니다."
     },
     {
       "repo": "ask-the-decider",
@@ -278,36 +238,6 @@
       "ko": "한국어 초안에서 AI 티와 군더더기를 걷어내되 필자의 사실, 주장 강도, 목소리는 지키는 편집 스킬입니다."
     },
     {
-      "repo": "ux-writing-ko",
-      "group": "korean",
-      "kind": "skill",
-      "lang": "ko",
-      "koReadme": false,
-      "install": null,
-      "en": "Write and review Korean UI copy — buttons, errors, toasts — with default styles and the cases that flip them.",
-      "ko": "버튼, 에러, 토스트 등 한국어 UI 문구를 쓰고 검수합니다. 문체 기본값과 그 기본값이 뒤집히는 상황을 함께 담았습니다."
-    },
-    {
-      "repo": "copywriting-ko",
-      "group": "korean",
-      "kind": "skill",
-      "lang": "ko",
-      "koReadme": false,
-      "install": "npx skills add robfold/copywriting-ko",
-      "en": "Korean persuasive copy for landing pages, teasers, ads, and paywall stories.",
-      "ko": "한국어 설득 카피 스킬입니다. 랜딩, 티저, 광고, 페이월 이야기를 씁니다."
-    },
-    {
-      "repo": "flavored-stack",
-      "group": "stack",
-      "kind": "guide",
-      "lang": "en",
-      "koReadme": true,
-      "install": null,
-      "en": "Opinionated stack flavors for vibe coding without architecture roulette.",
-      "ko": "아키텍처 룰렛 없이 바이브 코딩하도록, 취향이 분명한 스택 기본값을 고릅니다."
-    },
-    {
       "repo": "next-on-workers",
       "group": "stack",
       "kind": "skill",
@@ -337,21 +267,6 @@
       "repo": "lane-desk",
       "en": "See every account and session",
       "ko": "계정과 세션을 한눈에"
-    },
-    {
-      "repo": "agent-team-roles",
-      "en": "Split the work into roles",
-      "ko": "일을 역할로 나누기"
-    },
-    {
-      "repo": "agent-team-protocol",
-      "en": "Set handoffs and approvals",
-      "ko": "넘김과 승인 정하기"
-    },
-    {
-      "repo": "solo-agent-guards",
-      "en": "Proof before done",
-      "ko": "끝내기 전 증거"
     }
   ]
 }
