@@ -134,6 +134,7 @@ test("the build lists every repo in both languages and in llms.txt", async () =>
     const expectedPaths = [
       "/", "/ko/", "/privacy/", "/ko/privacy/", "/kit/", "/ko/kit/",
       "/do-the-thing/", "/do-the-thing/ko/", "/lane-desk/",
+      "/ko/notes/", "/ko/notes/lane-desk-first-window/",
     ];
     const locations = Array.from(sitemap.matchAll(/<loc>([^<]+)<\/loc>/g), match => match[1]);
     assert.deepEqual(locations.sort(), expectedPaths.map(path => source.site.origin + path).sort());
