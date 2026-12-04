@@ -648,7 +648,7 @@ function llmsTxt(data, notes = []) {
 
 // The GitHub profile README (robfold/robfold), generated from the same sources as the site.
 // Same order as the home page: who Rob is, the featured tools, every tool by group, the letter and the kit.
-export function profileReadme(data) {
+export function profileReadme(data, notes = []) {
   const origin = data.site.origin;
   const t = T.en;
   const link = (r) => `[${r.repo}](https://github.com/robfold/${r.repo})`;
@@ -669,6 +669,9 @@ export function profileReadme(data) {
     "",
     `**[robfold.dev](${origin}/)** · [한국어](${origin}/ko/) · [Get the letter](${origin}/#subscribe)`,
     "",
+    ...(notes.some((n) => n.slug === "lane-desk-first-window" && n.lang === "ko")
+      ? ["[lane-desk 첫 실행 체크리스트 (한국어)](" + origin + "/ko/notes/lane-desk-first-window/?utm_source=github&utm_medium=profile&utm_campaign=lane-desk-pilot)", ""]
+      : []),
     `### ${t.coreTitle}`,
     "",
     ...core,

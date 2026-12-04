@@ -191,3 +191,8 @@ test("validate rejects reserved, duplicate, and badly grouped repos", () => {
   assert.throws(() => validate(featured), /featured: no-such-repo/);
   assert.doesNotThrow(() => validate(clone()));
 });
+
+ test("profile links the pilot guide only when supplied as a published note", () => {
+  assert.ok(!profileReadme(source).includes("utm_campaign=lane-desk-pilot"));
+  assert.ok(profileReadme(source, [{ slug: "lane-desk-first-window", lang: "ko" }]).includes("/ko/notes/lane-desk-first-window/?utm_source=github&utm_medium=profile&utm_campaign=lane-desk-pilot"));
+});
