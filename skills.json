@@ -78,20 +78,6 @@
       "ko": "벅찬 일을 끝이 정해진 체크리스트와 아주 작은 다음 한 걸음으로 쪼갭니다."
     },
     {
-      "repo": "do-the-thing",
-      "site": {
-        "ko": true,
-        "index": true
-      },
-      "group": "proof",
-      "kind": "skill",
-      "lang": "en",
-      "koReadme": false,
-      "install": "npx skills add robfold/do-the-thing",
-      "en": "Give your AI a task. Get it back with evidence for every claim.",
-      "ko": "AI에게 일을 맡기고, 주장마다 증거를 붙여 돌려받습니다."
-    },
-    {
       "repo": "make-it-fail",
       "group": "proof",
       "kind": "skill",

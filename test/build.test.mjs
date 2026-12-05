@@ -133,7 +133,7 @@ test("the build lists every repo in both languages and in llms.txt", async () =>
     // These pages exist even when repository READMEs have not been synced.
     const expectedPaths = [
       "/", "/ko/", "/privacy/", "/ko/privacy/", "/kit/", "/ko/kit/",
-      "/do-the-thing/", "/do-the-thing/ko/", "/lane-desk/",
+      "/lane-desk/",
       "/ko/notes/", "/ko/notes/lane-desk-first-window/",
     ];
     const locations = Array.from(sitemap.matchAll(/<loc>([^<]+)<\/loc>/g), match => match[1]);
