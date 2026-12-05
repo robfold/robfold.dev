@@ -134,6 +134,7 @@ test("the build lists every repo in both languages and in llms.txt", async () =>
     const expectedPaths = [
       "/", "/ko/", "/privacy/", "/ko/privacy/", "/kit/", "/ko/kit/",
       "/do-the-thing/", "/do-the-thing/ko/", "/lane-desk/",
+      "/ko/notes/", "/ko/notes/lane-desk-first-window/",
     ];
     const locations = Array.from(sitemap.matchAll(/<loc>([^<]+)<\/loc>/g), match => match[1]);
     assert.deepEqual(locations.sort(), expectedPaths.map(path => source.site.origin + path).sort());
@@ -190,4 +191,9 @@ test("validate rejects reserved, duplicate, and badly grouped repos", () => {
   featured.featured[0].repo = "no-such-repo";
   assert.throws(() => validate(featured), /featured: no-such-repo/);
   assert.doesNotThrow(() => validate(clone()));
+});
+
+ test("profile links the pilot guide only when supplied as a published note", () => {
+  assert.ok(!profileReadme(source).includes("utm_campaign=lane-desk-pilot"));
+  assert.ok(profileReadme(source, [{ slug: "lane-desk-first-window", lang: "ko" }]).includes("/ko/notes/lane-desk-first-window/?utm_source=github&utm_medium=profile&utm_campaign=lane-desk-pilot"));
 });
