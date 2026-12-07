@@ -234,6 +234,16 @@
       "ko": "Next.js + Tailwind 앱을 Cloudflare Workers에 올리고, 라이브 주소가 이 빌드인지 증명합니다. 모르는 자원을 만들지 않고, 먼저 workerd에서 미리 봅니다."
     },
     {
+      "repo": "boring-business",
+      "group": "stack",
+      "kind": "app",
+      "lang": "en",
+      "koReadme": true,
+      "install": "git clone https://github.com/robfold/boring-business my-app",
+      "en": "A Rails 8 starter for business apps that a coding agent can work on without guessing: PostgreSQL only, sign-in on day one, and bin/ci to say when a change is done.",
+      "ko": "코딩 에이전트가 추측 없이 일할 수 있는 업무 앱용 Rails 8 보일러플레이트입니다. DB는 PostgreSQL 하나이고, 첫날부터 로그인이 되며, bin/ci가 변경이 끝났는지 판정합니다."
+    },
+    {
       "repo": "ctx-registry",
       "site": {
         "ko": true,
