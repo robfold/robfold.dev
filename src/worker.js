@@ -296,6 +296,10 @@ export default withRobfoldSentry({
       url.hostname = url.hostname.slice(4);
       return redirect(url.toString(), 301);
     }
+    // Staging-only Sentry probe: throws so the wrapper reports it. Production falls through to the 404 page.
+    if (url.pathname === "/__sentry" && env.SENTRY_ENVIRONMENT === "staging") {
+      throw new Error("robfold-dev sentry staging probe");
+    }
     let response;
     if (url.pathname === "/api/subscribe") response = await subscribe(request, env);
     else if (url.pathname === "/api/unsubscribe") response = await unsubscribe(request, env);

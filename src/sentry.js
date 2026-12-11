@@ -25,7 +25,7 @@ export function scrubEvent(event) {
 export function sentryOptions(env) {
   return {
     dsn: env && env.SENTRY_DSN,
-    environment: "production",
+    environment: env && env.SENTRY_ENVIRONMENT === "staging" ? "staging" : "production",
     release: env && env.SENTRY_RELEASE,
     tracesSampleRate: 0,
     sendDefaultPii: false,

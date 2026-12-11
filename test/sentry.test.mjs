@@ -30,3 +30,9 @@ test("sentryOptions is off without a DSN and never sends traces or default PII",
   assert.equal(on.tracesSampleRate, 0);
   assert.equal(on.sendDefaultPii, false);
 });
+
+test("sentryOptions tags staging only when the staging var says so", () => {
+  assert.equal(sentryOptions({ SENTRY_ENVIRONMENT: "staging" }).environment, "staging");
+  assert.equal(sentryOptions({ SENTRY_ENVIRONMENT: "other" }).environment, "production");
+  assert.equal(sentryOptions({}).environment, "production");
+});
