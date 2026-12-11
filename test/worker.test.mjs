@@ -424,7 +424,8 @@ test("the hourly job forgets sends older than a day, and only those", async () =
   const e = env();
   e.DB.log.set("old", new Date(Date.now() - RESEND_AFTER_MS - 1000).toISOString());
   e.DB.log.set("new", new Date().toISOString());
-  await worker.scheduled({}, e);
+  // The runtime always passes a ScheduledController and an ExecutionContext.
+  await worker.scheduled({ scheduledTime: Date.now(), cron: "23 * * * *" }, e, { waitUntil() {} });
   assert.deepEqual([...e.DB.log.keys()], ["new"]);
   await forgetOldSends(e, new Date(Date.now() + RESEND_AFTER_MS + 1000));
   assert.equal(e.DB.log.size, 0);
@@ -558,4 +559,16 @@ test("one-click unsubscribe deletes only with a valid signed link", async () => 
 test("the confirm link points at the live site", async () => {
   const link = await confirmUrl(env(), ok.email, "2026-11-28T00:00:00.000Z", "ko");
   assert.match(link, /^https:\/\/robfold\.dev\/api\/confirm\?e=reader%40example\.com&t=[A-Za-z0-9_-]{43}&l=ko$/);
+});
+
+test("the Sentry probe throws only on staging; production serves the page as before", async () => {
+  const ctx = { waitUntil() {}, passThroughOnException() {} };
+  const prod = env();
+  const res = await worker.fetch(new Request("https://robfold.dev/__sentry"), prod, ctx);
+  assert.equal(await res.text(), "page");
+  const staging = { ...env(), SENTRY_ENVIRONMENT: "staging" };
+  await assert.rejects(
+    worker.fetch(new Request("https://robfold-dev-staging.example/__sentry"), staging, ctx),
+    /sentry staging probe/,
+  );
 });

@@ -30,5 +30,27 @@
   // Hourly: delete confirmation-send records older than a day.
   "triggers": { "crons": ["23 * * * *"] },
   "vars": { "ALLOWED_ORIGINS": "https://robfold.dev" },
-  "observability": { "enabled": true }
+  "observability": { "enabled": true },
+  // SENTRY_DSN is a Worker secret in both environments (this repository is public).
+  // Staging: https://robfold-dev-staging.tight-heart-e77e.workers.dev, Owner-only behind Cloudflare Access
+  // (Access app 42f372fe, reused policy "Capitome Paperclip owner"). Ship order is staging → read back →
+  // merge → production (Owner rule 2026-12-06); scripts/ship.sh enforces it.
+  // Staging has its own D1 and sends no mail: no send_email binding, no custom domain, no cron.
+  "env": {
+    "staging": {
+      "name": "robfold-dev-staging",
+      "workers_dev": true,
+      "preview_urls": false,
+      "routes": [],
+      "d1_databases": [
+        { "binding": "DB", "database_name": "robfold-dev-staging", "database_id": "f3f41c52-ca71-417a-bf65-01f355ecdbfc", "migrations_dir": "migrations" }
+      ],
+      "ratelimits": [{ "name": "FORM_LIMIT", "namespace_id": "7302", "simple": { "limit": 5, "period": 60 } }],
+      "triggers": { "crons": [] },
+      "vars": {
+        "ALLOWED_ORIGINS": "https://robfold-dev-staging.tight-heart-e77e.workers.dev",
+        "SENTRY_ENVIRONMENT": "staging"
+      }
+    }
+  }
 }

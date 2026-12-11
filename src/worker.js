@@ -1,5 +1,6 @@
 // robfold.dev: static pages from ./public, plus the email subscribe, confirm, and unsubscribe endpoints.
 import { CONSENT_VERSION, KIT_WAITLIST_VERSION } from "./consent.js";
+import { withRobfoldSentry } from "./sentry.js";
 const ORIGIN = "https://robfold.dev";
 const EMAIL_RE = /^[^\s@<>()[\]\\,;:"]{1,64}@[^\s@<>()[\]\\,;:"]+\.[^\s@<>()[\]\\,;:".]{2,}$/;
 
@@ -288,12 +289,16 @@ export async function unsubscribe(request, env) {
   return redirect(`${p}/unsubscribed/`);
 }
 
-export default {
+export default withRobfoldSentry({
   async fetch(request, env) {
     const url = new URL(request.url);
     if (url.hostname.startsWith("www.")) {
       url.hostname = url.hostname.slice(4);
       return redirect(url.toString(), 301);
+    }
+    // Staging-only Sentry probe: throws so the wrapper reports it. Production falls through to the 404 page.
+    if (url.pathname === "/__sentry" && env.SENTRY_ENVIRONMENT === "staging") {
+      throw new Error("robfold-dev sentry staging probe");
     }
     let response;
     if (url.pathname === "/api/subscribe") response = await subscribe(request, env);
@@ -309,4 +314,4 @@ export default {
   async scheduled(_event, env) {
     await forgetOldSends(env);
   },
-};
+});
