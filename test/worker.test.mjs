@@ -424,7 +424,8 @@ test("the hourly job forgets sends older than a day, and only those", async () =
   const e = env();
   e.DB.log.set("old", new Date(Date.now() - RESEND_AFTER_MS - 1000).toISOString());
   e.DB.log.set("new", new Date().toISOString());
-  await worker.scheduled({}, e);
+  // The runtime always passes a ScheduledController and an ExecutionContext.
+  await worker.scheduled({ scheduledTime: Date.now(), cron: "23 * * * *" }, e, { waitUntil() {} });
   assert.deepEqual([...e.DB.log.keys()], ["new"]);
   await forgetOldSends(e, new Date(Date.now() + RESEND_AFTER_MS + 1000));
   assert.equal(e.DB.log.size, 0);

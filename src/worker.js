@@ -1,5 +1,6 @@
 // robfold.dev: static pages from ./public, plus the email subscribe, confirm, and unsubscribe endpoints.
 import { CONSENT_VERSION, KIT_WAITLIST_VERSION } from "./consent.js";
+import { withRobfoldSentry } from "./sentry.js";
 const ORIGIN = "https://robfold.dev";
 const EMAIL_RE = /^[^\s@<>()[\]\\,;:"]{1,64}@[^\s@<>()[\]\\,;:"]+\.[^\s@<>()[\]\\,;:".]{2,}$/;
 
@@ -288,7 +289,7 @@ export async function unsubscribe(request, env) {
   return redirect(`${p}/unsubscribed/`);
 }
 
-export default {
+export default withRobfoldSentry({
   async fetch(request, env) {
     const url = new URL(request.url);
     if (url.hostname.startsWith("www.")) {
@@ -309,4 +310,4 @@ export default {
   async scheduled(_event, env) {
     await forgetOldSends(env);
   },
-};
+});
