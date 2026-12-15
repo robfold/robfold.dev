@@ -572,3 +572,9 @@ test("the Sentry probe throws only on staging; production serves the page as bef
     /sentry staging probe/,
   );
 });
+
+test("HTTP keeps the book and its query on the secure origin", async () => {
+  const res = await worker.fetch(new Request("http://robfold.dev/bookclub/influence/?a=b"), env());
+  assert.equal(res.status, 301);
+  assert.equal(res.headers.get("location"), "https://robfold.dev/bookclub/influence/?a=b");
+});

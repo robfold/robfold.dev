@@ -131,7 +131,14 @@ test("the build lists every repo in both languages and in llms.txt", async () =>
     assert.deepEqual(JSON.parse(await readFile(join(out, "skills.json"), "utf8")), source);
     const sitemap = await readFile(join(out, "sitemap.xml"), "utf8");
     // These pages exist even when repository READMEs have not been synced.
+    const club = JSON.parse(await readFile(new URL("../scripts/club.json", import.meta.url), "utf8"));
+    assert.equal(club.books.length, 33);
+    assert.equal(club.debates.length, 8);
+    assert.equal(club.stages.length, 12);
     const expectedPaths = [
+      "/bookclub/", "/bookclub/marketing/",
+      ...club.books.map(b=>"/bookclub/"+b.slug+"/"),
+      ...club.debates.map((_,i)=>"/bookclub/issues/"+String(i+1).padStart(2,"0")+"/"),
       "/", "/ko/", "/privacy/", "/ko/privacy/", "/kit/", "/ko/kit/",
       "/lane-desk/",
       "/ko/notes/", "/ko/notes/lane-desk-first-window/",

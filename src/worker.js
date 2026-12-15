@@ -292,8 +292,9 @@ export async function unsubscribe(request, env) {
 export default withRobfoldSentry({
   async fetch(request, env) {
     const url = new URL(request.url);
-    if (url.hostname.startsWith("www.")) {
-      url.hostname = url.hostname.slice(4);
+    if (url.hostname === "www.robfold.dev" || (url.hostname === "robfold.dev" && url.protocol === "http:")) {
+      url.protocol = "https:";
+      url.hostname = "robfold.dev";
       return redirect(url.toString(), 301);
     }
     // Staging-only Sentry probe: throws so the wrapper reports it. Production falls through to the 404 page.

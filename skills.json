@@ -256,6 +256,47 @@
       "install": null,
       "en": "An open-source Context7 alternative on your own Cloudflare edge: the same two MCP tools, keyword and meaning search over official docs, no quota.",
       "ko": "내 Cloudflare 엣지에서 돌리는 오픈소스 Context7 대안입니다. 같은 MCP 도구 두 개로 공식 문서를 키워드와 의미로 찾고, 한도가 없습니다."
+    },
+    {
+      "repo": "independent-verification",
+      "group": "proof",
+      "lang": "ko",
+      "en": "Verify behavior independently of the implementation, with examples and decision criteria.",
+      "ko": "구현 코드를 보지 않고도 동작을 판정할 수 있도록 기준과 검증 예시를 정리했습니다.",
+      "install": null
+    },
+    {
+      "repo": "rstack",
+      "group": "agents",
+      "lang": "en",
+      "en": "Skills for Claude Code that tie claims to evidence and fixes to failing checks.",
+      "ko": "Claude Code에서 주장의 근거를 확인하고 수정 전에 실패를 재현하는 스킬 모음입니다.",
+      "install": null
+    },
+    {
+      "repo": "story-nonfiction-ko",
+      "group": "korean",
+      "lang": "ko",
+      "en": "Study, outline, draft and review Korean nonfiction.",
+      "ko": "논픽션의 구성과 문장을 분석하고 원고를 설계해 독자 관점에서 검토합니다.",
+      "install": null
+    },
+    {
+      "repo": "story-webnovel-ko",
+      "group": "korean",
+      "lang": "ko",
+      "en": "Plan a Korean web novel and track continuity across episodes.",
+      "ko": "웹소설의 인물과 사건을 설계하고 회차별로 설정이 이어지는지 확인합니다.",
+      "install": null
+    },
+    {
+      "repo": "paperclip-plugins",
+      "summaryOnly": true,
+      "group": "stack",
+      "lang": "ko",
+      "en": "Korean interface and IME input fixes for Paperclip.",
+      "ko": "Paperclip 화면을 한국어로 바꾸고 한글 조합 중 엔터로 전송되는 문제를 막습니다.",
+      "install": null
     }
   ],
   "featured": [

@@ -220,3 +220,18 @@ main > form.subscribe { margin: 1rem auto; }
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; }
 }
+
+.club {max-width:46rem;font:400 1.08rem/1.82 var(--sans);word-break:keep-all;overflow-wrap:anywhere;color:var(--strong)}
+.club section {margin:3.2rem 0;scroll-margin-top:2rem}
+.club h1 {font:600 clamp(2rem,5.6vw,3.35rem)/1.22 var(--sans);letter-spacing:-.045em;margin:.45em 0}
+.club h2 {font:600 1.64rem/1.4 var(--sans);letter-spacing:-.024em;margin:.35em 0}
+.club h3 {font:500 1.18rem/1.4 var(--sans);margin:1.5em 0 1em}
+.club small {font:500 .88rem/1.5 var(--mono);color:var(--blue)}
+.club p {max-width:34em;margin:.9em 0 1.35em}
+.cl-nav {display:flex;gap:1.6rem;flex-wrap:wrap;font-size:1rem}
+.club .cl-row {border-top:1px solid var(--rule);display:grid;grid-template-columns:auto 1fr auto;gap:1rem;align-items:baseline;text-decoration:none;padding:.9rem 0;color:inherit;line-height:1.5}
+.cl-row strong {font-weight:550}
+.cl-row span {font-size:.93rem;color:var(--ink)}
+.club .cl-row:hover strong,.club .cl-row:focus-visible strong {color:var(--blue);text-decoration:underline}
+.cl-toc {display:grid;grid-template-columns:1fr 1fr;gap:0 2rem}
+@media(max-width:700px){.cl-toc{display:block}.club .cl-row{gap:.25rem .7rem;grid-template-columns:auto 1fr}.club .cl-row span{grid-column:2}.cl-toc .cl-row{grid-template-columns:auto 1fr auto}.cl-toc .cl-row span{grid-column:auto}.club section{margin:2.25rem 0}}

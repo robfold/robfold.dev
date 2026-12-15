@@ -1,3 +1,4 @@
+import { clubPages } from "./club.mjs";
 import { CONSENT_VERSION, KIT_WAITLIST_VERSION } from "../src/consent.js";
 import { kit } from "./kit.mjs";
 // Builds the static site in ./public from skills.json, the single source of truth.
@@ -181,6 +182,7 @@ function layout({ lang, path, title, description, body, data, alts }) {
   const isKit = path === "/kit/" || path === "/ko/kit/";
   const enPath = lang === "ko" ? path.replace(/^\/ko/, "") || "/" : path;
   const koPath = lang === "ko" ? path : `/ko${path}`;
+  if (path === prefix(lang)+"/notes/" && !NOTES_BY_LANG[t.other.lang]) alts = [{lang,path}];
   alts ??= [{ lang: "en", path: enPath }, { lang: "ko", path: koPath }, { lang: "x-default", path: enPath }];
   const hasNotes = NOTES_BY_LANG[lang] > 0;
   const origin = data.site.origin;
@@ -217,9 +219,9 @@ ${alts.map((a) => `<link rel="alternate" hreflang="${a.lang}" href="${origin}${a
 <a class="monogram" href="${t.home}" aria-label="Rob">R</a>
 <nav class="nav">
 <ul><li><a href="${t.home}#projects">${t.nav.tools}</a></li><li><a href="${p}/kit/">${t.nav.kit}</a></li></ul>
-<ul>${hasNotes ? `<li><a href="${p}/notes/">${t.nav.notes}</a></li>` : ""}<li><a href="${isKit ? "#subscribe-form" : `${t.home}#subscribe`}">${t.nav.letter}</a></li></ul>
+<ul><li><a href="/bookclub/" hreflang="ko">${lang==="ko"?"북클럽":"Book club"}</a></li>${hasNotes ? `<li><a href="${p}/notes/">${t.nav.notes}</a></li>` : ""}<li><a href="${isKit ? "#subscribe-form" : `${t.home}#subscribe`}">${t.nav.letter}</a></li></ul>
 </nav>
-<div class="top-end"><a href="${data.site.github}">GitHub</a><a href="${path === "/kit/" ? "/ko/kit/" : path === "/ko/kit/" ? "/kit/" : t.other.href}" hreflang="${t.other.lang}" lang="${t.other.lang}">${t.other.label}</a></div>
+<div class="top-end"><a href="${data.site.github}">GitHub</a><a href="${path === "/kit/" ? "/ko/kit/" : path === "/ko/kit/" ? "/kit/" : path.startsWith("/bookclub/") || (path.includes("/notes/") && !NOTES_BY_LANG[t.other.lang]) ? t.other.lang === "en" ? "/" : "/ko/" : t.other.href}" hreflang="${t.other.lang}" lang="${t.other.lang}">${t.other.label}</a></div>
 </header>
 <main>
 ${body}
@@ -230,6 +232,7 @@ ${body}
 <a href="/llms.txt">llms.txt</a>
 <a href="/skills.json">skills.json</a>
 <a href="${data.site.github}">GitHub</a>
+<a href="https://x.com/robfold">X</a>
 <a href="mailto:${data.site.email}">${data.site.email}</a>
 </footer>
 <script src="/copy.js" defer></script>
@@ -667,7 +670,7 @@ export function profileReadme(data, notes = []) {
     "",
     `${t.introTitle} ${t.introLine}`,
     "",
-    `**[robfold.dev](${origin}/)** · [한국어](${origin}/ko/) · [Get the letter](${origin}/#subscribe)`,
+    `**[robfold.dev](${origin}/)** · [북클럽](${origin}/bookclub/) · [X](https://x.com/robfold) · [한국어](${origin}/ko/) · [Get the letter](${origin}/#subscribe)`,
     "",
     ...(notes.some((n) => n.slug === "lane-desk-first-window" && n.lang === "ko")
       ? ["[lane-desk 첫 실행 체크리스트 (한국어)](" + origin + "/ko/notes/lane-desk-first-window/?utm_source=github&utm_medium=profile&utm_campaign=lane-desk-pilot)", ""]
@@ -692,7 +695,7 @@ function sitemap(data, notes = []) {
   const langs = [...new Set(notes.map((n) => n.lang))];
   const listed = (r) => (r.site ? r.site.index : REPO_PAGES);
   const repoPaths = data.repos.filter(listed).flatMap((r) => repoPages(r).map((p) => p.path));
-  const paths = ["/", "/ko/", "/kit/", "/ko/kit/", "/privacy/", "/ko/privacy/", ...repoPaths, ...langs.map((l) => `${prefix(l)}/notes/`), ...notes.map(notePath)];
+  const paths = [...clubPages(esc).map(c=>c.path), "/", "/ko/", "/kit/", "/ko/kit/", "/privacy/", "/ko/privacy/", ...repoPaths, ...langs.map((l) => `${prefix(l)}/notes/`), ...notes.map(notePath)];
   const urls = paths.map((p) => `  <url><loc>${data.site.origin}${p}</loc></url>`).join("\n");
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`;
 }
@@ -770,7 +773,8 @@ export async function build({ outDir = join(ROOT, "public"), data, notesDir = jo
     for (const r of data.repos) {
       if (r.site) continue;
       for (const page of repoPages(r)) {
-        const md = await readFile(join(contentDir, r.repo, page.file), "utf8");
+        const md = r.summaryOnly ? "# " + r.repo + "\n\n" + r[page.lang]
+          : await readFile(join(contentDir, r.repo, page.file), "utf8");
         const html = rewriteReadme(cleanReadme(marked.parse(md), data.site.origin + page.path), r.repo, names);
         await write(`${page.path.slice(1)}index.html`, repoPage(r, page, html, data));
       }
@@ -789,8 +793,11 @@ export async function build({ outDir = join(ROOT, "public"), data, notesDir = jo
   redirects.push("/failures / 301", "/failures/* / 301", "/ko/failures /ko/ 301", "/ko/failures/* /ko/ 301");
   await write("_redirects", redirects.join("\n") + "\n");
   await write("404.html", layout({ lang: "en", path: "/404", title: "Not found — Rob", description: T.en.description, body: `<h1>Not found</h1><p><a href="/">Rob</a> · <a href="/ko/" lang="ko">한국어</a></p>`, data }));
-  await write("llms.txt", llmsTxt(data, notes));
+  await write("llms.txt", llmsTxt(data, notes) + "\n[북클럽](https://robfold.dev/bookclub/)\n");
   await write("skills.json", JSON.stringify(data, null, 2) + "\n");
+  for (const c of clubPages(esc)) {
+    await write(c.path.slice(1)+"index.html", layout({...c,lang:"ko",data,alts:[{lang:"ko",path:c.path}]}));
+  }
   await write("sitemap.xml", sitemap(data, notes));
   // A landing page that is not ready for search (site.index false) stays out of crawling, as it did on its old address.
   const unlisted = data.repos.filter((r) => r.site && !r.site.index).map((r) => `Disallow: /${r.repo}/\n`).join("");
