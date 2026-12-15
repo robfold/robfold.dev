@@ -1,0 +1,1702 @@
+{
+  "stages": [
+    [
+      "인간의 이해",
+      "사람은 왜 사는가?",
+      "최근 산 물건 하나를 고르세요. 결제 직전의 단서와 나중에 붙인 이유를 나눠 이야기해 보세요."
+    ],
+    [
+      "시장과 전략",
+      "어디에서 싸울 것인가?",
+      "같은 브랜드에 두 가지 성장안을 써 보세요. 한 단어에 집중하는 안과 더 많은 구매자에게 닿는 안은 어디서 충돌하나요?"
+    ],
+    [
+      "시장 검증",
+      "사람들이 정말 원하는가?",
+      "누가 어떤 행동을 몇 번 하면 개발을 시작할지 정하세요. 실제 제품 없이 일주일 안에 확인할 실험을 설계하세요."
+    ],
+    [
+      "광고의 과학",
+      "무엇이 실제로 팔리는가?",
+      "한 제품의 광고 제목을 열 개 쓰세요. 두 개를 골라 같은 조건에서 비교할 지표를 정하세요."
+    ],
+    [
+      "설득의 기술",
+      "어떻게 행동을 이끌까?",
+      "한 상품의 판매 편지를 네 가지 방식으로 시작해 보세요. 어느 문장에서 다음 줄이 궁금해졌나요?"
+    ],
+    [
+      "통합",
+      "욕망과 시장을 어떻게 연결할까?",
+      "한 상품의 시장과 수요 증거를 정리하세요. 고객 인지 단계별 광고를 쓰고 첫 실험의 성공 기준을 발표하세요."
+    ],
+    [
+      "퍼널 설계",
+      "첫 방문을 다음 구매로 어떻게 이을까?",
+      "클릭퍼널스의 러셀 브런슨이 제안한 방식으로 한 상품의 구매 경로를 그려 보세요. 고객이 모이는 곳, 처음 들려줄 이야기, 첫 구매와 다음 제안을 연결하세요."
+    ],
+    [
+      "수익 구조",
+      "고객 한 명을 얻는 비용은 언제 회수할까?",
+      "앞 단계에서 설계한 상품의 가격과 원가를 적으세요. 고객 한 명을 데려온 비용을 첫 거래와 다음 거래에서 얼마나 회수하는지 계산해 보세요."
+    ],
+    [
+      "고객 획득",
+      "아직 살 준비가 안 된 사람과 어떻게 만날까?",
+      "같은 상품으로 안내서와 자가진단을 하나씩 기획하세요. 어느 쪽이 실제 상담으로 더 잘 이어지는지 비교할 기준을 정하세요."
+    ],
+    [
+      "구매 전환",
+      "관심을 보인 고객은 왜 구매를 미룰까?",
+      "고객이 망설인 이유를 하나 고르세요. 제품의 작동 원리, 이를 뒷받침할 증거, 상담에서 건넬 첫 질문을 차례로 써 보세요."
+    ],
+    [
+      "제품과 포지셔닝",
+      "고객은 언제 제품의 차이를 실감할까?",
+      "고객이 지금 쓰는 대안과 비교해 우리 제품이 유리한 조건을 찾으세요. 그 차이를 첫 사용에서 보여 주는 과정을 그려 보세요."
+    ],
+    [
+      "콘텐츠 유통",
+      "클릭하지 않은 사람에게 무엇이 남을까?",
+      "하나의 주제를 전후 비교 영상과 질문에 답하는 영상으로 만드세요. 링크를 빼고 보여 준 뒤 어떤 내용과 브랜드를 기억하는지 물어보세요."
+    ]
+  ],
+  "books": [
+    {
+      "slug": "thinking-fast-and-slow",
+      "stage": 0,
+      "title": "생각에 관한 생각",
+      "author": "대니얼 카너먼",
+      "concept": "시스템 1과 2",
+      "context": "익숙한 결제 버튼을 누를 때와 할부 조건을 따질 때, 판단에 들이는 노력은 어떻게 달라질까요?",
+      "question": "마지막으로 충동구매를 멈추고 계산을 시작한 순간에 어떤 정보가 보였나요?",
+      "alt": "Thinking, Fast and Slow",
+      "claims": [
+        "사람은 어려운 질문을 받으면 자신도 모르게 더 쉬운 질문에 답하곤 한다.",
+        "직관이 낸 답을 검토하려면 주의와 노력이 든다."
+      ],
+      "editions": [
+        {
+          "lang": "한국어판",
+          "isbn": "9788934981213"
+        },
+        {
+          "lang": "영어판",
+          "isbn": "9780141033570"
+        }
+      ],
+      "links": [
+        {
+          "store": "교보문고",
+          "kind": "한국어판",
+          "url": "https://product.kyobobook.co.kr/detail/S000000597589"
+        },
+        {
+          "store": "예스24",
+          "kind": "한국어판",
+          "url": "https://www.yes24.com/product/goods/59580017"
+        },
+        {
+          "store": "알라딘",
+          "kind": "한국어판",
+          "url": "https://www.aladin.co.kr/shop/wproduct.aspx?ItemId=140135544"
+        },
+        {
+          "store": "리디",
+          "kind": "전자책",
+          "url": "https://ridibooks.com/books/1546001153"
+        }
+      ]
+    },
+    {
+      "slug": "influence",
+      "stage": 0,
+      "title": "설득의 심리학",
+      "author": "로버트 치알디니",
+      "concept": "사회적 증거",
+      "context": "낯선 식당 앞의 긴 줄은 메뉴를 보기 전부터 기대를 바꿉니다. 다른 사람의 선택이 내 판단에 끼치는 영향을 살펴봅니다.",
+      "question": "리뷰 1천 개와 취향이 비슷한 친구의 추천 한 건 중 어느 쪽을 믿나요?",
+      "alt": "Influence",
+      "claims": [
+        "판단이 어려울수록 사람들은 자신과 비슷한 사람의 선택을 따른다.",
+        "작은 약속을 공개적으로 한 사람은 이후에도 그 약속과 일치하는 행동을 하기 쉽다."
+      ],
+      "editions": [
+        {
+          "lang": "한국어판",
+          "isbn": "9788950950002"
+        },
+        {
+          "lang": "영어판",
+          "isbn": "9780063136892"
+        }
+      ],
+      "links": [
+        {
+          "store": "교보문고",
+          "kind": "한국어판",
+          "url": "https://product.kyobobook.co.kr/detail/S000201525819"
+        },
+        {
+          "store": "예스24",
+          "kind": "한국어판",
+          "url": "https://www.yes24.com/product/goods/118483018"
+        },
+        {
+          "store": "알라딘",
+          "kind": "한국어판",
+          "url": "https://www.aladin.co.kr/shop/wproduct.aspx?ItemId=315207577"
+        },
+        {
+          "store": "리디",
+          "kind": "전자책",
+          "url": "https://ridibooks.com/books/222003030"
+        }
+      ]
+    },
+    {
+      "slug": "made-to-stick",
+      "stage": 0,
+      "title": "스틱!",
+      "author": "칩 히스 · 댄 히스",
+      "concept": "구체성",
+      "context": "다음 날에도 다른 사람에게 옮겨 말할 수 있는 메시지에는 어떤 장면이 담겨 있을까요?",
+      "question": "‘배송이 빠르다’를 시계와 장소가 보이는 한 문장으로 바꾸면 어떻게 될까요?",
+      "alt": "Made to Stick",
+      "claims": [
+        "사람들이 한 가지만 기억해도 요지가 남도록 메시지의 중심을 정해야 한다.",
+        "추상적인 원칙을 눈앞에 그려지는 장면으로 바꾸면 다른 사람에게 전하기 쉽다."
+      ],
+      "editions": [
+        {
+          "lang": "한국어판",
+          "isbn": "9788901266091"
+        },
+        {
+          "lang": "영어판",
+          "isbn": "9780812982008"
+        }
+      ],
+      "links": [
+        {
+          "store": "교보문고",
+          "kind": "한국어판",
+          "url": "https://product.kyobobook.co.kr/detail/S000200037580"
+        },
+        {
+          "store": "예스24",
+          "kind": "한국어판",
+          "url": "https://www.yes24.com/product/goods/114678945"
+        },
+        {
+          "store": "알라딘",
+          "kind": "한국어판",
+          "url": "https://www.aladin.co.kr/shop/wproduct.aspx?ItemId=303136144"
+        },
+        {
+          "store": "리디",
+          "kind": "전자책",
+          "url": "https://ridibooks.com/books/606002429"
+        }
+      ]
+    },
+    {
+      "slug": "positioning",
+      "stage": 1,
+      "title": "포지셔닝",
+      "author": "알 리스 · 잭 트라우트",
+      "concept": "고객의 기억",
+      "context": "소비자가 제품을 어떤 범주에 넣고 누구와 비교하는지부터 살핍니다.",
+      "question": "우리 제품이 사라지면 고객은 무엇을 대신 쓸까요?",
+      "alt": "Positioning",
+      "claims": [
+        "고객은 이미 아는 제품과 비교해 새 제품의 자리를 정한다.",
+        "기존 시장에서 선두를 따라잡기 어렵다면 자신이 첫 번째가 될 범주를 찾아야 한다."
+      ],
+      "editions": [
+        {
+          "lang": "한국어판",
+          "isbn": "9788932474403"
+        },
+        {
+          "lang": "영어판",
+          "isbn": "9780071373586"
+        }
+      ],
+      "links": [
+        {
+          "store": "교보문고",
+          "kind": "한국어판",
+          "url": "https://product.kyobobook.co.kr/detail/S000000576570"
+        },
+        {
+          "store": "예스24",
+          "kind": "한국어판",
+          "url": "https://www.yes24.com/product/goods/98803204"
+        },
+        {
+          "store": "알라딘",
+          "kind": "한국어판",
+          "url": "https://www.aladin.co.kr/shop/wproduct.aspx?ItemId=267858922"
+        },
+        {
+          "store": "리디",
+          "kind": "전자책",
+          "url": "https://ridibooks.com/books/950000335"
+        }
+      ]
+    },
+    {
+      "slug": "immutable-laws-of-marketing",
+      "stage": 1,
+      "title": "마케팅 불변의 법칙",
+      "author": "알 리스 · 잭 트라우트",
+      "concept": "집중의 법칙",
+      "context": "한 브랜드가 특정 단어를 차지할 때의 이점과 확장의 대가를 따져 봅니다.",
+      "question": "한 단어만 남긴다면 어떤 고객을 포기하게 되나요?",
+      "alt": "The 22 Immutable Laws of Marketing",
+      "claims": [
+        "시장에 먼저 나와도 고객이 경쟁사를 먼저 떠올리면 선두를 놓칠 수 있다.",
+        "한 단어로 기억되려면 그 단어와 어울리지 않는 사업 기회를 포기할 줄 알아야 한다."
+      ],
+      "editions": [
+        {
+          "lang": "한국어판",
+          "isbn": "9788986022919"
+        },
+        {
+          "lang": "영어판",
+          "isbn": "9780887306662"
+        }
+      ],
+      "links": [
+        {
+          "store": "교보문고",
+          "kind": "한국어판",
+          "url": "https://product.kyobobook.co.kr/detail/S000001332271"
+        },
+        {
+          "store": "예스24",
+          "kind": "한국어판",
+          "url": "https://www.yes24.com/product/goods/135363243"
+        },
+        {
+          "store": "알라딘",
+          "kind": "한국어판",
+          "url": "https://www.aladin.co.kr/shop/wproduct.aspx?ItemId=349972030"
+        },
+        {
+          "store": "리디",
+          "kind": "전자책",
+          "url": "https://ridibooks.com/books/4086000240"
+        }
+      ]
+    },
+    {
+      "slug": "blue-ocean-strategy",
+      "stage": 1,
+      "title": "블루오션 전략",
+      "author": "김위찬 · 르네 마보안",
+      "concept": "가치 혁신",
+      "context": "업계가 당연하게 여기는 요소를 지우고 비고객이 중요하게 여기는 가치를 찾아봅니다.",
+      "question": "처음 오는 사람이 가장 부담스러워하는 절차를 없애면 비용과 가치는 어떻게 달라질까요?",
+      "alt": "Blue Ocean Strategy",
+      "claims": [
+        "업계가 당연하게 여기는 기능을 줄이면 비용을 낮추면서 고객이 더 중시하는 가치에 투자할 수 있다.",
+        "지금껏 구매를 꺼린 사람들이 공통으로 겪는 불편을 풀면 새 수요가 생긴다."
+      ],
+      "editions": [
+        {
+          "lang": "한국어판",
+          "isbn": "9788970856575"
+        },
+        {
+          "lang": "영어판",
+          "isbn": "9781625274496"
+        }
+      ],
+      "links": [
+        {
+          "store": "교보문고",
+          "kind": "한국어판",
+          "url": "https://product.kyobobook.co.kr/detail/S000001086392"
+        },
+        {
+          "store": "예스24",
+          "kind": "한국어판",
+          "url": "https://www.yes24.com/product/goods/1471854"
+        },
+        {
+          "store": "알라딘",
+          "kind": "한국어판",
+          "url": "https://www.aladin.co.kr/shop/wproduct.aspx?ItemId=549294"
+        },
+        {
+          "store": "리디",
+          "kind": "미확인",
+          "url": null
+        }
+      ]
+    },
+    {
+      "slug": "how-brands-grow",
+      "stage": 1,
+      "title": "브랜딩의 과학: 브랜드는 어떻게 성장하는가",
+      "author": "바이런 샤프",
+      "concept": "시장 침투율",
+      "context": "가끔 사는 사람이 브랜드 성장에 기여하는 방식과 구매 순간에 쉽게 떠오르고 쉽게 살 수 있는 조건을 봅니다.",
+      "question": "단골의 구매 빈도와 첫 구매자 수 중 어느 쪽을 늘릴 여지가 더 큰가요?",
+      "alt": "How Brands Grow",
+      "claims": [
+        "큰 브랜드와 작은 브랜드의 매출 격차는 주로 구매자 수의 차이에서 나온다.",
+        "브랜드가 성장하려면 구매 순간에 쉽게 떠오르고 가까운 곳에서 쉽게 살 수 있어야 한다."
+      ],
+      "editions": [
+        {
+          "lang": "한국어판",
+          "isbn": "9791188314850"
+        },
+        {
+          "lang": "영어판",
+          "isbn": "9780195573565"
+        }
+      ],
+      "links": [
+        {
+          "store": "교보문고",
+          "kind": "한국어판",
+          "url": "https://product.kyobobook.co.kr/detail/S000001913038"
+        },
+        {
+          "store": "예스24",
+          "kind": "영어판",
+          "url": "https://www.yes24.com/product/goods/3749142"
+        },
+        {
+          "store": "알라딘",
+          "kind": "영어판",
+          "url": "https://www.aladin.co.kr/shop/wproduct.aspx?ItemId=8948968"
+        },
+        {
+          "store": "리디",
+          "kind": "미확인",
+          "url": null
+        }
+      ]
+    },
+    {
+      "slug": "the-right-it",
+      "stage": 2,
+      "title": "아이디어 불패의 법칙",
+      "author": "알베르토 사보이아",
+      "concept": "프리토타이핑",
+      "context": "칭찬에서 한 걸음 더 나아가 고객이 직접 시간을 쓰는지 확인할 작은 실험을 만듭니다.",
+      "question": "가입자 100명 중 실제로 시간을 예약한 사람이 3명이면 어떤 결정을 내릴까요?",
+      "alt": "The Right It",
+      "claims": [
+        "제품을 잘 만들어도 충분한 사람이 원하지 않으면 시장에서 실패한다.",
+        "수요를 검증하려면 잠재 고객이 실제로 시간이나 돈을 쓰는지 작은 실험으로 확인해야 한다."
+      ],
+      "editions": [
+        {
+          "lang": "한국어판",
+          "isbn": "9791189995560"
+        },
+        {
+          "lang": "영어판",
+          "isbn": "9780062884657"
+        }
+      ],
+      "links": [
+        {
+          "store": "교보문고",
+          "kind": "한국어판",
+          "url": "https://product.kyobobook.co.kr/detail/S000001934097"
+        },
+        {
+          "store": "예스24",
+          "kind": "한국어판",
+          "url": "https://www.yes24.com/product/goods/89707566"
+        },
+        {
+          "store": "알라딘",
+          "kind": "한국어판",
+          "url": "https://www.aladin.co.kr/shop/wproduct.aspx?ItemId=236350317"
+        },
+        {
+          "store": "리디",
+          "kind": "전자책",
+          "url": "https://ridibooks.com/books/1691000061"
+        }
+      ]
+    },
+    {
+      "slug": "scientific-advertising",
+      "stage": 3,
+      "title": "Scientific Advertising",
+      "author": "클로드 홉킨스",
+      "concept": "반응 추적",
+      "context": "광고마다 다른 쿠폰을 넣으면 주문이 어디서 시작됐는지 추적할 수 있습니다.",
+      "question": "쿠폰 회수율이 높은 광고의 이익이 더 낮을 수 있는 이유는 뭘까요?",
+      "alt": "과학적 광고",
+      "claims": [
+        "광고의 경제성은 한 명의 고객을 얻는 데 든 비용과 그 고객이 남긴 이익으로 판단한다.",
+        "광고별로 주문 경로를 구분하면 적은 예산으로도 어느 광고에 더 투자할지 판단할 수 있다."
+      ],
+      "editions": [
+        {
+          "lang": "한국어판",
+          "isbn": "9791124084885"
+        },
+        {
+          "lang": "영어판",
+          "isbn": "9789394112674"
+        }
+      ],
+      "links": [
+        {
+          "store": "교보문고",
+          "kind": "한국어판",
+          "url": "https://product.kyobobook.co.kr/detail/S000222130083"
+        },
+        {
+          "store": "예스24",
+          "kind": "한국어판",
+          "url": "https://www.yes24.com/product/goods/203200159"
+        },
+        {
+          "store": "알라딘",
+          "kind": "한국어판",
+          "url": "https://www.aladin.co.kr/shop/wproduct.aspx?ItemId=408808664"
+        },
+        {
+          "store": "리디",
+          "kind": "전자책",
+          "url": "https://ridibooks.com/books/4588000033"
+        }
+      ]
+    },
+    {
+      "slug": "tested-advertising-methods",
+      "stage": 3,
+      "title": "Tested Advertising Methods",
+      "author": "존 케이플스",
+      "concept": "헤드라인 실험",
+      "context": "독자의 이익을 드러낸 제목과 호기심을 자극한 제목을 같은 조건에서 비교합니다.",
+      "question": "클릭이 두 배이고 주문 수가 같다면 다음 실험에서 무엇을 바꿀까요?",
+      "alt": "광고 제목의 검증",
+      "claims": [
+        "독자가 얻을 이익을 제목에 드러내면 본문을 읽을 이유가 생긴다.",
+        "같은 본문도 제목에 따라 반응이 달라지므로 실제 독자의 반응으로 제목을 골라야 한다."
+      ],
+      "editions": [
+        {
+          "lang": "한국어판",
+          "isbn": "9788974830946"
+        },
+        {
+          "lang": "영어판",
+          "isbn": "9780132446099"
+        }
+      ],
+      "links": [
+        {
+          "store": "교보문고",
+          "kind": "한국어판",
+          "url": "https://product.kyobobook.co.kr/detail/S000001166909"
+        },
+        {
+          "store": "예스24",
+          "kind": "영어판",
+          "url": "https://www.yes24.com/product/goods/202585"
+        },
+        {
+          "store": "알라딘",
+          "kind": "영어판",
+          "url": "https://www.aladin.co.kr/shop/wproduct.aspx?ItemId=47721910"
+        },
+        {
+          "store": "리디",
+          "kind": "미확인",
+          "url": null
+        }
+      ]
+    },
+    {
+      "slug": "ogilvy-on-advertising",
+      "stage": 3,
+      "title": "Ogilvy on Advertising",
+      "author": "데이비드 오길비",
+      "concept": "제품 조사",
+      "context": "제품을 조사하다 발견한 작은 사실 하나가 광고의 중심이 되는 과정을 살핍니다.",
+      "question": "제품 설명서에서 광고 첫 줄로 옮길 만한 사실은 무엇인가요?",
+      "alt": "오길비의 광고론",
+      "claims": [
+        "제품을 깊이 조사하면 고객이 광고의 약속을 믿을 만한 구체적인 사실을 찾을 수 있다.",
+        "광고 한 편이 쌓는 인상이 모여 장기적인 브랜드 이미지를 만든다."
+      ],
+      "editions": [
+        {
+          "lang": "한국어판",
+          "isbn": "9791176610544"
+        },
+        {
+          "lang": "영어판",
+          "isbn": "9780394729039"
+        }
+      ],
+      "links": [
+        {
+          "store": "교보문고",
+          "kind": "한국어판",
+          "url": "https://product.kyobobook.co.kr/detail/S000220273011"
+        },
+        {
+          "store": "예스24",
+          "kind": "한국어판",
+          "url": "https://www.yes24.com/product/goods/192030202"
+        },
+        {
+          "store": "알라딘",
+          "kind": "한국어판",
+          "url": "https://www.aladin.co.kr/shop/wproduct.aspx?ItemId=395820661"
+        },
+        {
+          "store": "리디",
+          "kind": "전자책",
+          "url": "https://ridibooks.com/books/222003927"
+        }
+      ]
+    },
+    {
+      "slug": "robert-collier-letter-book",
+      "stage": 4,
+      "title": "The Robert Collier Letter Book",
+      "author": "로버트 콜리어",
+      "concept": "독자의 내면 대화",
+      "context": "편지를 열기 직전 독자가 하던 생각을 상상하고 그 자리에서 말을 겁니다.",
+      "question": "월요일 출근길의 독자와 금요일 퇴근길의 독자에게 첫 줄을 어떻게 달리 쓸까요?",
+      "alt": "판매 편지의 첫 문장",
+      "claims": [
+        "독자가 이미 고민하던 문제로 편지를 시작하면 첫 문장이 자기 이야기로 들린다.",
+        "독자가 바라는 결과를 먼저 그려야 그 결과에 이르는 수단으로 상품을 제안할 수 있다."
+      ],
+      "editions": [
+        {
+          "lang": "영어판",
+          "isbn": "9781774642191"
+        }
+      ],
+      "links": [
+        {
+          "store": "교보문고",
+          "kind": "영어판",
+          "url": "https://product.kyobobook.co.kr/detail/S000035048526"
+        },
+        {
+          "store": "예스24",
+          "kind": "영어판",
+          "url": "https://www.yes24.com/product/goods/10833218"
+        },
+        {
+          "store": "알라딘",
+          "kind": "영어판",
+          "url": "https://www.aladin.co.kr/shop/wproduct.aspx?ItemId=268403425"
+        },
+        {
+          "store": "리디",
+          "kind": "미확인",
+          "url": null
+        }
+      ]
+    },
+    {
+      "slug": "boron-letters",
+      "stage": 4,
+      "title": "The Boron Letters",
+      "author": "게리 핼버트",
+      "concept": "시장 선택",
+      "context": "어떤 제안을 절실하게 기다리는 사람을 어디에서 찾을지 생각합니다.",
+      "question": "지금 이 문제를 해결하려고 이미 돈을 쓰는 사람을 어떻게 찾을까요?",
+      "alt": "보론에서 쓴 편지",
+      "claims": [
+        "판매 편지의 성패는 제안한 상품을 지금 절실히 원하는 사람에게 편지가 닿는지에 달려 있다.",
+        "비슷한 상품을 최근에 직접 산 기록은 다음 구매자를 찾는 강한 단서다."
+      ],
+      "editions": [
+        {
+          "lang": "영어판",
+          "isbn": "9781484825983"
+        }
+      ],
+      "links": [
+        {
+          "store": "교보문고",
+          "kind": "미확인",
+          "url": null
+        },
+        {
+          "store": "예스24",
+          "kind": "영어판",
+          "url": "https://www.yes24.com/product/goods/9366475"
+        },
+        {
+          "store": "알라딘",
+          "kind": "미확인",
+          "url": null
+        },
+        {
+          "store": "리디",
+          "kind": "미확인",
+          "url": null
+        }
+      ]
+    },
+    {
+      "slug": "adweek-copywriting-handbook",
+      "stage": 4,
+      "title": "The Adweek Copywriting Handbook",
+      "author": "조셉 슈거맨",
+      "concept": "미끄러운 경사로",
+      "context": "한 문장이 다음 문장을 읽을 이유를 주는지 소리 내어 읽으며 확인합니다.",
+      "question": "판매 글을 서로 읽어 주세요. 처음 멈춘 문장은 어디였나요?",
+      "alt": "문장 사이의 연결",
+      "claims": [
+        "제목은 첫 문장을, 첫 문장은 그다음 문장을 읽게 해야 한다.",
+        "독자가 의심을 품을 대목에서 먼저 답해 주면 구매 결정을 가로막는 불안을 덜 수 있다."
+      ],
+      "editions": [
+        {
+          "lang": "영어판",
+          "isbn": "9780470051245"
+        }
+      ],
+      "links": [
+        {
+          "store": "교보문고",
+          "kind": "영어판",
+          "url": "https://product.kyobobook.co.kr/detail/S000009388058"
+        },
+        {
+          "store": "예스24",
+          "kind": "영어판",
+          "url": "https://www.yes24.com/product/goods/2224015"
+        },
+        {
+          "store": "알라딘",
+          "kind": "영어판",
+          "url": "https://www.aladin.co.kr/shop/wproduct.aspx?ItemId=1344013"
+        },
+        {
+          "store": "리디",
+          "kind": "미확인",
+          "url": null
+        }
+      ]
+    },
+    {
+      "slug": "cashvertising",
+      "stage": 4,
+      "title": "Cashvertising",
+      "author": "드루 에릭 휘트먼",
+      "concept": "구매 동기",
+      "context": "같은 기능도 독자가 원하는 결과에 따라 다르게 들립니다. 기능 뒤에 있는 동기를 찾아봅니다.",
+      "question": "여행용 가방을 안도감과 소속감으로 각각 소개하면 어떤 장면이 떠오르나요?",
+      "alt": "광고와 소비자 심리",
+      "claims": [
+        "제품의 기능을 안전이나 소속감 같은 기본 욕구와 연결하면 구매할 이유가 선명해진다.",
+        "독자가 제품을 쓰는 장면을 구체적으로 상상할수록 그 혜택을 자신의 일로 받아들이기 쉽다."
+      ],
+      "editions": [
+        {
+          "lang": "한국어판",
+          "isbn": "9791186578902"
+        },
+        {
+          "lang": "영어판",
+          "isbn": "9781601630322"
+        }
+      ],
+      "links": [
+        {
+          "store": "교보문고",
+          "kind": "한국어판",
+          "url": "https://product.kyobobook.co.kr/detail/S000001888204"
+        },
+        {
+          "store": "예스24",
+          "kind": "한국어판",
+          "url": "https://www.yes24.com/product/goods/108020656"
+        },
+        {
+          "store": "알라딘",
+          "kind": "한국어판",
+          "url": "https://www.aladin.co.kr/shop/wproduct.aspx?ItemId=290594040"
+        },
+        {
+          "store": "리디",
+          "kind": "미확인",
+          "url": null
+        }
+      ]
+    },
+    {
+      "slug": "breakthrough-advertising",
+      "stage": 5,
+      "title": "Breakthrough Advertising",
+      "author": "유진 슈워츠",
+      "concept": "인지 단계와 시장 성숙도",
+      "context": "고객이 아는 것과 시장에서 이미 들어 본 약속을 구분합니다. 두 조건을 함께 놓고 광고의 출발점을 고릅니다.",
+      "question": "문제만 아는 고객과 경쟁 제품을 세 번 써 본 고객에게 같은 욕구를 어떻게 다르게 말할까요?",
+      "alt": "브레이크스루 애드버타이징",
+      "claims": [
+        "광고는 사람들이 이미 품은 욕망을 특정 제품으로 이끈다.",
+        "고객이 무엇을 아는지에 따라 첫 문장이 달라지고, 경쟁사의 약속을 얼마나 자주 들었는지에 따라 설득 방식이 달라진다."
+      ],
+      "editions": [
+        {
+          "lang": "영어판",
+          "isbn": "9780998503509"
+        }
+      ],
+      "links": [
+        {
+          "store": "교보문고",
+          "kind": "프랑스어판",
+          "url": "https://product.kyobobook.co.kr/detail/S000213925217"
+        },
+        {
+          "store": "예스24",
+          "kind": "프랑스어판",
+          "url": "https://www.yes24.com/product/goods/130047192"
+        },
+        {
+          "store": "알라딘",
+          "kind": "영어판",
+          "url": "https://www.aladin.co.kr/shop/wproduct.aspx?ItemId=45631237"
+        },
+        {
+          "store": "리디",
+          "kind": "미확인",
+          "url": null
+        }
+      ]
+    },
+    {
+      "slug": "dotcom-secrets",
+      "stage": 6,
+      "title": "마케팅 설계자",
+      "author": "러셀 브런슨",
+      "concept": "가치 사다리",
+      "context": "클릭퍼널스 공동 창업자 러셀 브런슨은 첫 만남부터 다음 구매까지 고객이 밟는 단계를 설계한다.",
+      "question": "무료 강의를 들은 사람이 유료 수업을 선택할 이유는 무엇인가요?",
+      "alt": "DotCom Secrets",
+      "claims": [
+        "처음 만난 고객에게는 부담이 작고 효과를 직접 확인할 수 있는 제안이 적합하다.",
+        "첫 구매로 해결한 문제 다음에 어떤 문제가 생기는지 알면 다음 상품의 역할이 선명해진다."
+      ],
+      "editions": [
+        {
+          "lang": "한국어판",
+          "isbn": "9791155815656"
+        },
+        {
+          "lang": "영어판",
+          "isbn": "9781401970598"
+        }
+      ],
+      "links": [
+        {
+          "store": "교보문고",
+          "url": "https://product.kyobobook.co.kr/detail/S000200472901",
+          "kind": "한국어판"
+        },
+        {
+          "store": "예스24",
+          "url": "https://www.yes24.com/product/goods/116255710",
+          "kind": "한국어판"
+        },
+        {
+          "store": "알라딘",
+          "url": "https://www.aladin.co.kr/shop/wproduct.aspx?ItemId=307077764",
+          "kind": "한국어판"
+        },
+        {
+          "store": "리디",
+          "url": "https://ridibooks.com/books/1046000197",
+          "kind": "전자책"
+        }
+      ]
+    },
+    {
+      "slug": "expert-secrets",
+      "stage": 6,
+      "title": "브랜드 설계자",
+      "author": "러셀 브런슨",
+      "concept": "믿음을 바꾸는 이야기",
+      "context": "독자가 기존 방식을 고수하는 이유를 찾아보고, 다른 길을 발견한 경험을 이야기로 풀어낸다.",
+      "question": "고객이 “예전에 해봤는데 안 됐다”고 말할 때 어떤 경험을 들려줄 수 있나요?",
+      "alt": "Expert Secrets",
+      "claims": [
+        "새로운 방법을 받아들이려면 고객은 이전의 실패를 설명할 수 있어야 한다.",
+        "전문가가 생각을 바꾼 과정을 이야기로 들려주면 청중도 자신의 전제를 다시 살펴볼 수 있다."
+      ],
+      "editions": [
+        {
+          "lang": "한국어판",
+          "isbn": "9791155816295"
+        },
+        {
+          "lang": "영어판",
+          "isbn": "9781401970604"
+        }
+      ],
+      "links": [
+        {
+          "store": "교보문고",
+          "url": "https://product.kyobobook.co.kr/detail/S000203158743",
+          "kind": "한국어판"
+        },
+        {
+          "store": "예스24",
+          "url": "https://www.yes24.com/product/goods/120242691",
+          "kind": "한국어판"
+        },
+        {
+          "store": "알라딘",
+          "url": "https://www.aladin.co.kr/shop/wproduct.aspx?ItemId=320661613",
+          "kind": "한국어판"
+        },
+        {
+          "store": "리디",
+          "url": "https://ridibooks.com/books/1046000217",
+          "kind": "전자책"
+        }
+      ]
+    },
+    {
+      "slug": "traffic-secrets",
+      "stage": 6,
+      "title": "트래픽 설계자",
+      "author": "러셀 브런슨",
+      "concept": "잠재 고객이 모이는 곳",
+      "context": "목표 고객이 이미 읽고 듣고 신뢰하는 매체와 사람을 목록으로 만든다.",
+      "question": "내일부터 광고를 멈춰도 다시 연락할 수 있는 고객은 얼마나 남을까요?",
+      "alt": "Traffic Secrets",
+      "claims": [
+        "고객이 이미 모이는 곳을 찾으면 누구와 협력하고 어디서 광고할지 정하기 쉽다.",
+        "방문자가 직접 구독을 선택하면 매번 광고비를 쓰지 않고도 다음 제안을 전할 수 있다."
+      ],
+      "editions": [
+        {
+          "lang": "한국어판",
+          "isbn": "9791155816875"
+        },
+        {
+          "lang": "영어판",
+          "isbn": "9781401957919"
+        }
+      ],
+      "links": [
+        {
+          "store": "교보문고",
+          "url": "https://product.kyobobook.co.kr/detail/S000211905608",
+          "kind": "한국어판"
+        },
+        {
+          "store": "예스24",
+          "url": "https://www.yes24.com/product/goods/124502463",
+          "kind": "한국어판"
+        },
+        {
+          "store": "알라딘",
+          "url": "https://www.aladin.co.kr/shop/wproduct.aspx?ItemId=331926305",
+          "kind": "한국어판"
+        },
+        {
+          "store": "리디",
+          "url": "https://ridibooks.com/books/1046000235",
+          "kind": "전자책"
+        }
+      ]
+    },
+    {
+      "slug": "100m-offers",
+      "stage": 7,
+      "title": "$100M Offers",
+      "author": "알렉스 호르모지",
+      "concept": "제안의 가치",
+      "context": "고객이 바라는 결과와 성공 가능성, 기다리는 시간과 들이는 노력을 함께 따져 본다.",
+      "question": "가격을 그대로 두고 고객이 첫 성과를 확인하는 시간을 어떻게 줄일까요?",
+      "alt": "상품과 가격 설계",
+      "claims": [
+        "같은 결과를 약속해도 고객이 자신도 해낼 수 있다고 믿을수록 제안의 가치는 커진다.",
+        "첫 성과까지 걸리는 시간과 고객이 직접 해야 할 일을 줄이면 같은 가격도 더 매력적으로 느껴진다."
+      ],
+      "editions": [
+        {
+          "lang": "영어판",
+          "isbn": "9781737475736"
+        }
+      ],
+      "links": [
+        {
+          "store": "교보문고",
+          "url": "https://product.kyobobook.co.kr/detail/S000003502236",
+          "kind": "영어판"
+        },
+        {
+          "store": "예스24",
+          "url": "https://www.yes24.com/product/goods/123211679",
+          "kind": "영어판"
+        },
+        {
+          "store": "알라딘",
+          "url": "https://www.aladin.co.kr/shop/wproduct.aspx?ItemId=276407529",
+          "kind": "영어판"
+        },
+        {
+          "store": "리디",
+          "url": null,
+          "kind": "미확인"
+        }
+      ]
+    },
+    {
+      "slug": "100m-leads",
+      "stage": 7,
+      "title": "$100M Leads",
+      "author": "알렉스 호르모지",
+      "concept": "관심을 보인 잠재 고객",
+      "context": "이미 아는 사람과 처음 만나는 사람, 일대일 연락과 공개 메시지를 조합해 고객을 찾는 네 가지 경로를 살핀다.",
+      "question": "무료 자료를 받은 사람 중 실제 구매에 관심이 있는 사람은 어떤 행동으로 구분할까요?",
+      "alt": "잠재 고객 확보",
+      "claims": [
+        "연락처를 가진 사람 중 실제로 관심을 표현한 사람을 따로 세야 영업 기회를 가늠할 수 있다.",
+        "작은 문제 하나를 온전히 해결해 주는 무료 자료는 다음에 풀어야 할 문제를 드러낸다."
+      ],
+      "editions": [
+        {
+          "lang": "영어판",
+          "isbn": "9781737475774"
+        }
+      ],
+      "links": [
+        {
+          "store": "교보문고",
+          "url": "https://product.kyobobook.co.kr/detail/S000211518592",
+          "kind": "영어판"
+        },
+        {
+          "store": "예스24",
+          "url": "https://www.yes24.com/product/goods/123211681",
+          "kind": "영어판"
+        },
+        {
+          "store": "알라딘",
+          "url": "https://www.aladin.co.kr/shop/wproduct.aspx?ItemId=327431827",
+          "kind": "영어판"
+        },
+        {
+          "store": "리디",
+          "url": null,
+          "kind": "미확인"
+        }
+      ]
+    },
+    {
+      "slug": "100m-money-models",
+      "stage": 7,
+      "title": "$100M Money Models",
+      "author": "알렉스 호르모지",
+      "concept": "수익 구조",
+      "context": "첫 구매, 추가 제안, 더 작은 대안, 정기 결제를 한 고객의 거래 순서로 그려 본다.",
+      "question": "첫 주문이 적자라면 어느 시점에 고객 확보 비용을 회수할 수 있나요?",
+      "alt": "구매 순서와 현금 흐름",
+      "claims": [
+        "같은 상품을 팔아도 제안 순서와 결제 시점에 따라 고객 확보 비용을 회수하는 속도가 달라진다.",
+        "큰 제안을 거절한 고객에게 범위를 줄인 대안을 제시하면 첫 거래의 문턱을 낮출 수 있다."
+      ],
+      "editions": [
+        {
+          "lang": "영어판",
+          "isbn": "9781963349689"
+        }
+      ],
+      "links": [
+        {
+          "store": "교보문고",
+          "url": "https://product.kyobobook.co.kr/detail/S000217455101",
+          "kind": "영어판"
+        },
+        {
+          "store": "예스24",
+          "url": "https://www.yes24.com/product/goods/152699877",
+          "kind": "영어판"
+        },
+        {
+          "store": "알라딘",
+          "url": "https://www.aladin.co.kr/shop/wproduct.aspx?ItemId=371230356",
+          "kind": "영어판"
+        },
+        {
+          "store": "리디",
+          "url": null,
+          "kind": "미확인"
+        }
+      ]
+    },
+    {
+      "slug": "sell-like-crazy",
+      "stage": 8,
+      "title": "Sell Like Crazy",
+      "author": "사브리 수비",
+      "concept": "구매 전 정보 탐색",
+      "context": "같은 상품을 두고도 어떤 사람은 가격을 비교하고, 어떤 사람은 문제의 원인을 찾고 있습니다.",
+      "question": "견적을 요청하기 두 달 전에 고객이 가장 먼저 검색할 질문은 무엇일까요?",
+      "alt": "구매 전부터 고객을 만나는 법",
+      "claims": [
+        "바로 살 사람에게만 광고하면 문제를 알아보는 중인 잠재 고객을 놓친다.",
+        "고객의 첫 질문에 답하는 자료를 제공하면 판매 상담 전에도 신뢰를 쌓을 수 있다."
+      ],
+      "editions": [
+        {
+          "lang": "영어판",
+          "isbn": "9780648459903"
+        }
+      ],
+      "links": [
+        {
+          "store": "교보문고",
+          "url": null,
+          "kind": "미확인"
+        },
+        {
+          "store": "예스24",
+          "url": null,
+          "kind": "미확인"
+        },
+        {
+          "store": "알라딘",
+          "url": null,
+          "kind": "미확인"
+        },
+        {
+          "store": "리디",
+          "url": null,
+          "kind": "미확인"
+        }
+      ]
+    },
+    {
+      "slug": "scorecard-marketing",
+      "stage": 8,
+      "title": "Scorecard Marketing",
+      "author": "대니얼 프리스틀리",
+      "concept": "자가진단",
+      "context": "모든 응답자에게 같은 점수가 돌아가는 진단이라면 상담자가 새로 알 수 있는 사실도 적습니다.",
+      "question": "결과에 따라 고객에게 권할 다음 행동이 달라지는 질문 세 개를 만든다면요?",
+      "alt": "진단으로 시작하는 상담",
+      "claims": [
+        "고객은 자신의 현재 상태와 목표 사이의 차이를 알 때 다음 행동을 정하기 쉽다.",
+        "진단 결과에 따라 후속 제안을 달리하면 고객이 이미 답한 내용에서 상담을 이어 갈 수 있다."
+      ],
+      "editions": [
+        {
+          "lang": "영어판",
+          "isbn": "9781781337998"
+        }
+      ],
+      "links": [
+        {
+          "store": "교보문고",
+          "url": "https://product.kyobobook.co.kr/detail/S000202731091",
+          "kind": "영어판"
+        },
+        {
+          "store": "예스24",
+          "url": "https://www.yes24.com/product/goods/119524722",
+          "kind": "영어판"
+        },
+        {
+          "store": "알라딘",
+          "url": "https://www.aladin.co.kr/shop/wproduct.aspx?ItemId=318253377",
+          "kind": "영어판"
+        },
+        {
+          "store": "리디",
+          "url": null,
+          "kind": "미확인"
+        }
+      ]
+    },
+    {
+      "slug": "lean-marketing",
+      "stage": 8,
+      "title": "린 마케팅",
+      "author": "앨런 딥",
+      "concept": "반복해서 쓰는 마케팅 자산",
+      "context": "지난달에 끝난 캠페인에서 이번 달에도 고객에게 도움이 되는 자료를 찾아봅니다.",
+      "question": "영업팀이 매주 반복하는 설명 중 무엇을 한 번 만들어 계속 쓸 수 있을까요?",
+      "alt": "Lean Marketing",
+      "claims": [
+        "고객의 결정을 돕는 자료는 그 자체로 마케팅 수단이 된다.",
+        "반복하는 일을 절차와 자료로 남기면 다음 캠페인에 드는 시간과 비용을 줄일 수 있다."
+      ],
+      "editions": [
+        {
+          "lang": "한국어판",
+          "isbn": "9791191122671"
+        },
+        {
+          "lang": "영어판",
+          "isbn": "9781774583944"
+        }
+      ],
+      "links": [
+        {
+          "store": "교보문고",
+          "url": "https://product.kyobobook.co.kr/detail/S000213845920",
+          "kind": "한국어판"
+        },
+        {
+          "store": "예스24",
+          "url": "https://www.yes24.com/product/goods/129125402",
+          "kind": "한국어판"
+        },
+        {
+          "store": "알라딘",
+          "url": "https://www.aladin.co.kr/shop/wproduct.aspx?ItemId=343342521",
+          "kind": "한국어판"
+        },
+        {
+          "store": "리디",
+          "url": "https://ridibooks.com/books/754042629",
+          "kind": "전자책"
+        }
+      ]
+    },
+    {
+      "slug": "e5-method",
+      "stage": 9,
+      "title": "E5 Method",
+      "author": "토드 브라운",
+      "concept": "고유한 작동 원리",
+      "context": "같은 결과를 약속하는 광고가 많을수록 고객은 이번 방법이 왜 다를지 궁금해합니다.",
+      "question": "경쟁사도 똑같은 결과를 약속한다면 우리 방식이 다른 이유를 어떻게 입증할까요?",
+      "alt": "고객 획득 캠페인 설계",
+      "claims": [
+        "고객이 기존 방법으로 겪은 한계를 설명하면 새로운 방법이 필요한 이유가 드러난다.",
+        "상품을 소개하기 전에 그 방법이 왜 통하는지 증거로 보여 주면 제안을 평가할 기준이 생긴다."
+      ],
+      "editions": [
+        {
+          "lang": "영어판",
+          "isbn": "9780992800376"
+        }
+      ],
+      "links": [
+        {
+          "store": "교보문고",
+          "url": null,
+          "kind": "미확인"
+        },
+        {
+          "store": "예스24",
+          "url": null,
+          "kind": "미확인"
+        },
+        {
+          "store": "알라딘",
+          "url": null,
+          "kind": "미확인"
+        },
+        {
+          "store": "리디",
+          "url": null,
+          "kind": "미확인"
+        }
+      ]
+    },
+    {
+      "slug": "copywriting-secrets",
+      "stage": 9,
+      "title": "스토리 설계자",
+      "author": "짐 에드워즈",
+      "concept": "구매 동기와 카피",
+      "context": "하나의 기능을 두고 시간을 아끼려는 고객과 실수를 줄이려는 고객에게 다른 첫 문장을 써 봅니다.",
+      "question": "고객이 자주 하는 반론을 제목으로 쓰면 본문 첫 단락에는 어떤 증거가 필요할까요?",
+      "alt": "Copywriting Secrets",
+      "claims": [
+        "기능을 설명할 때 고객이 그 기능으로 얻을 변화까지 밝혀야 구매 이유가 선명해진다.",
+        "고객이 결정을 미루는 이유를 문장으로 적어 보면 판매 글에서 먼저 답할 질문을 찾을 수 있다."
+      ],
+      "editions": [
+        {
+          "lang": "한국어판",
+          "isbn": "9791155817629"
+        },
+        {
+          "lang": "영어판",
+          "isbn": "9781640854635"
+        }
+      ],
+      "links": [
+        {
+          "store": "교보문고",
+          "url": "https://product.kyobobook.co.kr/detail/S000213998811",
+          "kind": "한국어판"
+        },
+        {
+          "store": "예스24",
+          "url": "https://www.yes24.com/product/goods/130167416",
+          "kind": "한국어판"
+        },
+        {
+          "store": "알라딘",
+          "url": "https://www.aladin.co.kr/shop/wproduct.aspx?ItemId=344448509",
+          "kind": "한국어판"
+        },
+        {
+          "store": "리디",
+          "url": "https://ridibooks.com/books/1046000259",
+          "kind": "전자책"
+        }
+      ]
+    },
+    {
+      "slug": "conversion-code",
+      "stage": 9,
+      "title": "The Conversion Code",
+      "author": "크리스 스미스",
+      "concept": "문의 이후의 영업",
+      "context": "문의 양식에 이미 적힌 내용을 상담자가 다시 묻는 순간부터 대화를 살펴봅니다.",
+      "question": "한 달 뒤에 결정하겠다는 고객과 어떤 다음 행동을 합의할 수 있을까요?",
+      "alt": "문의에서 계약까지 · 2판",
+      "claims": [
+        "문의 직후에는 고객이 어떤 광고와 제안을 보고 연락했는지에 맞춰 대화를 시작해야 한다.",
+        "상담에서 고객의 상황과 동기를 먼저 파악해야 후속 연락에 구체적인 이유가 생긴다."
+      ],
+      "editions": [
+        {
+          "lang": "영어판",
+          "isbn": "9781119875802"
+        }
+      ],
+      "links": [
+        {
+          "store": "교보문고",
+          "url": "https://product.kyobobook.co.kr/detail/S000015847570",
+          "kind": "영어판"
+        },
+        {
+          "store": "예스24",
+          "url": "https://www.yes24.com/product/goods/104299619",
+          "kind": "영어판"
+        },
+        {
+          "store": "알라딘",
+          "url": "https://www.aladin.co.kr/shop/wproduct.aspx?ItemId=281252851",
+          "kind": "영어판"
+        },
+        {
+          "store": "리디",
+          "url": null,
+          "kind": "미확인"
+        }
+      ]
+    },
+    {
+      "slug": "obviously-awesome",
+      "stage": 10,
+      "title": "Obviously Awesome",
+      "author": "에이프릴 던포드",
+      "concept": "실제 경쟁 대안",
+      "context": "전용 도구를 파는 회사의 가장 큰 경쟁자는 고객이 매일 쓰는 스프레드시트일 수 있습니다.",
+      "question": "우리 제품을 사지 않은 고객은 실제로 무엇을 계속 쓰고 있나요?",
+      "alt": "고객이 이해하는 제품의 위치",
+      "claims": [
+        "고객이 우리 제품 없이 선택할 대안을 알아야 어떤 차이가 중요한지 판단할 수 있다.",
+        "같은 기능도 제품을 어느 범주에 놓느냐에 따라 고객이 기대하는 가치가 달라진다."
+      ],
+      "editions": [
+        {
+          "lang": "영어판",
+          "isbn": "9781999023058"
+        }
+      ],
+      "links": [
+        {
+          "store": "교보문고",
+          "url": "https://product.kyobobook.co.kr/detail/S000219170180",
+          "kind": "영어판"
+        },
+        {
+          "store": "예스24",
+          "url": "https://www.yes24.com/product/goods/176983262",
+          "kind": "영어판"
+        },
+        {
+          "store": "알라딘",
+          "url": "https://www.aladin.co.kr/shop/wproduct.aspx?ItemId=385452343",
+          "kind": "영어판"
+        },
+        {
+          "store": "리디",
+          "url": null,
+          "kind": "미확인"
+        }
+      ]
+    },
+    {
+      "slug": "sales-pitch",
+      "stage": 10,
+      "title": "Sales Pitch",
+      "author": "에이프릴 던포드",
+      "concept": "구매 기준을 세우는 대화",
+      "context": "고객이 동료에게 구매 이유를 설명하는 장면에서 거꾸로 영업 발표를 설계해 봅니다.",
+      "question": "발표를 들은 사람이 다음 날 사내 회의에서 우리 제품을 어떤 기준으로 추천할까요?",
+      "alt": "구매 결정을 돕는 영업 발표",
+      "claims": [
+        "고객은 가능한 선택지와 각각의 한계를 이해할 때 자신에게 맞는 구매 기준을 세울 수 있다.",
+        "먼저 합의한 기준에 맞춰 제품을 시연하면 어떤 기능이 왜 중요한지 분명해진다."
+      ],
+      "editions": [
+        {
+          "lang": "영어판",
+          "isbn": "9781999023027"
+        }
+      ],
+      "links": [
+        {
+          "store": "교보문고",
+          "url": "https://product.kyobobook.co.kr/detail/S000208665978",
+          "kind": "영어판"
+        },
+        {
+          "store": "예스24",
+          "url": "https://www.yes24.com/product/goods/122067516",
+          "kind": "영어판"
+        },
+        {
+          "store": "알라딘",
+          "url": "https://www.aladin.co.kr/shop/wproduct.aspx?ItemId=323246889",
+          "kind": "영어판"
+        },
+        {
+          "store": "리디",
+          "url": null,
+          "kind": "미확인"
+        }
+      ]
+    },
+    {
+      "slug": "product-led-growth",
+      "stage": 10,
+      "title": "Product-Led Growth",
+      "author": "웨스 부시",
+      "concept": "첫 가치 경험",
+      "context": "가입한 사람이 처음으로 자기 문제를 해결하는 순간을 찾아봅니다.",
+      "question": "무료 사용자가 제품의 가치를 확인하기 전에 거치는 절차 중 하나를 없앤다면요?",
+      "alt": "제품 주도 성장",
+      "claims": [
+        "구매 전에 제품으로 직접 문제를 해결해 본 사람은 유료 전환의 가치를 판단하기 쉽다.",
+        "가입에서 첫 성과까지 걸리는 시간과 노력을 줄이면 더 많은 사용자가 제품의 쓸모를 경험할 수 있다."
+      ],
+      "editions": [
+        {
+          "lang": "영어판",
+          "isbn": "9781777119317"
+        }
+      ],
+      "links": [
+        {
+          "store": "교보문고",
+          "url": "https://product.kyobobook.co.kr/detail/S000035055383",
+          "kind": "영어판"
+        },
+        {
+          "store": "예스24",
+          "url": "https://www.yes24.com/product/goods/95016110",
+          "kind": "영어판"
+        },
+        {
+          "store": "알라딘",
+          "url": "https://www.aladin.co.kr/shop/wproduct.aspx?ItemId=235111786",
+          "kind": "영어판"
+        },
+        {
+          "store": "리디",
+          "url": null,
+          "kind": "미확인"
+        }
+      ]
+    },
+    {
+      "slug": "going-viral",
+      "stage": 11,
+      "title": "고잉 바이럴",
+      "author": "브렌던 케인",
+      "concept": "반복 가능한 영상 형식",
+      "context": "같은 주제의 영상 두 편에서 첫 장면과 결말을 공개하는 순서를 비교합니다.",
+      "question": "시청자가 끝까지 기다린 답은 무엇이고, 어느 장면에서 그 질문이 생겼나요?",
+      "alt": "The Guide to Going Viral",
+      "claims": [
+        "인기 영상 여러 편에서 반복되는 전개 방식을 찾으면 다른 주제로 시험할 가설이 생긴다.",
+        "첫 장면에서 생긴 궁금증을 뒤의 장면들이 어떻게 키우고 해소하는지가 시청 지속에 영향을 준다."
+      ],
+      "editions": [
+        {
+          "lang": "한국어판",
+          "isbn": "9791157833979"
+        },
+        {
+          "lang": "영어판",
+          "isbn": "9798999513120"
+        }
+      ],
+      "links": [
+        {
+          "store": "교보문고",
+          "url": "https://product.kyobobook.co.kr/detail/S000219852985",
+          "kind": "한국어판"
+        },
+        {
+          "store": "예스24",
+          "url": "https://www.yes24.com/product/goods/188830348",
+          "kind": "한국어판"
+        },
+        {
+          "store": "알라딘",
+          "url": "https://www.aladin.co.kr/shop/wproduct.aspx?ItemId=391704318",
+          "kind": "한국어판"
+        },
+        {
+          "store": "리디",
+          "url": null,
+          "kind": "미확인"
+        }
+      ]
+    },
+    {
+      "slug": "zero-click-marketing",
+      "stage": 11,
+      "title": "Zero Click Marketing",
+      "author": "아만다 나티비다드 · 랜드 피시킨",
+      "concept": "클릭 없이 남는 가치",
+      "context": "검색 결과나 피드 안에서 답을 얻고 며칠 뒤 브랜드 이름을 직접 검색하는 독자를 생각해 봅니다.",
+      "question": "링크 클릭이 줄고 브랜드 검색이 늘었다면 어떤 자료를 더 봐야 두 현상의 관계를 판단할 수 있을까요?",
+      "alt": "클릭 없이 브랜드를 알리는 법",
+      "claims": [
+        "독자가 플랫폼 안에서 답을 얻어도 브랜드를 기억하거나 다른 사람에게 추천할 수 있다.",
+        "사이트 유입만 집계하면 구매 전에 여러 채널에서 형성된 수요를 놓치기 쉽다."
+      ],
+      "editions": [
+        {
+          "lang": "영어판",
+          "isbn": "9781962339315"
+        }
+      ],
+      "links": [
+        {
+          "store": "교보문고",
+          "url": "https://product.kyobobook.co.kr/detail/S000221322968",
+          "kind": "영어판"
+        },
+        {
+          "store": "예스24",
+          "url": "https://www.yes24.com/product/goods/196537227",
+          "kind": "영어판"
+        },
+        {
+          "store": "알라딘",
+          "url": null,
+          "kind": "미확인"
+        },
+        {
+          "store": "리디",
+          "url": null,
+          "kind": "미확인"
+        }
+      ]
+    }
+  ],
+  "debates": [
+    {
+      "topic": "브랜드 성장",
+      "question": "한 단어를 선점할까, 판매처를 늘릴까?",
+      "scenario": "지역 커피 브랜드가 다음 분기 예산으로 포장 디자인을 바꾸거나 편의점 100곳에 입점할 수 있다. 어디에 쓸까?",
+      "sides": [
+        [
+          4,
+          1,
+          "‘무가당’에 집중한다",
+          "달콤한 라테 신제품을 미루고, 모든 포장 앞면에 무가당이라는 한 가지 약속을 담는다.",
+          "매장에 제품은 충분하지만 고객이 경쟁 제품과의 차이를 설명하지 못한다."
+        ],
+        [
+          6,
+          1,
+          "더 많은 매장에 들어간다",
+          "기존 포장을 유지하고 출근길 편의점에서 바로 살 수 있도록 입점과 재고 확보에 투자한다.",
+          "브랜드를 아는 사람도 근처에서 찾지 못해 다른 커피를 산다."
+        ]
+      ],
+      "test": "두 지역에 같은 예산을 쓰고 12주 뒤 처음 구매한 가구 수를 비교하자. 포장을 바꾼 지역에서 인지도만 올랐다면 다음 예산도 같은 곳에 쓸까?"
+    },
+    {
+      "topic": "광고 효과",
+      "question": "주문이 적은 광고를 내릴까, 더 지켜볼까?",
+      "scenario": "가구 회사의 할인 광고는 주문을 바로 만든다. 장인의 작업을 담은 영상은 주문이 적지만 브랜드를 기억하는 사람이 늘었다. 다음 달에는 한 편만 집행할 수 있다.",
+      "sides": [
+        [
+          8,
+          1,
+          "주문을 만든 광고에 집중한다",
+          "광고별 주문 코드를 나누고 할인액과 반품 비용까지 뺀 이익이 큰 쪽에 예산을 옮긴다.",
+          "구매까지 걸리는 기간을 충분히 기다려도 영상 집행 지역의 추가 이익이 작다."
+        ],
+        [
+          10,
+          1,
+          "장인 영상을 이어 간다",
+          "영상의 작업 장면과 문구를 매장에도 쓰고, 가구를 바꿀 때 떠올릴 인상을 반복한다.",
+          "당장 주문하지 않은 사람도 나중에 매장에 와서 영상 속 제품을 이름으로 찾는다."
+        ]
+      ],
+      "test": "영상 집행 지역과 비교 지역의 6개월 누적 이익을 보자. 이번 달 주문 코드에 잡히지 않은 매장 구매까지 더하면 순위가 바뀔까?"
+    },
+    {
+      "topic": "고객 확보",
+      "question": "지금 살 사람에게만 광고할까?",
+      "scenario": "회계 서비스가 첫 광고비 300만 원을 쓴다. ‘세무사 교체’를 검색한 사람과 ‘첫 부가세 신고’를 검색한 사람 중 누구에게 먼저 보여 줄까?",
+      "sides": [
+        [
+          12,
+          0,
+          "교체할 고객을 찾는다",
+          "세무사 교체를 알아보는 사람에게 인수인계 일정과 견적 상담을 바로 제안한다.",
+          "상담 후 계약률이 높고 이 고객층에 아직 광고가 충분히 닿지 않았다."
+        ],
+        [
+          22,
+          0,
+          "첫 신고부터 돕는다",
+          "처음 신고하는 사업자에게 준비 서류와 흔한 실수를 알려 주고, 혼자 하기 어려운 대목에서 상담을 제안한다.",
+          "교체 검색 광고의 단가가 높고 첫 신고 자료를 본 사업자들이 신고철에 계약한다."
+        ]
+      ],
+      "test": "각각 150만 원을 썼다고 하자. 2주 뒤 상담 수와 신고철이 끝난 뒤 유료 계약당 비용이 서로 다른 승자를 가리키면 무엇을 따를까?"
+    },
+    {
+      "topic": "콘텐츠 공개",
+      "question": "자료를 받으려면 이메일을 남기게 할까?",
+      "scenario": "채용 담당자를 위한 면접 질문 20개가 준비됐다. 첫 게시물에서 독자가 어디까지 볼 수 있게 할까?",
+      "sides": [
+        [
+          18,
+          1,
+          "구독으로 연결한다",
+          "질문 세 개를 예시로 보여 주고 나머지는 구독을 신청한 사람에게 보낸다. 다음 편으로 평가표를 보낸다.",
+          "구독자가 후속 자료를 꾸준히 읽고 상담을 신청한다."
+        ],
+        [
+          32,
+          0,
+          "게시물 안에 전부 싣는다",
+          "질문 20개를 한 번에 저장할 수 있게 공개한다. 팀 안에서 전달할 때 출처도 함께 보이게 한다.",
+          "링크를 누르는 사람은 적어도 동료에게 자료를 받았다는 신규 고객이 많다."
+        ]
+      ],
+      "test": "비슷한 주제 두 편을 서로 다른 방식으로 배포하자. 30일 동안 구독 수와 실제 상담 수를 따로 세고, 처음 알게 된 경로도 물어보면 어떤 차이가 날까?"
+    },
+    {
+      "topic": "첫 제안",
+      "question": "작게 시작할까, 처음부터 큰 계약을 제안할까?",
+      "scenario": "온라인 운동 코치가 첫 상담을 마쳤다. 고객은 한 번도 수업을 들어 본 적이 없다. 결제 화면에 어떤 상품을 먼저 놓을까?",
+      "sides": [
+        [
+          16,
+          0,
+          "체험 수업부터 판다",
+          "첫 수업에서 자세 한 가지를 바로잡고, 혼자 연습하다 막히는 부분에 맞춰 장기 코칭을 소개한다.",
+          "체험 전에는 결제를 망설이지만 수업을 마친 사람 대부분이 다음 수업을 예약한다."
+        ],
+        [
+          21,
+          1,
+          "12주 코칭부터 제안한다",
+          "목표에 맞는 전체 계획과 가격을 먼저 보여 준다. 기간이 부담스럽다면 2주 과정으로 줄인다.",
+          "첫 상담부터 장기 계획을 원하는 사람이 많고 체험 고객은 다음 결제로 잘 이어지지 않는다."
+        ]
+      ],
+      "test": "첫 결제율과 90일 뒤 상담 한 건당 이익을 비교하자. 코치의 수업 시간이 한정돼 있다면 어느 쪽이 유리할까?"
+    },
+    {
+      "topic": "제품 판매",
+      "question": "먼저 시연할까, 직접 써 보게 할까?",
+      "scenario": "재고 관리 도구의 첫 화면에 버튼 하나만 놓을 수 있다. 방문자는 아직 자기 매장에 맞는 기능을 모른다.",
+      "sides": [
+        [
+          29,
+          1,
+          "시연을 예약하게 한다",
+          "현재 쓰는 장부의 한계를 함께 짚고, 합의한 기준에 맞춰 두 매장 사이의 재고 이동을 시연한다.",
+          "고객이 기존 방식과의 차이를 이해한 뒤에야 어떤 기능을 시험할지 안다."
+        ],
+        [
+          30,
+          0,
+          "바로 체험하게 한다",
+          "예시 장부를 미리 넣어 두고 방문자가 직접 한 번 눌러 품절 예상 목록을 뽑게 한다.",
+          "처음 온 사람도 안내 없이 몇 분 만에 자신의 문제를 해결하고 동료를 초대한다."
+        ]
+      ],
+      "test": "방문자 100명당 30일 뒤에도 사용하는 유료 매장 수를 비교하자. 시연에 든 직원 시간까지 고려하면 선택이 달라질까?"
+    },
+    {
+      "topic": "광고 제목",
+      "question": "첫 줄에 혜택을 밝힐까, 궁금증을 남길까?",
+      "scenario": "같은 여행 가방을 소개하는 짧은 영상 두 편을 만든다. 첫 3초만 바꿀 수 있다.",
+      "sides": [
+        [
+          9,
+          0,
+          "혜택을 먼저 보여 준다",
+          "‘셔츠 다섯 벌을 기내 가방 하나에’라는 제목과 함께 짐을 다 싼 모습을 보여 준다.",
+          "해결할 문제가 분명한 여행자들이 혜택을 보자마자 제품을 살펴본다."
+        ],
+        [
+          31,
+          1,
+          "결과를 잠시 감춘다",
+          "가방 위에 셔츠를 한 벌씩 더 올리며 ‘몇 벌째에 지퍼가 안 잠길까요?’라고 묻는다. 끝에서 답을 보여 준다.",
+          "결과를 확인하려고 남은 시청자가 수납 방식까지 본 뒤 제품을 찾는다."
+        ]
+      ],
+      "test": "두 영상의 끝까지 본 비율과 노출 천 회당 구매 수를 따로 비교하자. 시청 시간만 늘어난다면 다음 영상에서도 답을 감출까?"
+    },
+    {
+      "topic": "시장 선택",
+      "question": "기존 욕구를 공략할까, 안 사던 이유를 없앨까?",
+      "scenario": "주말 요리 교실에 빈자리가 많다. 한 달 동안 광고를 다시 만들거나 수업 방식을 바꿀 수 있다.",
+      "sides": [
+        [
+          15,
+          0,
+          "이미 원하는 결과를 보여 준다",
+          "홈파티에 관심 있는 사람에게 한 번의 수업으로 완성할 저녁 식탁을 보여 주고 기존 수업을 판매한다.",
+          "수업을 찾는 사람은 충분하지만 지금 광고로는 무엇을 만들 수 있는지 알기 어렵다."
+        ],
+        [
+          5,
+          1,
+          "참여 장벽을 없앤다",
+          "퇴근 뒤 장보기와 설거지가 부담인 사람을 위해 재료 손질과 뒷정리를 포함한 40분 수업을 연다.",
+          "기존 수업에 관심 없던 사람들이 짧은 수업에는 실제로 예약금을 낸다."
+        ]
+      ],
+      "test": "같은 비용을 쓰고 한 달 뒤 신규 수강생 수와 수업당 이익을 확인하자. 수강생은 늘고 준비 비용도 늘었다면 어느 방식을 유지할까?"
+    }
+  ]
+}

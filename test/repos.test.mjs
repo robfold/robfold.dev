@@ -40,6 +40,11 @@ test("every repo gets a page built from its README, with links pointing at this 
       const html = await readFile(join(out, r.repo, "index.html"), "utf8");
       assert.equal((html.match(/<h1\b/g) || []).length, 1, `${r.repo} keeps only the page title`);
       assert.match(html, new RegExp(`<html lang="${r.lang === "ko" ? "ko" : "en"}">`), `${r.repo} lang`);
+      if (r.summaryOnly) {
+        assert.ok(html.includes(r[r.lang]));
+        assert.ok(!html.includes("skills/x/SKILL.md"));
+        continue;
+      }
       assert.ok(html.includes(`href="https://github.com/robfold/${r.repo}/blob/HEAD/skills/x/SKILL.md"`), `${r.repo} file link`);
       assert.ok(html.includes(`src="/${r.repo}/_files/assets/demo.gif"`) && html.includes(`src="/${r.repo}/_files/assets/hero.png"`), `${r.repo} images`);
       assert.ok(!html.includes(".workers.dev"), `${r.repo} still links the old site`);
