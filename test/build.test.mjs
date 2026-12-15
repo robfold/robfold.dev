@@ -133,6 +133,10 @@ test("the build lists every repo in both languages and in llms.txt", async () =>
     // These pages exist even when repository READMEs have not been synced.
     const club = JSON.parse(await readFile(new URL("../scripts/club.json", import.meta.url), "utf8"));
     assert.equal(club.books.length, 33);
+    for (const b of club.books) {
+      const html = await readFile(join(out, "bookclub", b.slug, "index.html"), "utf8");
+      assert.ok(!html.includes(`href="null"`));
+    }
     assert.equal(club.debates.length, 8);
     assert.equal(club.stages.length, 12);
     const expectedPaths = [

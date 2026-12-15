@@ -37,7 +37,7 @@ export function clubPages(esc) {
     <section><h2>${esc(b.concept)}</h2><p>${esc(b.context)}</p><ol>${b.claims.map(c=>'<li>'+esc(c)+'</li>').join("")}</ol></section>
     <section><h2>같이 읽을 질문</h2><p>${esc(b.question)}</p>${related}</section>
     <section id="edition"><h2>판본과 서점</h2>${b.editions.map(e=>`<div>${esc(e.lang)} · ISBN ${esc(e.isbn)}</div>`).join("")}
-    ${b.links.map(l=>row("↗",esc(l.url),l.store,l.kind)).join("")}</section>
+    ${b.links.filter(l=>l.url).map(l=>row("↗",esc(l.url),l.store,l.kind)).join("")}</section>
     <nav class="cl-nav">${k?'<a href="'+book(books[k-1])+'">이전 책</a>':''}<a href="/bookclub/marketing/">전체 목록</a>${books[k+1]?'<a href="'+book(books[k+1])+'">다음 책</a>':''}</nav>`);
   });
   debates.forEach((d,i)=>page(issue(i),d.question,d.scenario,`
