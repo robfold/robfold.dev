@@ -144,9 +144,17 @@ test("the build lists every repo in both languages and in llms.txt", async () =>
       ...club.books.map(b=>"/bookclub/"+b.slug+"/"),
       ...club.debates.map((_,i)=>"/bookclub/issues/"+String(i+1).padStart(2,"0")+"/"),
       "/", "/ko/", "/privacy/", "/ko/privacy/", "/kit/", "/ko/kit/",
-      "/lane-desk/",
+      "/lane-desk/", "/ste-ko-check/",
       "/ko/notes/", "/ko/notes/lane-desk-first-window/",
     ];
+    const checker = await readFile(join(out, "ste-ko-check", "index.html"), "utf8");
+    for (const asset of ["check.js", "rules.js", "check.css"]) {
+      assert.ok(checker.includes(`"${asset}"`));
+      await readFile(join(out, "ste-ko-check", asset));
+    }
+    for (const issue of [13, 14]) {
+      assert.ok(checker.includes(`href="https://github.com/robfold/ste-ko/issues/${issue}"`));
+    }
     const locations = Array.from(sitemap.matchAll(/<loc>([^<]+)<\/loc>/g), match => match[1]);
     assert.deepEqual(locations.sort(), expectedPaths.map(path => source.site.origin + path).sort());
     for (const page of ["privacy", "subscribed", "subscribe-error", "unsubscribe", "unsubscribed", "confirm", "confirmed", "confirm-error"]) {
