@@ -11,16 +11,23 @@ const NO_CONTENT = join(tmpdir(), "robfold-no-synced-readmes");
 const source = JSON.parse(await readFile(new URL("../skills.json", import.meta.url), "utf8"));
 const clone = () => structuredClone(source);
 
-test("both home pages offer only STE-KO and keep existing subscription links working", async () => {
+test("both home pages introduce Rob, feature only STE-KO and preserve legacy anchors", async () => {
   const out = await mkdtemp(join(tmpdir(), "robfold-build-"));
   try {
     await build({ outDir: out, data: clone(), contentDir: NO_CONTENT });
     for (const [file, lang] of [["index.html", "en"], [join("ko", "index.html"), "ko"]]) {
       const html = await readFile(join(out, file), "utf8");
-      assert.match(html, /<h1[^>]*>STE-KO<\/h1>/);
-      assert.ok(html.includes('href="/ste-ko-check/"'));
-      assert.ok(html.includes('href="https://github.com/robfold/ste-ko"'));
-      assert.ok(html.includes('id="projects"') && html.includes('id="subscribe"') && html.includes('href="#subscribe"'));
+      const suffix = lang === "en" ? "en/" : "";
+      assert.match(html, /<h1>Rob\.<\/h1>/);
+      assert.ok(html.includes('<h2 id="ste-ko">STE-KO</h2>'));
+      assert.ok(html.includes(`href="/ste-ko-check/${suffix}"`));
+      assert.ok(html.includes(`href="/ste-ko/${suffix}"`));
+      assert.ok(html.includes('src="/rob-r.webp"'));
+      assert.equal(html.match(/class="sample"/g).length, 3);
+      assert.equal(html.match(/<details name="method"/g).length, 4);
+      assert.equal(html.match(/class="release"/g).length, 3);
+      for (const id of ["work", "log", "projects", "subscribe"]) assert.ok(html.includes(`id="${id}"`));
+      assert.doesNotMatch(html, /href="#subscribe"|<script(?![^>]*src=)|<style\b|noindex/);
       assert.equal(html.split('id="subscribe-form"').length - 1, 1);
       assert.doesNotMatch(html, /\/kit\/|키트|Agent Team Kit|\$29|class="kit-box"|latest-notes|\/bookclub\/|\/skills\.json|\/llms\.txt|\/failures/);
       for (const r of source.repos) {
@@ -94,11 +101,11 @@ test("every page footer carries the contact address", async () => {
   const out = await mkdtemp(join(tmpdir(), "robfold-build-"));
   try {
     await build({ outDir: out, data: clone(), contentDir: NO_CONTENT });
-    const link = '<a href="mailto:rob@robfold.dev">rob@robfold.dev</a>';
+    const link = '<a href="mailto:rob@robfold.dev">';
     for (const file of ["index.html", join("ko", "index.html"), join("privacy", "index.html"), join("ko", "privacy", "index.html"), join("kit", "index.html"), join("ko", "kit", "index.html")]) {
       const html = await readFile(join(out, file), "utf8");
       const footer = html.slice(html.indexOf("<footer>"), html.indexOf("</footer>"));
-      assert.ok(footer.includes(link), `${file} footer contact`);
+      assert.ok(footer.includes(link) && footer.includes("rob@robfold.dev</"), `${file} footer contact`);
     }
   } finally {
     await rm(out, { recursive: true, force: true });
@@ -141,6 +148,8 @@ test("the full catalog remains available to tools without appearing on the home 
     assert.match(en, /<html lang="en">/);
     assert.match(ko, /<html lang="ko">/);
     assert.deepEqual(JSON.parse(await readFile(join(out, "skills.json"), "utf8")), source);
+    assert.deepEqual(source.featured.map(f => f.repo), ["ste-ko"]);
+    assert.doesNotMatch(llms, /Agent Team Kit|\/kit\//);
     const sitemap = await readFile(join(out, "sitemap.xml"), "utf8");
     // These pages exist even when repository READMEs have not been synced.
     const club = JSON.parse(await readFile(new URL("../scripts/club.json", import.meta.url), "utf8"));
@@ -156,12 +165,12 @@ test("the full catalog remains available to tools without appearing on the home 
       ...club.books.map(b=>"/bookclub/"+b.slug+"/"),
       ...club.debates.map((_,i)=>"/bookclub/issues/"+String(i+1).padStart(2,"0")+"/"),
       "/", "/ko/", "/privacy/", "/ko/privacy/", "/kit/", "/ko/kit/",
-      "/lane-desk/", "/ste-ko-check/",
+      "/lane-desk/", "/ste-ko-check/", "/ste-ko-check/en/", "/ste-ko/", "/ste-ko/en/",
       "/ko/notes/", "/ko/notes/lane-desk-first-window/",
     ];
     const checker = await readFile(join(out, "ste-ko-check", "index.html"), "utf8");
     for (const asset of ["check.js", "rules.js", "check.css"]) {
-      assert.ok(checker.includes(`"${asset}"`));
+      assert.ok(checker.includes(`"/ste-ko-check/${asset}"`));
       await readFile(join(out, "ste-ko-check", asset));
     }
     for (const issue of [13, 14]) {
@@ -178,17 +187,37 @@ test("the full catalog remains available to tools without appearing on the home 
   }
 });
 
-test("both home pages offer just the published STE-KO install command", async () => {
+test("localized stories own installation instructions and checker links, even before README sync", async () => {
   const out = await mkdtemp(join(tmpdir(), "robfold-build-"));
   try {
     await build({ outDir: out, data: clone(), contentDir: NO_CONTENT });
     const ste = source.repos.find((r) => r.repo === "ste-ko");
-    for (const file of ["index.html", "ko/index.html"]) {
-      const home = await readFile(join(out, file), "utf8");
-      assert.deepEqual([...home.matchAll(/data-copy="([^"]+)"/g)].map((m) => m[1]), [ste.install]);
+    for (const [lang, home, suffix] of [["ko", "ko/", ""], ["en", "", "en/"]]) {
+      const landing = await readFile(join(out, home, "index.html"), "utf8");
+      assert.ok(!landing.includes(ste.install));
+      const story = await readFile(join(out, "ste-ko", suffix, "index.html"), "utf8");
+      assert.equal(story.split(`<code>${ste.install}</code>`).length, 2);
+      assert.ok(story.includes("claude plugin install ste-ko@ste-ko --scope user"));
+      assert.ok(story.includes('id="install"') && story.includes('href="https://github.com/robfold/ste-ko"'));
+      assert.ok(story.includes(`href="/ste-ko-check/${suffix}"`));
+      assert.ok(!story.includes('href="/ste-ko/readme/"'));
+      const checker = await readFile(join(out, "ste-ko-check", suffix, "index.html"), "utf8");
+      assert.ok(checker.includes(`href="/ste-ko/${suffix}#install"`));
+      for (const page of [story, checker]) {
+        assert.ok(page.includes(`<html lang="${lang}">`));
+        assert.match(page, /<link rel="canonical"/);
+        assert.doesNotMatch(page, /\/kit\/|#projects|\/bookclub\/|noindex|<form|<style\b|<script(?![^>]*src=)/);
+      }
+    }
+    for (const path of ["portfolio.js","portfolio.css","rob-r.webp"]) await readFile(join(out, path));
+    for (const file of ["privacy/index.html", "ko/unsubscribe/index.html", "bookclub/index.html"]) {
+      const html = await readFile(join(out, file), "utf8");
+      const header = html.slice(html.indexOf("<header"),html.indexOf("</header>"));
+      assert.doesNotMatch(header, /\/kit\/|#projects|\/bookclub\//);
+      assert.ok(header.includes("/ste-ko/") && header.includes("/ste-ko-check/"));
     }
   } finally {
-    await rm(out, { recursive: true, force: true });
+    await rm(out, {recursive: true, force: true});
   }
 });
 

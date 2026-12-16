@@ -37,7 +37,7 @@ test("every repo gets a page built from its README, with links pointing at this 
   await withContent(async (content, out) => {
     await build({ outDir: out, contentDir: content, notesDir: join(content, "no-notes") });
     for (const r of source.repos.filter((r) => !r.site)) {
-      const html = await readFile(join(out, r.repo, "index.html"), "utf8");
+      const html = await readFile(join(out, r.repo, r.repo === "ste-ko" ? "readme" : "", "index.html"), "utf8");
       assert.equal(html.includes('data-copy="'), Boolean(r.install), r.repo + " install command");
       assert.equal((html.match(/<h1\b/g) || []).length, 1, `${r.repo} keeps only the page title`);
       assert.match(html, new RegExp(`<html lang="${r.lang === "ko" ? "ko" : "en"}">`), `${r.repo} lang`);
@@ -65,10 +65,12 @@ test("every repo gets a page built from its README, with links pointing at this 
     const homeEn = await readFile(join(out, "index.html"), "utf8");
     const homeKo = await readFile(join(out, "ko", "index.html"), "utf8");
     for (const home of [homeEn, homeKo]) {
-      assert.ok(home.includes('href="/ste-ko/"'));
+      assert.ok(home.includes(home === homeKo ? 'href="/ste-ko/"' : 'href="/ste-ko/en/"'));
       assert.ok(!home.includes("user-stories"));
     }
     const sitemap = await readFile(join(out, "sitemap.xml"), "utf8");
+    const story = await readFile(join(out, "ste-ko", "index.html"), "utf8");
+    assert.ok(story.includes('href="/ste-ko/readme/"') && sitemap.includes("/ste-ko/readme/"));
     assert.ok(sitemap.includes("https://robfold.dev/scope-harisen/ko/") && sitemap.includes("https://robfold.dev/ste-ko/"));
     const redirects = await readFile(join(out, "_redirects"), "utf8");
     assert.ok(redirects.includes("/write-adr /architecture-decisions/ 301"));
@@ -112,8 +114,10 @@ test("STE-KO still links to the checker and GitHub before syncing READMEs", asyn
     await build({ outDir: dir, contentDir: join(dir, "no-content"), notesDir: join(dir, "no-notes") });
     const homeKo = await readFile(join(dir, "ko", "index.html"), "utf8");
     assert.ok(homeKo.includes('href="/ste-ko-check/"'));
-    assert.ok(homeKo.includes('href="https://github.com/robfold/ste-ko"'));
-    assert.ok(!homeKo.includes('href="/ste-ko/"'), "README page waits for a sync");
+    assert.ok(homeKo.includes('href="/ste-ko/"'));
+    const story = await readFile(join(dir, "ste-ko", "index.html"), "utf8");
+    assert.ok(story.includes('href="https://github.com/robfold/ste-ko"'));
+    assert.ok(!story.includes('href="/ste-ko/readme/"'), "README page waits for a sync");
   } finally {
     await rm(dir, { recursive: true, force: true });
   }
