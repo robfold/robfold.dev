@@ -346,7 +346,7 @@ function repoPage(r, page, html, data) {
   const body = `<article class="note readme">
 <p class="note-meta"><a href="${t.home}#projects">${t.projects}</a> · <a href="${gh}">GitHub</a> · <a class="star" href="${gh}">★ ${t.star}</a>${twin ? ` · <a href="${twin.path}" hreflang="${twin.lang}" lang="${twin.lang}">${t.other.label}</a>` : ""}</p>
 <h1>${esc(r.repo)}</h1>
-<p class="lede">${esc(r[lang])}</p>
+<p class="lede">${esc(r[lang])}</p>${r.repo === "ste-ko" && !html.includes('href="https://robfold.dev/ste-ko-check/"') ? '\n<p><a href="/ste-ko-check/">웹에서 문장 검사하기</a></p>' : ""}
 ${install}
 <div class="readme-body">
 ${html}
@@ -695,7 +695,7 @@ function sitemap(data, notes = []) {
   const langs = [...new Set(notes.map((n) => n.lang))];
   const listed = (r) => (r.site ? r.site.index : REPO_PAGES);
   const repoPaths = data.repos.filter(listed).flatMap((r) => repoPages(r).map((p) => p.path));
-  const paths = [...clubPages(esc).map(c=>c.path), "/", "/ko/", "/kit/", "/ko/kit/", "/privacy/", "/ko/privacy/", ...repoPaths, ...langs.map((l) => `${prefix(l)}/notes/`), ...notes.map(notePath)];
+  const paths = [...clubPages(esc).map(c=>c.path), "/", "/ko/", "/ste-ko-check/", "/kit/", "/ko/kit/", "/privacy/", "/ko/privacy/", ...repoPaths, ...langs.map((l) => `${prefix(l)}/notes/`), ...notes.map(notePath)];
   const urls = paths.map((p) => `  <url><loc>${data.site.origin}${p}</loc></url>`).join("\n");
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`;
 }
@@ -805,6 +805,7 @@ export async function build({ outDir = join(ROOT, "public"), data, notesDir = jo
   for (const f of ["styles.css", "copy.js", "favicon.svg", "favicon-32.png", "apple-touch-icon.png", "og-en.png", "og-ko.png"]) {
     await copyFile(join(ROOT, "static", f), join(outDir, f));
   }
+  await cp(join(ROOT, "static", "ste-ko-check"), join(outDir, "ste-ko-check"), { recursive: true });
   await copyFonts(outDir);
   return outDir;
 }
