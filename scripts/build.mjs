@@ -177,7 +177,7 @@ ${alts.map((a) => `<link rel="alternate" hreflang="${a.lang}" href="${origin}${a
 <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 ${view === "home" ? `<meta name="theme-color" content="#fdfdfc">
-<link rel="stylesheet" href="/seed.css">
+<link rel="stylesheet" href="/seed-profile.css">
 <link rel="stylesheet" href="/fonts/pretendard/pretendardvariable-dynamic-subset.css">
 <link rel="stylesheet" href="/profile.css">` : view ? `<meta name="theme-color" content="#000000">
 <script src="/theme.js"></script>
@@ -636,12 +636,16 @@ export async function build({ outDir = join(ROOT, "public"), data, notesDir = jo
     await mkdir(dirname(file), { recursive: true });
     await writeFile(file, content);
   };
-  // Distribute only the SEED foundation and the four recipes used on the site.
+  // The profile needs only SEED foundations and the Text recipe.
   const seed = join(ROOT, "node_modules", "@seed-design", "css");
-  const recipes = ["action-button", "badge", "segmented-control", "text-input"];
-  const files = ["base.css", ...recipes.map(name => `recipes/${name}.css`)];
-  const css = await Promise.all(files.map(file => readFile(join(seed, file), "utf8")));
-  await write("seed.css", "/* SEED Design · /design/ · /seed-notice.txt */\n" + css.join("\n"));
+  const base = await readFile(join(seed, "base.css"), "utf8");
+  async function seedSheet(file, recipes) {
+    const styles = await Promise.all(recipes.map(name =>
+      readFile(join(seed, "recipes", name + ".css"), "utf8")));
+    await write(file, "/* SEED Design · /design/ · /seed-notice.txt */\n" + [base, ...styles].join("\n"));
+  }
+  await seedSheet("seed.css", ["action-button", "badge", "segmented-control", "text-input"]);
+  await seedSheet("seed-profile.css", ["text.layered"]);
   for (const file of ["NOTICE", "LICENSE"]) {
     await copyFile(join(seed, file), join(outDir, `seed-${file.toLowerCase()}.txt`));
   }

@@ -49,34 +49,39 @@ export function portfolio({lang, view, site, install, esc, hasReadme, checkerBod
   const spec = ste + "/blob/v0.8.0/SPEC.md";
 
   if (view === "home") {
+    // Prefer breaks between phrases, but allow each phrase to reflow under zoom.
+    const phrases = parts => parts.map(part => `<span>${esc(part)}</span>`).join(" ");
     const bio = pick(
-      "제품을 만들고 알리는 일을 합니다. 누가 무엇에 돈을 내는지 살피고, 반복되는 일은 AI와 코드로 줄입니다.",
-      "I build and market products. I look at what people pay for and use AI and code to automate repetitive work."
+      ["제품을 만들고 알리는 일을 합니다.", "누가 무엇에 돈을 내는지 살피고,", "반복되는 일은 AI와 코드로 줄입니다."],
+      ["I build and market products.", "I look at what people pay for", "and use AI and code to automate repetitive work."]
     );
     const project = pick(
-      "기술 문서와 AI 답변을 위한 한국어 글쓰기 규격입니다.",
+      phrases(["기술 문서와 AI 답변을 위한", "한국어 글쓰기 규격입니다."]),
       "A Korean writing guide for technical documentation and AI responses."
     );
     const example = pick(
-      "“로그는 아직 못 봤어”를 “로그를 확인하고 있습니다”로 바꾸면, 시작하지 않은 일을 진행 중이라고 보고하게 됩니다. 이런 차이를 예문으로 정리했습니다.",
+      phrases([
+        "“로그는 아직 못 봤어”를", "“로그를 확인하고 있습니다”로 바꾸면,",
+        "시작하지 않은 일을", "진행 중이라고 보고하게 됩니다.", "이런 차이를 예문으로 정리했습니다."
+      ]),
       "If “I haven’t checked the logs yet” becomes “I’m checking the logs,” the reader thinks work has started. STE-KO covers distinctions like this."
     );
-    return {path, title: "Rob · Robfold", description: bio, alts, body: `<header>
+    return {path, title: "Rob · Robfold", description: bio.join(" "), alts, body: `<header>
 <img src="/rob-r.webp" width="48" height="48" alt="">
-<div><h1>Rob</h1><span>@robfold</span></div>
-<a lang="${other}" hreflang="${other}" href="${locale}">${pick("English", "한국어")}</a>
+<div><h1 class="seed-text seed-text--textStyle_t6Bold">Rob</h1><span class="seed-text seed-text--textStyle_t4Regular">@robfold</span></div>
+<a class="seed-text seed-text--textStyle_t4Medium" lang="${other}" hreflang="${other}" href="${locale}">${pick("English", "한국어")}</a>
 </header>
 <main>
-<p id="work">${bio}</p>
+<p id="work" class="seed-text seed-text--textStyle_articleBody">${phrases(bio)}</p>
 <section id="projects" aria-labelledby="ste-ko">
-<h2 id="ste-ko"><a href="${ste}">STE-KO${icon("external",16)}</a></h2>
-<p>${project}</p>
-<p>${example}</p>
-<a class="spec" href="${spec}#62-사실-추론-미확인을-구분한다-필수">${pick("규칙 6.2 원문", "Read rule 6.2 in Korean")}${icon("external",14)}</a>
+<h2 id="ste-ko" class="seed-text seed-text--textStyle_t6Bold"><a href="${ste}">STE-KO${icon("external",16)}</a></h2>
+<p class="seed-text seed-text--textStyle_articleBody">${project}</p>
+<p class="seed-text seed-text--textStyle_articleBody">${example}</p>
+<a class="spec seed-text seed-text--textStyle_t4Medium" href="${spec}#62-사실-추론-미확인을-구분한다-필수">${pick("규칙 6.2 원문", "Read rule 6.2 in Korean")}${icon("external",14)}</a>
 </section>
 ${letter}</main>
-<footer><a href="mailto:${site.email}">${site.email}</a>
-<a id="log" href="${gh}">GitHub${icon("external",14)}</a></footer>`};
+<footer><a class="seed-text seed-text--textStyle_t4Regular" href="mailto:${site.email}">${site.email}</a>
+<a id="log" class="seed-text seed-text--textStyle_t4Medium" href="${gh}">GitHub${icon("external",14)}</a></footer>`};
   }
 
   // Switching languages in the checker must never clear or send a draft.

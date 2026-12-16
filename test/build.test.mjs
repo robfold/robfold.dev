@@ -17,11 +17,19 @@ test("both home pages introduce Rob, feature only STE-KO and preserve legacy anc
     await build({ outDir: out, data: clone(), contentDir: NO_CONTENT });
     for (const [file, lang] of [["index.html", "en"], [join("ko", "index.html"), "ko"]]) {
       const html = await readFile(join(out, file), "utf8");
-      assert.match(html, /<h1>Rob<\/h1>/);
+      assert.match(html, /<h1 class="seed-text seed-text--textStyle_t6Bold">Rob<\/h1>/);
       assert.ok(html.includes('href="https://github.com/robfold/ste-ko">STE-KO'));
       assert.ok(html.includes('href="https://github.com/robfold/ste-ko/blob/v0.8.0/SPEC.md#62-'));
       assert.ok(html.includes('href="https://github.com/robfold"'));
-      assert.ok(html.includes('href="/profile.css"'));
+      assert.ok(html.includes('href="/profile.css"') && html.includes('href="/seed-profile.css"'));
+      const intro = html.match(/<p id="work" class="seed-text seed-text--textStyle_articleBody">(.*?)<\/p>/)?.[1];
+      assert.ok(intro);
+      assert.equal(html.match(/seed-text--textStyle_articleBody/g).length, 3);
+      const parts = [...intro.matchAll(/<span>([^<]+)<\/span>/g)].map(m => m[1]);
+      assert.equal(parts.join(" "), html.match(/<meta name="description" content="([^"]+)"/)?.[1]);
+      if (lang === "ko") assert.deepEqual(parts, [
+        "제품을 만들고 알리는 일을 합니다.", "누가 무엇에 돈을 내는지 살피고,", "반복되는 일은 AI와 코드로 줄입니다."
+      ]);
       assert.ok(html.includes('src="/rob-r.webp"'));
       assert.ok(html.includes(lang === "ko" ? 'hreflang="en" href="/">English' : 'hreflang="ko" href="/ko/">한국어'));
       assert.doesNotMatch(html, /<script\b|<details|<textarea|id="theme"|class="sample"|\/ste-ko-check\/|\/design\/|\/releases\//);
@@ -100,7 +108,7 @@ test("every page footer carries the contact address", async () => {
   const out = await mkdtemp(join(tmpdir(), "robfold-build-"));
   try {
     await build({ outDir: out, data: clone(), contentDir: NO_CONTENT });
-    const link = '<a href="mailto:rob@robfold.dev">';
+    const link = 'href="mailto:rob@robfold.dev">';
     for (const file of ["index.html", join("ko", "index.html"), join("privacy", "index.html"), join("ko", "privacy", "index.html"), join("kit", "index.html"), join("ko", "kit", "index.html")]) {
       const html = await readFile(join(out, file), "utf8");
       const footer = html.slice(html.indexOf("<footer>"), html.indexOf("</footer>"));
@@ -192,6 +200,8 @@ test("the SEED guide and checker share self-hosted recipes and the same lint eng
     await build({outDir: out, data: clone(), contentDir: NO_CONTENT});
     const read = file => readFile(join(out, file), "utf8");
     const css = await read("seed.css");
+    const textRecipe = await readFile(new URL("../node_modules/@seed-design/css/recipes/text.layered.css", import.meta.url), "utf8");
+    assert.ok((await read("seed-profile.css")).includes(textRecipe));
     for (const recipe of ["seed-action-button", "seed-badge__root", "seed-segmented-control__item", "seed-text-input__value"]) {
       assert.ok(css.includes("." + recipe));
     }
