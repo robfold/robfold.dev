@@ -62,31 +62,27 @@ test("the old failure pages are gone and their addresses go to the home page", a
   }
 });
 
-test("the profile README promotes only STE-KO regardless of the featured catalog", () => {
+test("the profile README continues Rob's bio and links the same STE-KO example as the Korean home", () => {
   const data = clone();
   const ste = data.repos.find((r) => r.repo === "ste-ko");
   const md = profileReadme(data);
-  assert.match(md, /^## \[STE-KO\]/);
+  assert.ok(md.startsWith("누가 무엇에 돈을 내는지 살피고,<br>반복되는 일은 AI와 코드로 줄입니다.\n\n## [STE-KO]"));
+  assert.ok(md.includes("기술 문서와 AI 답변을 위한 한국어 글쓰기 규격입니다."));
+  assert.ok(md.includes("“로그는 아직 못 봤어”를 “로그를 확인하고 있습니다”로 바꾸면,"));
+  assert.ok(md.includes("[규칙 6.2 원문]"));
   assert.deepEqual([...md.matchAll(/\]\(([^)]+)\)/g)].map((m) => m[1]), [
     "https://github.com/robfold/ste-ko",
-    "https://robfold.dev/ste-ko-check/",
-    "https://github.com/robfold/ste-ko/blob/main/SPEC.md",
+    "https://github.com/robfold/ste-ko/blob/v0.8.0/SPEC.md#62-사실-추론-미확인을-구분한다-필수",
+    "https://robfold.dev/ko/",
+    "mailto:rob@robfold.dev",
   ]);
-  assert.ok(md.includes(ste.install));
-  assert.doesNotMatch(md, /Agent Team Kit|키트|\$29|\/kit\//i);
+  assert.doesNotMatch(md, /검사|ste-ko-check|설치|npx|Agent Team Kit|키트|\$29|\/kit\//i);
   data.repos = [ste];
+  ste.install = null;
   data.featured = [];
   assert.equal(profileReadme(data), md);
   data.repos = [];
   assert.throws(() => profileReadme(data), /ste-ko/);
-});
-
-test("the profile omits installation instructions when STE-KO has no install command", () => {
-  const data = clone();
-  data.repos.find((r) => r.repo === "ste-ko").install = null;
-  const md = profileReadme(data);
-  assert.doesNotMatch(md, /설치하기|npx|```/);
-  assert.ok(md.includes("/ste-ko-check/"));
 });
 
 test("every page carries the R. mark icons and a link-preview image in its language", async () => {

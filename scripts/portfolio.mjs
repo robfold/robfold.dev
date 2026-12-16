@@ -8,6 +8,18 @@ export const portfolioPaths = {
   checker: { ko: "/ste-ko-check/", en: "/ste-ko-check/en/" },
 };
 
+const specPath = "/blob/v0.8.0/SPEC.md";
+export const rule62Path = specPath + "#62-사실-추론-미확인을-구분한다-필수";
+export const profileKo = {
+  bio: "제품을 만들고 알리는 일을 합니다.",
+  work: ["누가 무엇에 돈을 내는지 살피고,", "반복되는 일은 AI와 코드로 줄입니다."],
+  project: ["기술 문서와 AI 답변을 위한", "한국어 글쓰기 규격입니다."],
+  example: [
+    "“로그는 아직 못 봤어”를", "“로그를 확인하고 있습니다”로 바꾸면,",
+    "시작하지 않은 일을", "진행 중이라고 보고하게 됩니다.", "이런 차이를 예문으로 정리했습니다."
+  ],
+};
+
 const shapes = {
   gh: '<path fill="currentColor" stroke="none" d="M12 .9a11.4 11.4 0 0 0-3.6 22.2c.6.1.8-.2.8-.6v-2.1c-3.2.7-3.9-1.4-3.9-1.4-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.7 2.7 1.2 3.4.9.1-.7.4-1.2.8-1.5-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11.1 11.1 0 0 1 5.8 0c2.2-1.5 3.1-1.2 3.1-1.2.7 1.6.3 2.8.2 3.1.7.8 1.2 1.8 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.2c0 .4.2.7.8.6A11.4 11.4 0 0 0 12 .9Z"/>',
   external: '<path d="M5 19 19 5M6 5h13v13"/>',
@@ -46,24 +58,21 @@ export function portfolio({lang, view, site, install, esc, hasReadme, checkerBod
   alts.push({lang:"x-default", path:portfolioPaths[view].en});
   const gh = site.github;
   const ste = gh + "/ste-ko";
-  const spec = ste + "/blob/v0.8.0/SPEC.md";
+  const spec = ste + specPath;
 
   if (view === "home") {
     // Prefer breaks between phrases, but allow each phrase to reflow under zoom.
     const phrases = parts => parts.map(part => `<span>${esc(part)}</span>`).join(" ");
     const bio = pick(
-      ["제품을 만들고 알리는 일을 합니다.", "누가 무엇에 돈을 내는지 살피고,", "반복되는 일은 AI와 코드로 줄입니다."],
+      [profileKo.bio, ...profileKo.work],
       ["I build and market products.", "I look at what people pay for", "and use AI and code to automate repetitive work."]
     );
     const project = pick(
-      phrases(["기술 문서와 AI 답변을 위한", "한국어 글쓰기 규격입니다."]),
+      phrases(profileKo.project),
       "A Korean writing guide for technical documentation and AI responses."
     );
     const example = pick(
-      phrases([
-        "“로그는 아직 못 봤어”를", "“로그를 확인하고 있습니다”로 바꾸면,",
-        "시작하지 않은 일을", "진행 중이라고 보고하게 됩니다.", "이런 차이를 예문으로 정리했습니다."
-      ]),
+      phrases(profileKo.example),
       "If “I haven’t checked the logs yet” becomes “I’m checking the logs,” the reader thinks work has started. STE-KO covers distinctions like this."
     );
     return {path, title: "Rob · Robfold", description: bio.join(" "), alts, body: `<header>
@@ -77,7 +86,7 @@ export function portfolio({lang, view, site, install, esc, hasReadme, checkerBod
 <h2 id="ste-ko" class="seed-text seed-text--textStyle_t6Bold"><a href="${ste}">STE-KO${icon("external",16)}</a></h2>
 <p class="seed-text seed-text--textStyle_articleBody">${project}</p>
 <p class="seed-text seed-text--textStyle_articleBody">${example}</p>
-<a class="spec seed-text seed-text--textStyle_t4Medium" href="${spec}#62-사실-추론-미확인을-구분한다-필수">${pick("규칙 6.2 원문", "Read rule 6.2 in Korean")}${icon("external",14)}</a>
+<a class="spec seed-text seed-text--textStyle_t4Medium" href="${ste}${rule62Path}">${pick("규칙 6.2 원문", "Read rule 6.2 in Korean")}${icon("external",14)}</a>
 </section>
 ${letter}</main>
 <footer><a class="seed-text seed-text--textStyle_t4Regular" href="mailto:${site.email}">${site.email}</a>
