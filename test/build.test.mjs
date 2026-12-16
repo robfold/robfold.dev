@@ -17,15 +17,14 @@ test("both home pages introduce Rob, feature only STE-KO and preserve legacy anc
     await build({ outDir: out, data: clone(), contentDir: NO_CONTENT });
     for (const [file, lang] of [["index.html", "en"], [join("ko", "index.html"), "ko"]]) {
       const html = await readFile(join(out, file), "utf8");
-      const suffix = lang === "en" ? "en/" : "";
-      assert.match(html, /<h1>Rob\.<\/h1>/);
-      assert.ok(html.includes('<h2 id="ste-ko">STE-KO</h2>'));
-      assert.ok(html.includes(`href="/ste-ko-check/${suffix}"`));
-      assert.ok(html.includes(`href="/ste-ko/${suffix}"`));
+      assert.match(html, /<h1>Rob<\/h1>/);
+      assert.ok(html.includes('href="https://github.com/robfold/ste-ko">STE-KO'));
+      assert.ok(html.includes('href="https://github.com/robfold/ste-ko/blob/v0.8.0/SPEC.md#62-'));
+      assert.ok(html.includes('href="https://github.com/robfold"'));
+      assert.ok(html.includes('href="/profile.css"'));
       assert.ok(html.includes('src="/rob-r.webp"'));
-      assert.equal(html.match(/class="sample"/g).length, 3);
-      assert.equal(html.match(/<details name="method"/g).length, 4);
-      assert.equal(html.match(/class="release"/g).length, 3);
+      assert.ok(html.includes(lang === "ko" ? 'hreflang="en" href="/">English' : 'hreflang="ko" href="/ko/">한국어'));
+      assert.doesNotMatch(html, /<script\b|<details|<textarea|id="theme"|class="sample"|\/ste-ko-check\/|\/design\/|\/releases\//);
       for (const id of ["work", "log", "projects", "subscribe"]) assert.ok(html.includes(`id="${id}"`));
       assert.doesNotMatch(html, /href="#subscribe"|<script(?![^>]*src=)|<style\b|noindex/);
       assert.equal(html.split('id="subscribe-form"').length - 1, 1);
@@ -145,8 +144,8 @@ test("the full catalog remains available to tools without appearing on the home 
     for (const r of source.repos) {
       assert.ok(llms.includes(`[${r.repo}](https://github.com/robfold/${r.repo})`), `llms missing ${r.repo}`);
     }
-    assert.match(en, /<html lang="en" data-seed-color-mode="dark-only">/);
-    assert.match(ko, /<html lang="ko" data-seed-color-mode="dark-only">/);
+    assert.match(en, /<html lang="en" data-seed-color-mode="light-only">/);
+    assert.match(ko, /<html lang="ko" data-seed-color-mode="light-only">/);
     assert.deepEqual(JSON.parse(await readFile(join(out, "skills.json"), "utf8")), source);
     assert.deepEqual(source.featured.map(f => f.repo), ["ste-ko"]);
     assert.doesNotMatch(llms, /Agent Team Kit|\/kit\//);
@@ -209,10 +208,10 @@ test("the SEED guide and checker share self-hosted recipes and the same lint eng
         assert.ok(page.includes('src="/ste-ko-check/lint.js"'));
         assert.ok(page.includes('class="seed-text-input__value '));
       }
-      for (const page of [system, checker, await read(home+"index.html"), await read("ste-ko/"+suffix+"index.html")]) {
+      for (const page of [system, checker, await read("ste-ko/"+suffix+"index.html")]) {
         assert.ok(page.includes(`href="/${path}"`));
         assert.ok(page.includes('href="/seed.css"') && page.includes('id="theme"'));
-        // The four routes must render a single shared introduction in both languages.
+        // The legacy tool, case study and reference pages share their own header.
         assert.equal(page.match(/class="page-head"/g)?.length, 1);
         assert.match(page, /<main [^>]+>\s*<section class="page-head">\s*<h1>[^]*?<\/h1>\s*<p class="page-intro">/);
         assert.equal(page.match(/class="page-controls"/g)?.length, 1);
