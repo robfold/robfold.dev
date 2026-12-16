@@ -41,7 +41,7 @@ function isRetiredLink(href, base) {
 export const RESERVED = new Set([
   "ko", "en", "api", "assets", "doctrine", "skills", "notes", "uses", "book", "failures", "covers",
   "privacy", "subscribed", "subscribe-error", "unsubscribe", "unsubscribed",
-  "confirm", "confirmed", "confirm-error", "ste-ko-check",
+  "confirm", "confirmed", "confirm-error", "ste-ko-check", "design",
 ]);
 
 export function validate(data) {
@@ -157,7 +157,7 @@ function layout({ lang, path, title, description, body, data, alts, view }) {
   const origin = data.site.origin;
   const p = prefix(lang);
   const head = `<!doctype html>
-<html lang="${lang}">
+<html lang="${lang}"${view ? ' data-seed-color-mode="dark-only"' : ""}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -177,12 +177,16 @@ ${alts.map((a) => `<link rel="alternate" hreflang="${a.lang}" href="${origin}${a
 <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 ${view ? `<meta name="theme-color" content="#000000">
+<script src="/theme.js"></script>
+<link rel="stylesheet" href="/seed.css">
 <link rel="stylesheet" href="/fonts/pretendard/pretendardvariable-dynamic-subset.css">
 <script defer src="/portfolio.js"></script>${view === "checker" ? `
 <link rel="stylesheet" href="/ste-ko-check/check.css">
-<script defer src="/ste-ko-check/rules.js"></script>
-<script defer src="/ste-ko-check/check.js"></script>` : ""}
-<link rel="stylesheet" href="/portfolio.css">` : `<link rel="preload" href="/fonts/literata/files/literata-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin>
+` : ""}${view === "checker" || view === "system" ? `<script defer src="/ste-ko-check/rules.js"></script>
+<script defer src="/ste-ko-check/lint.js"></script>
+<script defer src="${view === "checker" ? "/ste-ko-check/check.js" : "/design.js"}"></script>` : ""}
+<link rel="stylesheet" href="/portfolio.css">
+<link rel="stylesheet" href="/robfold-seed.css">` : `<link rel="preload" href="/fonts/literata/files/literata-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/fonts/pretendard/pretendardvariable-dynamic-subset.css">
 <link rel="stylesheet" href="/fonts/literata/literata.css">
 <link rel="stylesheet" href="/fonts/fira-sans/fira-sans.css">
@@ -629,6 +633,15 @@ export async function build({ outDir = join(ROOT, "public"), data, notesDir = jo
     await mkdir(dirname(file), { recursive: true });
     await writeFile(file, content);
   };
+  // Distribute only the SEED foundation and the four recipes used on the site.
+  const seed = join(ROOT, "node_modules", "@seed-design", "css");
+  const recipes = ["action-button", "badge", "segmented-control", "text-input"];
+  const files = ["base.css", ...recipes.map(name => `recipes/${name}.css`)];
+  const css = await Promise.all(files.map(file => readFile(join(seed, file), "utf8")));
+  await write("seed.css", "/* SEED Design · /design/ · /seed-notice.txt */\n" + css.join("\n"));
+  for (const file of ["NOTICE", "LICENSE"]) {
+    await copyFile(join(seed, file), join(outDir, `seed-${file.toLowerCase()}.txt`));
+  }
   const checkerBody = await readFile(join(ROOT, "scripts", "checker.html"), "utf8");
   const ste = steKo(data);
   for (const lang of ["en", "ko"]) {
@@ -687,7 +700,7 @@ export async function build({ outDir = join(ROOT, "public"), data, notesDir = jo
   // A landing page that is not ready for search (site.index false) stays out of crawling, as it did on its old address.
   const unlisted = data.repos.filter((r) => r.site && !r.site.index).map((r) => `Disallow: /${r.repo}/\n`).join("");
   await write("robots.txt", `User-agent: *\nAllow: /\nDisallow: /api/\n${unlisted}\nSitemap: ${data.site.origin}/sitemap.xml\n`);
-  for (const f of ["styles.css", "copy.js", "portfolio.css", "portfolio.js", "rob-r.webp", "favicon.svg", "favicon-32.png", "apple-touch-icon.png", "og-en.png", "og-ko.png"]) {
+  for (const f of ["styles.css", "copy.js", "portfolio.css", "portfolio.js", "theme.js", "robfold-seed.css", "design.js", "rob-r.webp", "favicon.svg", "favicon-32.png", "apple-touch-icon.png", "og-en.png", "og-ko.png"]) {
     await copyFile(join(ROOT, "static", f), join(outDir, f));
   }
   await cp(join(ROOT, "static", "ste-ko-check"), join(outDir, "ste-ko-check"), { recursive: true });
