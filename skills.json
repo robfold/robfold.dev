@@ -301,9 +301,9 @@
   ],
   "featured": [
     {
-      "repo": "lane-desk",
-      "en": "See every account and session",
-      "ko": "계정과 세션을 한눈에"
+      "repo": "ste-ko",
+      "en": "Korean writing rules and checker",
+      "ko": "한국어 글쓰기 규격과 문장 검사기"
     }
   ]
 }

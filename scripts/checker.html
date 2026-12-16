@@ -1,27 +1,4 @@
-<!doctype html>
-<html lang="ko">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="connect-src 'none'; form-action 'none'; object-src 'none'">
-<link rel="canonical" href="https://robfold.dev/ste-ko-check/">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<title>STE-KO 한국어 문장 검사기 · Robfold</title>
-<meta name="description" content="기술 문서와 AI 답변의 한국어 표현을 브라우저에서 검사합니다. STE-KO 규칙과 고칠 곳을 함께 확인하세요.">
-<link rel="stylesheet" href="check.css">
-<script defer src="rules.js"></script>
-<script defer src="check.js"></script>
-</head>
-<body>
-<header><a class="brand" href="https://robfold.dev/"><b>R</b> robfold</a><nav><button id="lang">English</button><a href="https://github.com/robfold/ste-ko">GitHub ↗</a></nav></header>
-<main>
-<section class="intro"><div><div class="kicker">STE-KO &nbsp; / &nbsp; 문장 검사</div>
-<h1 data-en="Check your Korean.">한국어 문장 검사기</h1>
-<p data-en="Paste a Korean draft or compare the two examples. Select a finding to locate its line.">내 글을 붙여 넣거나 예문을 고쳐 보세요. 검사 결과를 누르면 해당 줄을 선택합니다.</p></div>
-<svg aria-hidden="true" viewBox="0 0 170 100" width="157" fill="none" stroke-width="2.5" stroke-linecap="round"><path stroke="#aaa89f" d="M6 24h48m12 0h70M6 45h25m11 0h60m10 0h43M6 66h68m11 0h55M6 87h34m12 0h36"/><path stroke="#264dd9" d="M33 38q-3 10 5 15Q84 59 108 50L105 36Q64 31 33 38M107 34Q132 2 155 10l-11 7m11-7-12-5M85 73q15-4 32-1m-30 5 21-1"/></svg>
-</section>
-<div class="bar"><div id="samples"><button id="before" aria-pressed="true" data-en="Original">원래 예문</button><button id="after" aria-pressed="false" data-en="Edited">고친 예문</button></div>
+<div class="bar"><div id="samples" class="chooser"><button id="before" aria-pressed="false" data-en="Original">원래 예문</button><button id="after" aria-pressed="false" data-en="Edited">고친 예문</button></div>
 <label><span data-en="Style">글 종류</span> <select id="surface"><option value="문서" data-en="Document">문서</option><option value="대화" data-en="Chat">대화</option><option value="코딩" data-en="Code">코딩</option><option value="UI">UI</option></select></label></div>
 <div class="desk">
 <section class="paper"><div class="row"><label for="text" data-en="Your text">검사할 글</label><button id="clear" data-en="Clear">비우기</button></div>
@@ -37,12 +14,10 @@
 <nav aria-label="GitHub"><a href="https://github.com/robfold/ste-ko/issues/13" target="_blank" rel="noopener noreferrer" data-en="Report a false positive ↗">잘못된 경고 제보 ↗</a>
 <a href="https://github.com/robfold/ste-ko/issues/14" target="_blank" rel="noopener noreferrer" data-en="Suggest UI copy ↗">UI 문구 예문 제안 ↗</a></nav>
 </details>
-<div class="foot"><span data-en="Runs locally. This page neither saves nor sends your text.">이 페이지는 브라우저에서만 검사합니다. 입력한 글을 저장하거나 전송하지 않습니다.</span>
+<div class="foot">
 <a href="https://github.com/robfold/ste-ko/blob/v0.6.0/scripts/lint.py" data-en="Inspect the original code ↗">원본 검사 코드 보기 ↗</a></div>
 <div class="save"><button type="button" id="save" data-en="Save summary as PNG ↓">결과표 저장 ↓</button><span data-en="The image includes only counts and check categories. Your words stay out.">이미지에는 항목별 경고 수와 어절 수만 담습니다. 원문은 넣지 않습니다.</span></div>
 <details><summary data-en="What does this check?">어떤 규칙을 검사하나요?</summary>
 <p data-en="Eight checks cover vocabulary, double passives, sentence and paragraph length, repeated endings, numeric ranges, trailing ellipses and chat openings. One vocabulary alert per line. Review the context before making a change. HTML tags may count toward sentence length.">어휘, 이중피동, 문장 길이, 문단 길이, 반복 종결, 숫자 범위, 말줄임표, 대화 첫머리 등 8개 항목을 검사합니다. 어휘는 한 줄에 하나만 표시합니다. 문맥에 맞는 표현인지 직접 판단하세요. HTML 태그도 문장 길이에 포함될 수 있습니다.</p>
 <p data-en="Browser adaptation of STE-KO v0.6.0. Markdown tables, quotes and code fenced with backticks are skipped in line checks. The full specification also includes rules that require human judgment.">STE-KO v0.6.0 검사기를 브라우저로 옮겼습니다. 줄 단위 검사에서는 마크다운 표와 인용문, 백틱 세 개로 감싼 코드 블록을 건너뜁니다. 전체 규격에는 사람이 판단해야 하는 규칙도 있습니다.</p>
 <a href="https://github.com/robfold/ste-ko/blob/v0.6.0/SPEC.md" data-en="Full specification ↗">규칙 전체 보기 ↗</a></details>
-<noscript>검사하려면 자바스크립트를 켜세요.</noscript>
-</main></body></html>

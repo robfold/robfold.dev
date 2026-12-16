@@ -65,7 +65,7 @@ const names={"1.3":["어휘","Vocabulary"],"3.2":["이중피동","Double passive
 const before="설정이 변경되어졌습니다.\n알림은 3~5분 안에 도착합니다.\n\n연결 상태를 확인하는 중입니다…";
 const after="설정이 바뀌었습니다.\n알림은 3-5분 안에 도착합니다.\n\n연결 상태를 확인하고 있습니다.";
 const field=$("text");
-let english=false;
+let english = document.documentElement.lang === "en";
 const tr=(ko,en)=>english?en:ko;
 const options=[...document.querySelectorAll("[data-en]")];
 for (const e of options) e.dataset.ko=e.textContent;
@@ -111,21 +111,39 @@ function sample(value) {
   render();
   if(!value) field.focus();
 }
-$("lang").onclick=()=>{
-  english=!english;
-  for(const e of options) e.textContent=tr(e.dataset.ko,e.dataset.en);
-  $("lang").textContent=tr("English","한국어");
-  document.documentElement.lang=tr("ko","en");
-  document.querySelector(".kicker").textContent=tr("STE-KO  /  문장 검사","STE-KO  /  KOREAN LINTER");
-  field.placeholder=tr("여기에 한국어 문장을 입력하세요.","Paste Korean text here.");
+function setLanguage() {
+  document.documentElement.lang = tr("ko", "en");
+  for (const e of options) e.textContent = tr(e.dataset.ko, e.dataset.en);
+  field.placeholder = tr("여기에 한국어 문장을 입력하세요.", "Paste Korean text here.");
   render();
+}
+
+// Keep the draft and findings in the same document, never in storage or the URL.
+$("locale").onclick = (event) => {
+  if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+  event.preventDefault();
+  const locale = event.currentTarget;
+  const other = locale.href;
+  locale.href = location.pathname;
+  locale.hreflang = document.documentElement.lang;
+  history.replaceState(null, "", other);
+  for (const a of document.querySelectorAll("a[data-other]")) {
+    const current = a.getAttribute("href");
+    a.href = a.dataset.other;
+    a.dataset.other = current;
+  }
+  english = !english;
+  document.title = tr("한국어 문장 검사기", "Korean writing checker") + " · Robfold";
+  document.querySelector('link[rel="canonical"]').href = document.querySelector(`link[hreflang="${tr("ko","en")}"]`).href;
+  setLanguage();
 };
 $("before").onclick=()=>sample(before);
 $("after").onclick=()=>sample(after);
 $("clear").onclick=()=>sample("");
 field.oninput=render;
+window.addEventListener("pageshow", render);
 $("surface").onchange=render;
-sample(before);
+setLanguage();
 
 // The exported image must never include the submitted text or matched excerpts.
 function summaryImage(words, counts) {

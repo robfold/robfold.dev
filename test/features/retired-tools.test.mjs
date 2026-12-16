@@ -76,7 +76,7 @@ describe("Feature: Retire unfinished tools from the public site", () => {
       }
       const sitemap = await readFile(join(out, "sitemap.xml"), "utf8");
       assert.match(sitemap, /robfold\.dev\/ko\/kit\//);
-      assert.match(await readFile(join(out, "llms.txt"), "utf8"), /robfold\.dev\/kit\//);
+      assert.doesNotMatch(await readFile(join(out, "llms.txt"), "utf8"), /robfold\.dev\/kit\//);
     } finally {
       await rm(out, { recursive: true, force: true });
     }

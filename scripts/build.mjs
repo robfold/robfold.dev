@@ -1,3 +1,4 @@
+import { portfolio, portfolioPaths } from "./portfolio.mjs";
 import { clubPages } from "./club.mjs";
 import { CONSENT_VERSION, KIT_WAITLIST_VERSION } from "../src/consent.js";
 import { kit } from "./kit.mjs";
@@ -40,7 +41,7 @@ function isRetiredLink(href, base) {
 export const RESERVED = new Set([
   "ko", "en", "api", "assets", "doctrine", "skills", "notes", "uses", "book", "failures", "covers",
   "privacy", "subscribed", "subscribe-error", "unsubscribe", "unsubscribed",
-  "confirm", "confirmed", "confirm-error",
+  "confirm", "confirmed", "confirm-error", "ste-ko-check",
 ]);
 
 export function validate(data) {
@@ -86,7 +87,7 @@ const T = {
     privacy: "Privacy",
     unsubscribe: "Unsubscribe",
     subscribeLink: "Subscribe",
-    projects: "All projects",
+    projects: "About Rob",
     cta: "Get new skills by email.",
     ctaSub: "I email you when a new skill is ready. Unsubscribe any time.",
     notPublic: "not public yet",
@@ -118,7 +119,7 @@ const T = {
     privacy: "개인정보 안내",
     unsubscribe: "구독 해지",
     subscribeLink: "구독",
-    projects: "전체 프로젝트",
+    projects: "Rob 소개",
     cta: "새 스킬을 메일로 받아 보세요.",
     ctaSub: "새 스킬이 준비되면 메일로 알려 드립니다. 언제든 해지할 수 있습니다.",
     notPublic: "아직 비공개",
@@ -144,9 +145,8 @@ let NOTES_BY_LANG = { en: 0, ko: 0 };
 
 
 
-function layout({ lang, path, title, description, body, data, alts }) {
+function layout({ lang, path, title, description, body, data, alts, view }) {
   const t = T[lang];
-  const isHome = path === t.home;
   // On kit pages the header links to the waitlist form.
   const isKit = path === "/kit/" || path === "/ko/kit/";
   const enPath = lang === "ko" ? path.replace(/^\/ko/, "") || "/" : path;
@@ -156,7 +156,7 @@ function layout({ lang, path, title, description, body, data, alts }) {
   const hasNotes = NOTES_BY_LANG[lang] > 0;
   const origin = data.site.origin;
   const p = prefix(lang);
-  return `<!doctype html>
+  const head = `<!doctype html>
 <html lang="${lang}">
 <head>
 <meta charset="utf-8">
@@ -176,31 +176,41 @@ ${alts.map((a) => `<link rel="alternate" hreflang="${a.lang}" href="${origin}${a
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="preload" href="/fonts/literata/files/literata-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin>
+${view ? `<meta name="theme-color" content="#000000">
+<link rel="stylesheet" href="/fonts/pretendard/pretendardvariable-dynamic-subset.css">
+<script defer src="/portfolio.js"></script>${view === "checker" ? `
+<link rel="stylesheet" href="/ste-ko-check/check.css">
+<script defer src="/ste-ko-check/rules.js"></script>
+<script defer src="/ste-ko-check/check.js"></script>` : ""}
+<link rel="stylesheet" href="/portfolio.css">` : `<link rel="preload" href="/fonts/literata/files/literata-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/fonts/pretendard/pretendardvariable-dynamic-subset.css">
 <link rel="stylesheet" href="/fonts/literata/literata.css">
 <link rel="stylesheet" href="/fonts/fira-sans/fira-sans.css">
 <link rel="stylesheet" href="/fonts/noto-serif-kr/noto-serif-kr.css">
-<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/styles.css">`}
 </head>
-<body>
-<header class="top${isHome ? " home-top" : ""}">
+<body>`;
+  if (view) return `${head}\n${body}\n</body>\n</html>\n`;
+  return `${head}
+<header class="top">
 <a class="monogram" href="${t.home}" aria-label="Rob">R</a>
-${isHome ? "" : `<nav class="nav">
-<ul><li><a href="${t.home}#projects">${t.nav.tools}</a></li><li><a href="${p}/kit/">${t.nav.kit}</a></li></ul>
-<ul><li><a href="/bookclub/" hreflang="ko">${lang==="ko"?"북클럽":"Book club"}</a></li>${hasNotes ? `<li><a href="${p}/notes/">${t.nav.notes}</a></li>` : ""}<li><a href="${isKit ? "#subscribe-form" : `${t.home}#subscribe`}">${t.nav.letter}</a></li></ul>
-</nav>`}
-<div class="top-end"><a href="${isHome ? data.site.github + "/ste-ko" : data.site.github}">GitHub</a><a href="${path === "/kit/" ? "/ko/kit/" : path === "/ko/kit/" ? "/kit/" : path.startsWith("/bookclub/") || (path.includes("/notes/") && !NOTES_BY_LANG[t.other.lang]) ? t.other.lang === "en" ? "/" : "/ko/" : t.other.href}" hreflang="${t.other.lang}" lang="${t.other.lang}">${t.other.label}</a></div>
+<nav class="nav">
+<ul><li><a href="${t.home}#work">${lang === "ko" ? "일하는 방식" : "How I work"}</a></li><li><a href="${portfolioPaths.story[lang]}">STE-KO</a></li></ul>
+<ul><li><a href="${portfolioPaths.checker[lang]}">${lang === "ko" ? "문장 검사기" : "Checker"}</a></li>
+<li><a href="${t.home}#log">${lang === "ko" ? "작업 기록" : "Updates"}</a></li>
+${isKit ? `<li><a href="#subscribe-form">${t.nav.letter}</a></li>` : ""}
+</ul></nav>
+<div class="top-end"><a href="${data.site.github}">GitHub</a><a href="${path === "/kit/" ? "/ko/kit/" : path === "/ko/kit/" ? "/kit/" : path.startsWith("/bookclub/") || (path.includes("/notes/") && !NOTES_BY_LANG[t.other.lang]) ? t.other.lang === "en" ? "/" : "/ko/" : t.other.href}" hreflang="${t.other.lang}" lang="${t.other.lang}">${t.other.label}</a></div>
 </header>
 <main>
 ${body}
 </main>
 <footer>
 <a href="${p}/privacy/">${t.privacy}</a>
-${isHome ? `<a href="#subscribe">${t.subscribeLink}</a>\n` : ""}<a href="${p}/unsubscribe/">${t.unsubscribe}</a>
-${isHome ? "" : `<a href="/llms.txt">llms.txt</a>
+<a href="${p}/unsubscribe/">${t.unsubscribe}</a>
+<a href="/llms.txt">llms.txt</a>
 <a href="/skills.json">skills.json</a>
-<a href="${data.site.github}">GitHub</a>`}
+<a href="${data.site.github}">GitHub</a>
 <a href="https://x.com/robfold">X</a>
 <a href="mailto:${data.site.email}">${data.site.email}</a>
 </footer>
@@ -230,6 +240,7 @@ ${waitlist ? `<input type="hidden" name="consent_version" value="${version}">` :
 // A repo with `site` has its own landing page at /<repo>/, served by that repo's Worker on a robfold.dev
 // route. The route hides anything built here, so its pages are the landing's paths and none is built (file null).
 export function repoPages(r) {
+  if (r.repo === "ste-ko") return [{lang: "ko", file: "README.md", path: "/ste-ko/readme/"}];
   if (r.site) return [{ lang: "en", file: null, path: `/${r.repo}/` }, ...(r.site.ko ? [{ lang: "ko", file: null, path: `/${r.repo}/ko/` }] : [])];
   const pages = [{ lang: r.lang === "ko" ? "ko" : "en", file: "README.md", path: `/${r.repo}/` }];
   if (r.koReadme) pages.push({ lang: "ko", file: "README.ko.md", path: `/${r.repo}/ko/` });
@@ -294,7 +305,7 @@ function repoPage(r, page, html, data) {
   const gh = `https://github.com/robfold/${r.repo}`;
   const install = installCommand(r, lang);
   const body = `<article class="note readme">
-<p class="note-meta"><a href="${t.home}#projects">${t.projects}</a> · <a href="${gh}">GitHub</a> · <a class="star" href="${gh}">★ ${t.star}</a>${twin ? ` · <a href="${twin.path}" hreflang="${twin.lang}" lang="${twin.lang}">${t.other.label}</a>` : ""}</p>
+<p class="note-meta"><a href="${t.home}">${t.projects}</a> · <a href="${gh}">GitHub</a> · <a class="star" href="${gh}">★ ${t.star}</a>${twin ? ` · <a href="${twin.path}" hreflang="${twin.lang}" lang="${twin.lang}">${t.other.label}</a>` : ""}</p>
 <h1>${esc(r.repo)}</h1>
 <p class="lede">${esc(r[lang])}</p>${r.repo === "ste-ko" && !html.includes('href="https://robfold.dev/ste-ko-check/"') ? '\n<p><a href="/ste-ko-check/">웹에서 문장 검사하기</a></p>' : ""}
 ${install}
@@ -424,33 +435,6 @@ function steKo(data) {
   return ste;
 }
 
-function homePage(data, lang) {
-  const t = T[lang];
-  const ste = steKo(data);
-  const ko = lang === "ko";
-  const title = ko ? "STE-KO 한국어 문장 검사기" : "STE-KO Korean writing checker";
-  const description = ko
-    ? "기술 문서와 AI 답변에서 긴 문장과 이중피동을 찾아보세요."
-    : "Check Korean technical writing and AI responses for long sentences and double passives.";
-  const docs = REPO_PAGES ? "/ste-ko/" : `${data.site.github}/ste-ko`;
-  const body = `<article class="ste-home" id="projects">
-<h1 id="ste-ko">STE-KO</h1>
-<p>${description}</p>
-<dl class="ste-example">
-<div><dt>${ko ? "원문" : "Before"}</dt><dd lang="ko">설정이 <del>변경되어졌습니다.</del></dd></div>
-<div><dt>${ko ? "수정" : "After"}</dt><dd lang="ko">설정이 <ins>바뀌었습니다.</ins></dd></div>
-</dl>
-<div class="ste-actions"><a class="btn" href="/ste-ko-check/">${ko ? "문장 검사하기" : "Check Korean text"}</a>
-<a href="${docs}" hreflang="ko">${ko ? "규격 읽기" : "Read the spec in Korean"}</a></div>
-${ste.install ? `<section class="ste-install">
-<h2>${ko ? "에이전트에 스킬 설치하기" : "Install the agent skill"}</h2>
-${installCommand(ste, lang)}
-</section>` : ""}
-</article>
-${letterBlock(lang)}`;
-  return layout({ lang, path: t.home, title: `${title} · Rob`, description, body, data });
-}
-
 const PAGES = {
   privacy: {
     en: {
@@ -543,7 +527,11 @@ function llmsTxt(data, notes = []) {
   const lines = [
     "# Rob",
     "",
-    "> Open-source skills and tools for working with AI coding agents. Source: https://github.com/robfold",
+    "> I build products and test ways to find customers and earn revenue. I use AI and code to cut repetitive work.",
+    "",
+    "## Featured project",
+    "",
+    `- [STE-KO](${data.site.origin}/ste-ko/en/): Korean writing rules and [browser checker](${data.site.origin}/ste-ko-check/en/).`,
     "",
   ];
   for (const g of data.groups) {
@@ -563,7 +551,7 @@ function llmsTxt(data, notes = []) {
     for (const n of en) lines.push(`- [${n.title}](${data.site.origin}${notePath(n)}): ${n.summary}`);
     lines.push("");
   }
-  lines.push("## Optional", "", `- [Agent Team Kit](${data.site.origin}/kit/)`, `- [Privacy](${data.site.origin}/privacy/)`, `- [Machine-readable list](${data.site.origin}/skills.json)`, "");
+  lines.push("## Optional", "", `- [Privacy](${data.site.origin}/privacy/)`, `- [Machine-readable list](${data.site.origin}/skills.json)`, "");
   return lines.join("\n");
 }
 
@@ -586,7 +574,7 @@ function sitemap(data, notes = []) {
   const langs = [...new Set(notes.map((n) => n.lang))];
   const listed = (r) => (r.site ? r.site.index : REPO_PAGES);
   const repoPaths = data.repos.filter(listed).flatMap((r) => repoPages(r).map((p) => p.path));
-  const paths = [...clubPages(esc).map(c=>c.path), "/", "/ko/", "/ste-ko-check/", "/kit/", "/ko/kit/", "/privacy/", "/ko/privacy/", ...repoPaths, ...langs.map((l) => `${prefix(l)}/notes/`), ...notes.map(notePath)];
+  const paths = [...clubPages(esc).map(c=>c.path), ...Object.values(portfolioPaths).flatMap(Object.values), "/kit/", "/ko/kit/", "/privacy/", "/ko/privacy/", ...repoPaths, ...langs.map((l) => `${prefix(l)}/notes/`), ...notes.map(notePath)];
   const urls = paths.map((p) => `  <url><loc>${data.site.origin}${p}</loc></url>`).join("\n");
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`;
 }
@@ -641,8 +629,14 @@ export async function build({ outDir = join(ROOT, "public"), data, notesDir = jo
     await mkdir(dirname(file), { recursive: true });
     await writeFile(file, content);
   };
+  const checkerBody = await readFile(join(ROOT, "scripts", "checker.html"), "utf8");
+  const ste = steKo(data);
   for (const lang of ["en", "ko"]) {
-    await write(`${prefix(lang).slice(1)}/index.html`.replace(/^\//, ""), homePage(data, lang));
+    for (const view of Object.keys(portfolioPaths)) {
+      const page = portfolio({lang, view, site: data.site, install: ste.install, esc,
+        hasReadme: REPO_PAGES, checkerBody, letter: letterBlock(lang)});
+      await write(`${page.path.slice(1)}index.html`, layout({...page, lang, data, view}));
+    }
     const kitPath = `${prefix(lang)}/kit/`;
     await write(`${kitPath.slice(1)}index.html`, layout({ lang, path: kitPath, title: lang === "en" ? "Agent Team Kit — Rob" : "에이전트 팀 키트 — Rob", description: lang === "en" ? "An installable operating kit for an AI agent team." : "AI 에이전트 팀을 위한 설치형 운영 키트.", body: kit[lang] + subscribeForm(lang, KIT_WAITLIST_VERSION), data }));
     for (const [slug, page] of Object.entries(PAGES)) {
@@ -693,7 +687,7 @@ export async function build({ outDir = join(ROOT, "public"), data, notesDir = jo
   // A landing page that is not ready for search (site.index false) stays out of crawling, as it did on its old address.
   const unlisted = data.repos.filter((r) => r.site && !r.site.index).map((r) => `Disallow: /${r.repo}/\n`).join("");
   await write("robots.txt", `User-agent: *\nAllow: /\nDisallow: /api/\n${unlisted}\nSitemap: ${data.site.origin}/sitemap.xml\n`);
-  for (const f of ["styles.css", "copy.js", "favicon.svg", "favicon-32.png", "apple-touch-icon.png", "og-en.png", "og-ko.png"]) {
+  for (const f of ["styles.css", "copy.js", "portfolio.css", "portfolio.js", "rob-r.webp", "favicon.svg", "favicon-32.png", "apple-touch-icon.png", "og-en.png", "og-ko.png"]) {
     await copyFile(join(ROOT, "static", f), join(outDir, f));
   }
   await cp(join(ROOT, "static", "ste-ko-check"), join(outDir, "ste-ko-check"), { recursive: true });
