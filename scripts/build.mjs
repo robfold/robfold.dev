@@ -74,7 +74,6 @@ const T = {
   en: {
     home: "/",
     other: { lang: "ko", href: "/ko/", label: "한국어" },
-    title: "Rob — skills and tools for AI coding agents",
     description: "Open-source skills and tools for working with AI coding agents.",
     lede: "I make open-source skills and tools for AI coding agents.",
     intro: "Everything so far is below. Subscribe to hear when something new ships.",
@@ -84,9 +83,6 @@ const T = {
     joinWaitlist: "Join the waitlist",
     subscribe: "Subscribe",
     copy: "Copy",
-    korean: "Korean",
-    english: null,
-    koReadme: "한국어",
     privacy: "Privacy",
     unsubscribe: "Unsubscribe",
     subscribeLink: "Subscribe",
@@ -96,9 +92,6 @@ const T = {
     notPublic: "not public yet",
     fixedBy: "Skills",
     notes: "Notes",
-    latestNotes: "Latest notes",
-    allNotes: "All notes",
-    projectsSub: (n) => `${n} open-source skills and tools for working with AI coding agents.`,
     ruleLabel: "Rule",
     sceneLabel: "What happened",
     partOf: "A skill inside",
@@ -112,17 +105,14 @@ const T = {
     introLine: "These are the open-source skills and tools I use for it: see every account and session, split the work into roles, and make agents show proof before they say done.",
     coreTitle: "Featured tool",
     star: "Star on GitHub",
-    docs: "Read more",
     kitTitle: "Agent Team Kit",
     kitLine: "Install role files, shared rules, task cards, and a review step for your agent team.",
     kitMeta: "Pre-launch · kit $29 · fixed-price setup $299",
-    kitCta: "Get notified at launch",
     toolsTitle: "All tools",
   },
   ko: {
     home: "/ko/",
     other: { lang: "en", href: "/", label: "English" },
-    title: "Rob — AI 코딩 에이전트를 위한 스킬과 도구",
     description: "AI 코딩 에이전트와 일하는 오픈소스 스킬과 도구.",
     lede: "AI 코딩 에이전트와 일하는 스킬과 도구를 오픈소스로 만듭니다.",
     intro: "지금까지 만든 것을 모두 아래에 두었습니다. 새로 나오면 메일로 알려 드립니다.",
@@ -132,9 +122,6 @@ const T = {
     joinWaitlist: "대기 명단 신청",
     subscribe: "구독하기",
     copy: "복사",
-    korean: null,
-    english: "영문",
-    koReadme: "한국어 문서",
     privacy: "개인정보 안내",
     unsubscribe: "구독 해지",
     subscribeLink: "구독",
@@ -144,9 +131,6 @@ const T = {
     notPublic: "아직 비공개",
     fixedBy: "스킬",
     notes: "글",
-    latestNotes: "최근 글",
-    allNotes: "전체 글",
-    projectsSub: (n) => `AI 코딩 에이전트와 일하는 오픈소스 스킬과 도구 ${n}개.`,
     ruleLabel: "규칙",
     sceneLabel: "있었던 일",
     partOf: "들어 있는 저장소:",
@@ -160,11 +144,9 @@ const T = {
     introLine: "그때 쓰는 스킬과 도구를 오픈소스로 공개합니다. 계정과 세션을 한눈에 보고, 일을 역할로 나누고, 에이전트가 끝났다고 하기 전에 증거를 내게 합니다.",
     coreTitle: "추천 도구",
     star: "GitHub에서 별 주기",
-    docs: "자세히",
     kitTitle: "에이전트 팀 키트",
     kitLine: "팀에 설치해 쓰는 역할 파일, 공통 규칙, 작업 카드와 출시 전 확인 절차입니다.",
     kitMeta: "출시 전 · 키트 $29 · 고정가 셋업 $299",
-    kitCta: "출시 알림 받기",
     toolsTitle: "전체 도구",
   },
 };
@@ -178,7 +160,8 @@ let NOTES_BY_LANG = { en: 0, ko: 0 };
 
 function layout({ lang, path, title, description, body, data, alts }) {
   const t = T[lang];
-  // On the kit pages the header button goes to that page's waitlist form, not the general list.
+  const isHome = path === t.home;
+  // On kit pages the header links to the waitlist form.
   const isKit = path === "/kit/" || path === "/ko/kit/";
   const enPath = lang === "ko" ? path.replace(/^\/ko/, "") || "/" : path;
   const koPath = lang === "ko" ? path : `/ko${path}`;
@@ -215,23 +198,23 @@ ${alts.map((a) => `<link rel="alternate" hreflang="${a.lang}" href="${origin}${a
 <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
-<header class="top">
+<header class="top${isHome ? " home-top" : ""}">
 <a class="monogram" href="${t.home}" aria-label="Rob">R</a>
-<nav class="nav">
+${isHome ? "" : `<nav class="nav">
 <ul><li><a href="${t.home}#projects">${t.nav.tools}</a></li><li><a href="${p}/kit/">${t.nav.kit}</a></li></ul>
 <ul><li><a href="/bookclub/" hreflang="ko">${lang==="ko"?"북클럽":"Book club"}</a></li>${hasNotes ? `<li><a href="${p}/notes/">${t.nav.notes}</a></li>` : ""}<li><a href="${isKit ? "#subscribe-form" : `${t.home}#subscribe`}">${t.nav.letter}</a></li></ul>
-</nav>
-<div class="top-end"><a href="${data.site.github}">GitHub</a><a href="${path === "/kit/" ? "/ko/kit/" : path === "/ko/kit/" ? "/kit/" : path.startsWith("/bookclub/") || (path.includes("/notes/") && !NOTES_BY_LANG[t.other.lang]) ? t.other.lang === "en" ? "/" : "/ko/" : t.other.href}" hreflang="${t.other.lang}" lang="${t.other.lang}">${t.other.label}</a></div>
+</nav>`}
+<div class="top-end"><a href="${isHome ? data.site.github + "/ste-ko" : data.site.github}">GitHub</a><a href="${path === "/kit/" ? "/ko/kit/" : path === "/ko/kit/" ? "/kit/" : path.startsWith("/bookclub/") || (path.includes("/notes/") && !NOTES_BY_LANG[t.other.lang]) ? t.other.lang === "en" ? "/" : "/ko/" : t.other.href}" hreflang="${t.other.lang}" lang="${t.other.lang}">${t.other.label}</a></div>
 </header>
 <main>
 ${body}
 </main>
 <footer>
 <a href="${p}/privacy/">${t.privacy}</a>
-<a href="${p}/unsubscribe/">${t.unsubscribe}</a>
-<a href="/llms.txt">llms.txt</a>
+${isHome ? `<a href="#subscribe">${t.subscribeLink}</a>\n` : ""}<a href="${p}/unsubscribe/">${t.unsubscribe}</a>
+${isHome ? "" : `<a href="/llms.txt">llms.txt</a>
 <a href="/skills.json">skills.json</a>
-<a href="${data.site.github}">GitHub</a>
+<a href="${data.site.github}">GitHub</a>`}
 <a href="https://x.com/robfold">X</a>
 <a href="mailto:${data.site.email}">${data.site.email}</a>
 </footer>
@@ -269,27 +252,10 @@ export function repoPages(r) {
 
 let REPO_PAGES = false;
 
-function repoItem(r, lang) {
-  const t = T[lang];
-  const gh = `https://github.com/robfold/${r.repo}`;
-  const pages = repoPages(r);
-  // A landing page exists whether or not READMEs were synced; README pages only after a sync.
-  const local = REPO_PAGES || Boolean(r.site);
-  const own = local ? (pages.find((p) => p.lang === lang) ?? pages[0]).path : gh;
-  const badge =
-    lang === "en" && r.lang === "ko" ? ` <span class="badge">${t.korean}</span>`
-    : lang === "ko" && r.lang === "en" && !r.koReadme && !r.site?.ko ? ` <span class="badge">${t.english}</span>`
-    : "";
-  const install = r.install
-    ? `<div class="install"><code>${esc(r.install)}</code><button type="button" class="copy" data-copy="${esc(r.install)}">${t.copy}</button></div>`
-    : "";
-  const koHref = local && (!r.site || r.site.ko) ? `/${r.repo}/ko/` : `${gh}/blob/main/README.ko.md`;
-  const ko = r.koReadme ? ` · <a href="${koHref}" hreflang="ko">${t.koReadme}</a>` : "";
-  return `<li class="repo" id="${r.repo}">
-<h4><a href="${own}">${esc(r.repo)}</a>${badge}</h4>
-<p>${esc(r[lang])}</p>
-${install}<p class="links"><a href="${gh}">GitHub ★</a>${ko}</p>
-</li>`;
+function installCommand(r, lang) {
+  if (!r.install) return "";
+  const cmd = esc(r.install);
+  return `<div class="install"><code>${cmd}</code><button type="button" class="copy" data-copy="${cmd}">${T[lang].copy}</button></div>`;
 }
 
 // README HTML comes from other repositories, so only an allowlist survives: no scripts, styles, frames,
@@ -340,9 +306,7 @@ function repoPage(r, page, html, data) {
   if (twin) alts.push({ lang: twin.lang, path: twin.path });
   alts.push({ lang: "x-default", path: (twin && twin.lang === "en" ? twin : page).path });
   const gh = `https://github.com/robfold/${r.repo}`;
-  const install = r.install
-    ? `<div class="install"><code>${esc(r.install)}</code><button type="button" class="copy" data-copy="${esc(r.install)}">${t.copy}</button></div>`
-    : "";
+  const install = installCommand(r, lang);
   const body = `<article class="note readme">
 <p class="note-meta"><a href="${t.home}#projects">${t.projects}</a> · <a href="${gh}">GitHub</a> · <a class="star" href="${gh}">★ ${t.star}</a>${twin ? ` · <a href="${twin.path}" hreflang="${twin.lang}" lang="${twin.lang}">${t.other.label}</a>` : ""}</p>
 <h1>${esc(r.repo)}</h1>
@@ -370,25 +334,6 @@ function letterBlock(lang, tag = "h2") {
 ${subscribeForm(lang)}
 <p class="fine">${t.letterFine}</p>
 </section>`;
-}
-
-// One of the tools the home page puts first: what it is for, what it does, how to install it, where to star it.
-function coreCard(f, i, data, lang) {
-  const t = T[lang];
-  const r = data.repos.find((x) => x.repo === f.repo);
-  const gh = `https://github.com/robfold/${r.repo}`;
-  const pages = repoPages(r);
-  const local = REPO_PAGES || Boolean(r.site);
-  const own = local ? (pages.find((p) => p.lang === lang) ?? pages[0]).path : gh;
-  const install = r.install
-    ? `<div class="install"><code>${esc(r.install)}</code><button type="button" class="copy" data-copy="${esc(r.install)}">${t.copy}</button></div>`
-    : "";
-  return `<li class="core-card" id="core-${r.repo}">
-<p class="kicker">${i + 1} · ${esc(f[lang])}</p>
-<h3><a href="${own}">${esc(r.repo)}</a></h3>
-<p>${esc(r[lang])}</p>
-${install}<p class="links"><a href="${gh}">★ ${t.star}</a> · <a href="${own}">${t.docs}</a></p>
-</li>`;
 }
 
 // Notes live in notes/<slug>/en.md and notes/<slug>/ko.md with a small front matter block.
@@ -486,51 +431,33 @@ ${entries}
 `;
 }
 
-function homePage(data, lang, notes = []) {
+// Catalog changes must not automatically promote a tool on the home pages.
+function homePage(data, lang) {
   const t = T[lang];
-  const p = prefix(lang);
-  const groups = data.groups
-    .map((g) => {
-      const items = data.repos.filter((r) => r.group === g.id);
-      if (!items.length) return "";
-      return `<div class="group" id="${g.id}">
-<h3>${esc(g[lang])}</h3>
-<ul class="repos">
-${items.map((r) => repoItem(r, lang)).join("\n")}
-</ul>
-</div>`;
-    })
-    .join("\n");
-  // Who Rob is in two lines, the featured tools, every tool, then the letter and the kit, small.
-  const body = `<section class="intro" id="about">
-<h1>${t.introTitle}</h1>
-<p>${t.introLine}</p>
-</section>
-<section class="core">
-<h2>${t.coreTitle}</h2>
-<ol class="core-list">
-${(data.featured ?? []).map((f, i) => coreCard(f, i, data, lang)).join("\n")}
-</ol>
-</section>
-<section class="projects" id="projects">
-<h2>${t.toolsTitle}</h2>
-<p class="projects-sub">${t.projectsSub(data.repos.length)}</p>
-${groups}
-</section>
-${notes.length ? `<section class="latest-notes" id="notes">
-<h2>${t.latestNotes}</h2>
-${noteList(notes.slice(0, 3))}
-<p><a href="${p}/notes/">${t.allNotes}</a></p>
-</section>\n` : ""}<div class="end">
-${letterBlock(lang)}
-<section class="kit-box">
-<h2><a href="${p}/kit/">${t.kitTitle}</a></h2>
-<p>${t.kitLine}</p>
-<p class="kit-meta">${t.kitMeta}</p>
-<p><a class="btn" href="${p}/kit/">${t.kitCta}</a></p>
-</section>
-</div>`;
-  return layout({ lang, path: t.home, title: t.title, description: t.description, body, data });
+  const ste = data.repos.find((r) => r.repo === "ste-ko");
+  if (!ste) throw new Error("The home page requires ste-ko in skills.json");
+  const ko = lang === "ko";
+  const title = ko ? "STE-KO 한국어 문장 검사기" : "STE-KO Korean writing checker";
+  const description = ko
+    ? "기술 문서와 AI 답변에서 긴 문장과 이중피동을 찾아보세요."
+    : "Check Korean technical writing and AI responses for long sentences and double passives.";
+  const docs = REPO_PAGES ? "/ste-ko/" : `${data.site.github}/ste-ko`;
+  const body = `<article class="ste-home" id="projects">
+<h1 id="ste-ko">STE-KO</h1>
+<p>${description}</p>
+<dl class="ste-example">
+<div><dt>${ko ? "원문" : "Before"}</dt><dd lang="ko">설정이 <del>변경되어졌습니다.</del></dd></div>
+<div><dt>${ko ? "수정" : "After"}</dt><dd lang="ko">설정이 <ins>바뀌었습니다.</ins></dd></div>
+</dl>
+<div class="ste-actions"><a class="btn" href="/ste-ko-check/">${ko ? "문장 검사하기" : "Check Korean text"}</a>
+<a href="${docs}" hreflang="ko">${ko ? "규격 읽기" : "Read the spec in Korean"}</a></div>
+${ste.install ? `<section class="ste-install">
+<h2>${ko ? "에이전트에 스킬 설치하기" : "Install the agent skill"}</h2>
+${installCommand(ste, lang)}
+</section>` : ""}
+</article>
+${letterBlock(lang)}`;
+  return layout({ lang, path: t.home, title: `${title} · Rob`, description, body, data });
 }
 
 const PAGES = {
@@ -650,7 +577,7 @@ function llmsTxt(data, notes = []) {
 }
 
 // The GitHub profile README (robfold/robfold), generated from the same sources as the site.
-// Same order as the home page: who Rob is, the featured tools, every tool by group, the letter and the kit.
+// The profile keeps its own featured tools and the full catalog.
 export function profileReadme(data, notes = []) {
   const origin = data.site.origin;
   const t = T.en;
@@ -751,7 +678,7 @@ export async function build({ outDir = join(ROOT, "public"), data, notesDir = jo
     await writeFile(file, content);
   };
   for (const lang of ["en", "ko"]) {
-    await write(`${prefix(lang).slice(1)}/index.html`.replace(/^\//, ""), homePage(data, lang, notesIn(lang)));
+    await write(`${prefix(lang).slice(1)}/index.html`.replace(/^\//, ""), homePage(data, lang));
     const kitPath = `${prefix(lang)}/kit/`;
     await write(`${kitPath.slice(1)}index.html`, layout({ lang, path: kitPath, title: lang === "en" ? "Agent Team Kit — Rob" : "에이전트 팀 키트 — Rob", description: lang === "en" ? "An installable operating kit for an AI agent team." : "AI 에이전트 팀을 위한 설치형 운영 키트.", body: kit[lang] + subscribeForm(lang, KIT_WAITLIST_VERSION), data }));
     for (const [slug, page] of Object.entries(PAGES)) {

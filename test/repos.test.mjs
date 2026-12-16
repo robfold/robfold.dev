@@ -38,6 +38,7 @@ test("every repo gets a page built from its README, with links pointing at this 
     await build({ outDir: out, contentDir: content, notesDir: join(content, "no-notes") });
     for (const r of source.repos.filter((r) => !r.site)) {
       const html = await readFile(join(out, r.repo, "index.html"), "utf8");
+      assert.equal(html.includes('data-copy="'), Boolean(r.install), r.repo + " install command");
       assert.equal((html.match(/<h1\b/g) || []).length, 1, `${r.repo} keeps only the page title`);
       assert.match(html, new RegExp(`<html lang="${r.lang === "ko" ? "ko" : "en"}">`), `${r.repo} lang`);
       if (r.summaryOnly) {
@@ -63,8 +64,10 @@ test("every repo gets a page built from its README, with links pointing at this 
     }
     const homeEn = await readFile(join(out, "index.html"), "utf8");
     const homeKo = await readFile(join(out, "ko", "index.html"), "utf8");
-    assert.ok(homeEn.includes('<h4><a href="/ste-ko/">ste-ko</a>'));
-    assert.ok(homeKo.includes('<h4><a href="/user-stories/ko/">user-stories</a>'));
+    for (const home of [homeEn, homeKo]) {
+      assert.ok(home.includes('href="/ste-ko/"'));
+      assert.ok(!home.includes("user-stories"));
+    }
     const sitemap = await readFile(join(out, "sitemap.xml"), "utf8");
     assert.ok(sitemap.includes("https://robfold.dev/scope-harisen/ko/") && sitemap.includes("https://robfold.dev/ste-ko/"));
     const redirects = await readFile(join(out, "_redirects"), "utf8");
@@ -73,18 +76,14 @@ test("every repo gets a page built from its README, with links pointing at this 
   });
 });
 
-test("a repo with its own landing page is linked there, never rebuilt, and kept out of search when it asks", async () => {
+test("external landing pages keep their routes and indexing settings off the home pages", async () => {
   await withContent(async (content, out) => {
     await build({ outDir: out, contentDir: content, notesDir: join(content, "no-notes") });
     assert.deepEqual(source.repos.filter((r) => r.site).map((r) => r.repo).sort(), ["ctx-registry", "lane-desk"]);
     for (const r of source.repos.filter((r) => r.site)) assert.equal(await exists(join(out, r.repo)), false, `${r.repo} built here; its route would hide it`);
     const homeEn = await readFile(join(out, "index.html"), "utf8");
     const homeKo = await readFile(join(out, "ko", "index.html"), "utf8");
-    assert.ok(homeEn.includes('<h4><a href="/lane-desk/">lane-desk</a>'));
-    assert.ok(homeKo.includes('<h4><a href="/ctx-registry/ko/">ctx-registry</a>'), "Korean landing page");
-    assert.ok(homeKo.includes('<h4><a href="/lane-desk/">lane-desk</a>'), "one bilingual page: falls back to it");
-    assert.ok(!homeKo.includes('href="/lane-desk/ko/"') && !homeEn.includes('href="/lane-desk/ko/"'), "links a Korean page that does not exist");
-    assert.ok(homeKo.includes('href="https://github.com/robfold/lane-desk/blob/main/README.ko.md" hreflang="ko"'), "Korean README stays reachable");
+    for (const home of [homeEn, homeKo]) assert.doesNotMatch(home, /lane-desk|ctx-registry/);
     const sitemap = await readFile(join(out, "sitemap.xml"), "utf8");
     for (const p of ["/lane-desk/"]) assert.ok(sitemap.includes(`<loc>https://robfold.dev${p}</loc>`), `sitemap lists ${p}`);
     for (const p of ["/lane-desk/ko/", "/ctx-registry/", "/ctx-registry/ko/"]) assert.ok(!sitemap.includes(`<loc>https://robfold.dev${p}</loc>`), `sitemap lists ${p}`);
@@ -100,21 +99,21 @@ test("a repo with its own landing page is linked there, never rebuilt, and kept 
     const indexed = join(out, "..", "out-indexed");
     await build({ outDir: indexed, data, contentDir: content, notesDir: join(content, "no-notes") });
     const indexedKo = await readFile(join(indexed, "ko", "index.html"), "utf8");
-    assert.ok(indexedKo.includes('<h4><a href="/ctx-registry/ko/">ctx-registry</a>'), "Korean landing page");
-    assert.ok(!/<h4><a href="\/ctx-registry\/ko\/">ctx-registry<\/a> <span class="badge">/.test(indexedKo), "a repo with a Korean landing is not marked English-only");
+    assert.ok(!indexedKo.includes("ctx-registry"), "indexing is independent of home visibility");
     const indexedSitemap = await readFile(join(indexed, "sitemap.xml"), "utf8");
     for (const p of ["/ctx-registry/", "/ctx-registry/ko/"]) assert.ok(indexedSitemap.includes(`<loc>https://robfold.dev${p}</loc>`), `sitemap lists ${p}`);
     assert.doesNotMatch(await readFile(join(indexed, "robots.txt"), "utf8"), /Disallow: \/ctx-registry\//);
   });
 });
 
-test("landing pages are linked even before READMEs are synced", async () => {
+test("STE-KO still links to the checker and GitHub before syncing READMEs", async () => {
   const dir = await mkdtemp(join(tmpdir(), "robfold-nosync-"));
   try {
     await build({ outDir: dir, contentDir: join(dir, "no-content"), notesDir: join(dir, "no-notes") });
     const homeKo = await readFile(join(dir, "ko", "index.html"), "utf8");
-    assert.ok(homeKo.includes('<h4><a href="/ctx-registry/ko/">ctx-registry</a>'));
-    assert.ok(homeKo.includes('<h4><a href="https://github.com/robfold/ste-ko">ste-ko</a>'), "README pages wait for a sync");
+    assert.ok(homeKo.includes('href="/ste-ko-check/"'));
+    assert.ok(homeKo.includes('href="https://github.com/robfold/ste-ko"'));
+    assert.ok(!homeKo.includes('href="/ste-ko/"'), "README page waits for a sync");
   } finally {
     await rm(dir, { recursive: true, force: true });
   }
