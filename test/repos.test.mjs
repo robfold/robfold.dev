@@ -65,7 +65,7 @@ test("every repo gets a page built from its README, with links pointing at this 
     const homeEn = await readFile(join(out, "index.html"), "utf8");
     const homeKo = await readFile(join(out, "ko", "index.html"), "utf8");
     for (const home of [homeEn, homeKo]) {
-      assert.ok(home.includes(home === homeKo ? 'href="/ste-ko/"' : 'href="/ste-ko/en/"'));
+      assert.ok(home.includes('href="https://github.com/robfold/ste-ko"'));
       assert.ok(!home.includes("user-stories"));
     }
     const sitemap = await readFile(join(out, "sitemap.xml"), "utf8");
@@ -108,14 +108,15 @@ test("external landing pages keep their routes and indexing settings off the hom
   });
 });
 
-test("STE-KO still links to the checker and GitHub before syncing READMEs", async () => {
+test("home links to the STE-KO source and the case page retains the checker before syncing READMEs", async () => {
   const dir = await mkdtemp(join(tmpdir(), "robfold-nosync-"));
   try {
     await build({ outDir: dir, contentDir: join(dir, "no-content"), notesDir: join(dir, "no-notes") });
     const homeKo = await readFile(join(dir, "ko", "index.html"), "utf8");
-    assert.ok(homeKo.includes('href="/ste-ko-check/"'));
-    assert.ok(homeKo.includes('href="/ste-ko/"'));
+    assert.ok(homeKo.includes('href="https://github.com/robfold/ste-ko"'));
+    assert.doesNotMatch(homeKo, /href="\/ste-ko(-check)?\//);
     const story = await readFile(join(dir, "ste-ko", "index.html"), "utf8");
+    assert.ok(story.includes('href="/ste-ko-check/"'));
     assert.ok(story.includes('href="https://github.com/robfold/ste-ko"'));
     assert.ok(!story.includes('href="/ste-ko/readme/"'), "README page waits for a sync");
   } finally {

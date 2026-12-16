@@ -26,17 +26,6 @@ const mark = '<svg viewBox="0 0 36 40" width="26" height="29" fill="none" aria-h
 const icon = (name, size = 19) =>
   `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${shapes[name]}</svg>`;
 
-const questions = [
-  ["수익화", "Revenue", "고객은 어떤 일에 돈을 낼까?", "What is worth paying for?", "사용자가 지금 그 일을 어떻게 해결하는지부터 살핍니다. 무료로 써 본 사람, 결제한 사람, 다시 결제한 사람을 구분합니다.", "I start with what people do today. I distinguish trying a product, paying for it, and choosing to pay again."],
-  ["AX", "AI at work", "AI에 어디까지 맡길까?", "Which steps can AI handle?", "일을 작은 단계로 나눕니다. 초안은 AI가 쓰고, 수량과 진행 상태가 원문과 맞는지는 사람이 확인합니다. STE-KO의 보고 규칙도 이 구분에서 출발합니다.", "I break down the work. AI can draft a report. A person still checks the quantities and the status against the source. This distinction runs through STE-KO."],
-  ["마케팅", "Marketing", "고객은 어느 지점에서 멈출까?", "Where do people stop?", "어떤 글을 보고 찾아왔는지, 첫 화면에서 무엇을 기대했는지, 직접 써 봤는지를 따로 봅니다. 그래야 설명을 고칠지 제품을 고칠지 정할 수 있습니다.", "I look at how people arrived, what they expected, and whether they tried the product. That helps me decide whether to change the explanation or the product."],
-  ["개발", "Development", "직접 돌려 보면 어떻게 될까?", "Can someone reproduce it?", "같은 입력으로 결과를 비교할 수 있게 코드와 예시를 남깁니다. STE-KO에서는 사람이 읽는 규격과 프로그램이 찾을 수 있는 표현을 구분했습니다.", "I share the code and examples people need to repeat a test. STE-KO separates the writing rules people apply from the expressions a program can detect."]
-];
-const releases = [
-  ["0.8.0", "현황 보고에서 반복과 요청하지 않은 조언 줄이기", "Reducing repetition and unsolicited advice in status updates"],
-  ["0.7.0", "상태를 보고할 때와 행동을 권할 때 구분하기", "Separating status reports from recommendations"],
-  ["0.6.0", "원하는 작업에만 문체 적용하기", "Applying the writing style only when requested"]
-];
 const examples = [
   ["진행 상태", "Status", "로그는 아직 못 봤어.", "I haven’t checked the logs yet.", "로그를 <del>확인하고 있습니다.</del>", "로그는 아직 <ins>확인하지 못했습니다.</ins>", "‘아직 못 봤다’를 ‘확인 중’으로 바꾸면 시작하지 않은 일이 진행 중인 것처럼 보입니다.", "The first version says work has started. The source only says the logs have not been checked.", "6.2", "L320-L332"],
   ["수량과 시각", "Quantities", "오후 3시 50분에 30상자 중 26상자를 트럭에 실었어.", "At 3:50 p.m., 26 of 30 boxes were loaded.", "<del>대부분</del> 트럭에 실었습니다.", "<ins>오후 3시 50분에 30상자 중 26상자</ins>를 실었습니다.", "‘대부분’으로 줄이면 수량과 시각이 사라집니다. 실은 수와 전체 수를 함께 씁니다.", "The first version loses the time and the counts. Keep the quantity loaded, the total, and the time.", "6.3", "L334-L343"],
@@ -53,6 +42,43 @@ export function portfolio({lang, view, site, install, esc, hasReadme, checkerBod
   const locale = portfolioPaths[view][other];
   const checking = view === "checker";
   const pick = (ko, en) => lang === "ko" ? ko : en;
+  const alts = ["ko", "en"].map(l => ({lang:l, path:portfolioPaths[view][l]}));
+  alts.push({lang:"x-default", path:portfolioPaths[view].en});
+  const gh = site.github;
+  const ste = gh + "/ste-ko";
+  const spec = ste + "/blob/v0.8.0/SPEC.md";
+
+  if (view === "home") {
+    const bio = pick(
+      "제품을 만들고 알리는 일을 합니다. 누가 무엇에 돈을 내는지 살피고, 반복되는 일은 AI와 코드로 줄입니다.",
+      "I build and market products. I look at what people pay for and use AI and code to automate repetitive work."
+    );
+    const project = pick(
+      "기술 문서와 AI 답변을 위한 한국어 글쓰기 규격입니다.",
+      "A Korean writing guide for technical documentation and AI responses."
+    );
+    const example = pick(
+      "“로그는 아직 못 봤어”를 “로그를 확인하고 있습니다”로 바꾸면, 시작하지 않은 일을 진행 중이라고 보고하게 됩니다. 이런 차이를 예문으로 정리했습니다.",
+      "If “I haven’t checked the logs yet” becomes “I’m checking the logs,” the reader thinks work has started. STE-KO covers distinctions like this."
+    );
+    return {path, title: "Rob · Robfold", description: bio, alts, body: `<header>
+<img src="/rob-r.webp" width="48" height="48" alt="">
+<div><h1>Rob</h1><span>@robfold</span></div>
+<a lang="${other}" hreflang="${other}" href="${locale}">${pick("English", "한국어")}</a>
+</header>
+<main>
+<p id="work">${bio}</p>
+<section id="projects" aria-labelledby="ste-ko">
+<h2 id="ste-ko"><a href="${ste}">STE-KO${icon("external",16)}</a></h2>
+<p>${project}</p>
+<p>${example}</p>
+<a class="spec" href="${spec}#62-사실-추론-미확인을-구분한다-필수">${pick("규칙 6.2 원문", "Read rule 6.2 in Korean")}${icon("external",14)}</a>
+</section>
+${letter}</main>
+<footer><a href="mailto:${site.email}">${site.email}</a>
+<a id="log" href="${gh}">GitHub${icon("external",14)}</a></footer>`};
+  }
+
   // Switching languages in the checker must never clear or send a draft.
   const t = (ko, en) => checking
     ? `<span class="ko" lang="ko">${ko}</span><span class="en" lang="en">${en}</span>`
@@ -63,9 +89,6 @@ export function portfolio({lang, view, site, install, esc, hasReadme, checkerBod
     return `href="${route[lang]}${hash}"${swap}${name === view && !hash ? ' aria-current="page"' : ""}`;
   };
   const brand = `<a ${link("home")} class="brand" aria-label="Robfold">${mark}robfold</a>`;
-  const gh = site.github;
-  const ste = gh + "/ste-ko";
-  const spec = ste + "/blob/v0.8.0/SPEC.md";
   const social = `<div class="links">${ext(gh, icon('gh', 19) + 'GitHub', '', false)}${ext('https://x.com/robfold', icon('x', 16) + '<span class="handle">@robfold</span>', '', false)}<a href="mailto:${site.email}">${icon('mail', 19)}<span>${site.email}</span></a></div>`;
   const header = `<a href="#maincontent" class="skip">${t("본문으로","Skip to content")}</a>
 <header><div class="wrap top">${brand}
@@ -92,8 +115,6 @@ export function portfolio({lang, view, site, install, esc, hasReadme, checkerBod
 </section>`;
   }
   function page(title, description, content) {
-    const alts = ["ko", "en"].map(l => ({lang:l, path:portfolioPaths[view][l]}));
-    alts.push({lang:"x-default", path:portfolioPaths[view].en});
     return {path, title: title+" · Robfold", description, alts, body:
       `${header}
 <div id="maincontent" tabindex="-1">${content}</div>
@@ -120,26 +141,6 @@ ${full ? `<div class="explain">${t(note,noteEn)} ${ext(spec+"#"+lines,t("규칙 
       t("롭폴드와 STE-KO가 쓰는 SEED 디자인 요소를 보고 한국어 문장 검사를 직접 해 보세요.",
         "Explore the SEED components behind Robfold and try the STE-KO Korean writing checker."),
       designGuide({ t, link, icon, intro }));
-  }
-
-  if (view === "home") {
-    const methods = questions.map(([a,b,c,d,e,f]) =>
-      `<details name="method"><summary><span>${t(a,b)}</span><b>${t(c,d)}</b><i></i></summary><p>${t(e,f)}</p></details>`).join("\n");
-    const history = releases.map(([v,ko,en]) =>
-      `<a class="release" href="${ste}/releases/tag/v${v}" rel="noopener noreferrer" target="_blank"><span>STE-KO ${v}</span><b>${t(ko,en)}</b>${icon("external",17)}</a>`).join("\n");
-    return page("Rob", t("제품을 만들고 고객을 찾고 수익을 내는 방법을 실험합니다. Rob의 일하는 방식과 한국어 글쓰기 규격 STE-KO를 소개합니다.", "I build products and test ways to find customers and earn revenue. See how I work and explore STE-KO, my Korean writing specification."), `
-<main id="home" class="wrap">
-${intro("Rob.", t(
-    "제품을 만들고, 고객을 찾고, 수익을 내는 방법을 실험합니다.<br>반복되는 일은 AI와 코드로 줄입니다.",
-    "I test how to build, market and sell products.<br>I use AI and code to automate tasks."
-  ), social)}
-<section class="feature page-row" id="projects"><div class="feature-copy">
-<div class="feature-title"><h2 id="ste-ko">STE-KO</h2><span class="label">${t('대표 사례', 'Featured project')}</span></div><p>${t('AI가 보고서를 쓸 때 ‘확인 전’과 ‘확인 중’을 구분하도록 한국어 글쓰기 규칙을 만들었습니다.', 'I wrote Korean writing rules so AI reports distinguish “not checked yet” from “checking now.”')}</p>
-<div class="actions"><a ${link("story")} class="${action()}">${t('사례 읽기', 'Read the case')}${icon('arrow', 18)}</a><a class="${action("neutralOutline")}" ${link("checker")}>${t('문장 검사하기', 'Check Korean text')}</a></div></div>
-${compare()}</section>
-<section class="split page-row" id="work"><h2>${t('일하는 방식', 'How I work')}</h2><div class="method">${methods}</div></section>
-<section class="split log page-row" id="log"><h2>${t('작업 기록', 'Updates')}</h2><div>${history}</div></section>
-${letter}</main>`);
   }
 
   if (checking) {

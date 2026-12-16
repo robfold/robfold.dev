@@ -157,7 +157,7 @@ function layout({ lang, path, title, description, body, data, alts, view }) {
   const origin = data.site.origin;
   const p = prefix(lang);
   const head = `<!doctype html>
-<html lang="${lang}"${view ? ' data-seed-color-mode="dark-only"' : ""}>
+<html lang="${lang}"${view === "home" ? ' data-seed-color-mode="light-only"' : view ? ' data-seed-color-mode="dark-only"' : ""}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -176,7 +176,10 @@ ${alts.map((a) => `<link rel="alternate" hreflang="${a.lang}" href="${origin}${a
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-${view ? `<meta name="theme-color" content="#000000">
+${view === "home" ? `<meta name="theme-color" content="#fdfdfc">
+<link rel="stylesheet" href="/seed.css">
+<link rel="stylesheet" href="/fonts/pretendard/pretendardvariable-dynamic-subset.css">
+<link rel="stylesheet" href="/profile.css">` : view ? `<meta name="theme-color" content="#000000">
 <script src="/theme.js"></script>
 <link rel="stylesheet" href="/seed.css">
 <link rel="stylesheet" href="/fonts/pretendard/pretendardvariable-dynamic-subset.css">
@@ -700,7 +703,7 @@ export async function build({ outDir = join(ROOT, "public"), data, notesDir = jo
   // A landing page that is not ready for search (site.index false) stays out of crawling, as it did on its old address.
   const unlisted = data.repos.filter((r) => r.site && !r.site.index).map((r) => `Disallow: /${r.repo}/\n`).join("");
   await write("robots.txt", `User-agent: *\nAllow: /\nDisallow: /api/\n${unlisted}\nSitemap: ${data.site.origin}/sitemap.xml\n`);
-  for (const f of ["styles.css", "copy.js", "portfolio.css", "portfolio.js", "theme.js", "robfold-seed.css", "design.js", "rob-r.webp", "favicon.svg", "favicon-32.png", "apple-touch-icon.png", "og-en.png", "og-ko.png"]) {
+  for (const f of ["styles.css", "copy.js", "profile.css", "portfolio.css", "portfolio.js", "theme.js", "robfold-seed.css", "design.js", "rob-r.webp", "favicon.svg", "favicon-32.png", "apple-touch-icon.png", "og-en.png", "og-ko.png"]) {
     await copyFile(join(ROOT, "static", f), join(outDir, f));
   }
   await cp(join(ROOT, "static", "ste-ko-check"), join(outDir, "ste-ko-check"), { recursive: true });

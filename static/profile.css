@@ -1,0 +1,60 @@
+:root {
+  --paper: #fdfdfc;
+  --ink: #22221f;
+  --copy: #565651;
+  --muted: #70706a;
+  --line: #dfdfda;
+  background: var(--paper);
+  color: var(--ink);
+  font: var(--seed-font-size-t5)/1.65 "Pretendard Variable", var(--seed-font-family);
+  -webkit-font-smoothing: antialiased;
+}
+* { box-sizing: border-box }
+body {
+  max-width: 644px;
+  margin: 0 auto;
+  width: calc(100% - 48px);
+  padding: clamp(56px, 12vh, 112px) 0 64px;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  letter-spacing: -.012em;
+}
+header, footer, a { display: flex; align-items: center }
+header { gap: 14px; line-height: 1.35 }
+header img { border-radius: 14px; background: #050505; object-fit: contain; padding: 3px }
+header span { color: var(--muted); font-size: 14px }
+header a { margin-left: auto; color: var(--muted); font-size: 14px; min-height: 44px }
+h1, h2, p { margin: 0 }
+h1, h2 { font-size: 18px; font-weight: 620; letter-spacing: -.025em }
+h1 { margin-bottom: 2px }
+h2 { margin-bottom: 12px; line-height: 1.45 }
+a { width: fit-content; gap: 4px; text-decoration: none; color: inherit }
+a svg { color: var(--muted); flex-shrink: 0 }
+a:hover, a:focus-visible { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; color: var(--ink) }
+a:focus-visible { outline-offset: 5px }
+main { margin-top: clamp(56px, 10vh, 96px) }
+p { color: var(--copy); text-wrap: pretty; line-height: 1.75 }
+p + p { margin-top: 14px }
+#work { font-size: 18px; color: var(--ink); line-height: 1.7; text-wrap: balance }
+section, footer { margin-top: clamp(48px, 8vh, 80px) }
+.spec, footer { font-size: 15px }
+.spec { margin-top: 16px }
+footer { border-top: 1px solid var(--line); padding-top: 22px; gap: 24px; flex-wrap: wrap; color: var(--copy) }
+footer a { min-height: 36px }
+@media (max-width: 560px) {
+  body { padding-block: 48px 36px }
+  #work { font-size: 17px; text-wrap: pretty }
+  main, section, footer { margin-top: 48px }
+  footer { padding-top: 14px }
+}
+/* Old #subscribe and #subscribe-form links still resolve without adding a new signup CTA. */
+.letter{display:none}
+.letter:target,.letter:has(:target){display:block;max-width:620px;border-top:1px solid var(--line);margin:auto;padding:44px 0}
+.letter .hp{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.letter p,.letter label{color:var(--copy);font-size:15px}
+.letter p{margin:10px 0 22px}
+.letter .row{display:flex;gap:10px;margin:8px 0 15px}
+.letter input[type=email]{flex:1;min-width:0;border:1px solid var(--copy);background:white;padding:10px}
+.letter button{background:var(--ink);color:var(--paper);padding:9px 15px}
+.letter a{text-decoration:underline}
+.letter .consent{display:flex;gap:8px;align-items:baseline}
