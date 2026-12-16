@@ -101,14 +101,7 @@ const T = {
     letterTitle: "Get Rob's letter",
     letterLine: "<em>Letter</em>: new skills and tools for AI coding agents, sent when they ship.",
     letterFine: "Confirm once by email. One click to unsubscribe.",
-    introTitle: "I'm Rob. I work by running several AI coding agents at once, on my own.",
-    introLine: "These are the open-source skills and tools I use for it: see every account and session, split the work into roles, and make agents show proof before they say done.",
-    coreTitle: "Featured tool",
     star: "Star on GitHub",
-    kitTitle: "Agent Team Kit",
-    kitLine: "Install role files, shared rules, task cards, and a review step for your agent team.",
-    kitMeta: "Pre-launch · kit $29 · fixed-price setup $299",
-    toolsTitle: "All tools",
   },
   ko: {
     home: "/ko/",
@@ -140,14 +133,7 @@ const T = {
     letterTitle: "Rob의 소식 받기",
     letterLine: "<em>소식</em>: AI 코딩 에이전트와 일하는 새 스킬과 도구가 나오면 보냅니다.",
     letterFine: "메일로 한 번 확인합니다. 해지는 한 번 누르면 됩니다.",
-    introTitle: "Rob입니다. AI 코딩 에이전트 여럿을 혼자 한꺼번에 굴리며 일합니다.",
-    introLine: "그때 쓰는 스킬과 도구를 오픈소스로 공개합니다. 계정과 세션을 한눈에 보고, 일을 역할로 나누고, 에이전트가 끝났다고 하기 전에 증거를 내게 합니다.",
-    coreTitle: "추천 도구",
     star: "GitHub에서 별 주기",
-    kitTitle: "에이전트 팀 키트",
-    kitLine: "팀에 설치해 쓰는 역할 파일, 공통 규칙, 작업 카드와 출시 전 확인 절차입니다.",
-    kitMeta: "출시 전 · 키트 $29 · 고정가 셋업 $299",
-    toolsTitle: "전체 도구",
   },
 };
 
@@ -431,11 +417,16 @@ ${entries}
 `;
 }
 
-// Catalog changes must not automatically promote a tool on the home pages.
+// Catalog changes must not automatically promote a tool on the home pages or profile.
+function steKo(data) {
+  const ste = data.repos.find((r) => r.repo === "ste-ko");
+  if (!ste) throw new Error("Missing ste-ko in skills.json");
+  return ste;
+}
+
 function homePage(data, lang) {
   const t = T[lang];
-  const ste = data.repos.find((r) => r.repo === "ste-ko");
-  if (!ste) throw new Error("The home page requires ste-ko in skills.json");
+  const ste = steKo(data);
   const ko = lang === "ko";
   const title = ko ? "STE-KO 한국어 문장 검사기" : "STE-KO Korean writing checker";
   const description = ko
@@ -576,45 +567,18 @@ function llmsTxt(data, notes = []) {
   return lines.join("\n");
 }
 
-// The GitHub profile README (robfold/robfold), generated from the same sources as the site.
-// The profile keeps its own featured tools and the full catalog.
-export function profileReadme(data, notes = []) {
-  const origin = data.site.origin;
-  const t = T.en;
-  const link = (r) => `[${r.repo}](https://github.com/robfold/${r.repo})`;
-  const core = (data.featured ?? []).map((f, i) => {
-    const r = data.repos.find((x) => x.repo === f.repo);
-    return `${i + 1}. **${link(r)}** — ${f.en}. ${r.en}`;
-  });
-  const groups = data.groups
-    .map((g) => {
-      const items = data.repos.filter((r) => r.group === g.id);
-      return items.length ? `**${g.en}**: ${items.map(link).join(" · ")}` : null;
-    })
-    .filter(Boolean);
+// The GitHub profile is independent of the featured catalog and published notes.
+export function profileReadme(data) {
+  const ste = steKo(data);
+  const repo = `${data.site.github}/${ste.repo}`;
   return [
-    "## Rob",
+    `## [STE-KO](${repo})`,
     "",
-    `${t.introTitle} ${t.introLine}`,
+    "STE-KO는 한국어 기술 문서와 AI 답변을 위한 글쓰기 규격입니다. 문장 검사기로 긴 문장과 이중피동을 찾을 수 있습니다.",
     "",
-    `**[robfold.dev](${origin}/)** · [북클럽](${origin}/bookclub/) · [X](https://x.com/robfold) · [한국어](${origin}/ko/) · [Get the letter](${origin}/#subscribe)`,
+    `[문장 검사하기](${data.site.origin}/ste-ko-check/) · [규격 읽기](${repo}/blob/main/SPEC.md)`,
     "",
-    ...(notes.some((n) => n.slug === "lane-desk-first-window" && n.lang === "ko")
-      ? ["[lane-desk 첫 실행 체크리스트 (한국어)](" + origin + "/ko/notes/lane-desk-first-window/?utm_source=github&utm_medium=profile&utm_campaign=lane-desk-pilot)", ""]
-      : []),
-    `### ${t.coreTitle}`,
-    "",
-    ...core,
-    "",
-    `### ${t.toolsTitle}`,
-    "",
-    ...groups.flatMap((line) => [line, ""]),
-    `### ${t.kitTitle}`,
-    "",
-    `${t.kitLine} ${t.kitMeta.replace(/ · /g, ", ")}: [get notified at launch](${origin}/kit/).`,
-    "",
-    `<sub>Generated from [robfold.dev](https://github.com/robfold/robfold.dev).</sub>`,
-    "",
+    ...(ste.install ? ["### 에이전트에 스킬 설치하기", "", "```sh", ste.install, "```", ""] : []),
   ].join("\n");
 }
 

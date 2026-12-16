@@ -48,16 +48,31 @@ test("the old failure pages are gone and their addresses go to the home page", a
   }
 });
 
-test("the profile README introduces Rob, puts the four core tools first, lists every project, and links back to the site", () => {
-  const md = profileReadme(clone());
-  assert.match(md, /^## Rob\n\nI'm Rob\./);
-  assert.match(md, /\]\(https:\/\/robfold\.dev\/\)/);
-  assert.ok(md.includes("(https://robfold.dev/#subscribe)"), "letter");
-  assert.ok(md.includes("(https://robfold.dev/kit/)"), "kit");
-  assert.ok(!md.includes("failures"), "no failures");
-  source.featured.forEach((f, i) => assert.ok(md.includes(`${i + 1}. **[${f.repo}](https://github.com/robfold/${f.repo})**`), `core ${f.repo}`));
-  for (const r of source.repos) assert.ok(md.includes(`[${r.repo}](https://github.com/robfold/${r.repo})`), `repo ${r.repo}`);
-  assert.ok(!/<[a-z]/.test(md.replace(/<\/?sub>/g, "")), "no HTML left from the site strings");
+test("the profile README promotes only STE-KO regardless of the featured catalog", () => {
+  const data = clone();
+  const ste = data.repos.find((r) => r.repo === "ste-ko");
+  const md = profileReadme(data);
+  assert.match(md, /^## \[STE-KO\]/);
+  assert.deepEqual([...md.matchAll(/\]\(([^)]+)\)/g)].map((m) => m[1]), [
+    "https://github.com/robfold/ste-ko",
+    "https://robfold.dev/ste-ko-check/",
+    "https://github.com/robfold/ste-ko/blob/main/SPEC.md",
+  ]);
+  assert.ok(md.includes(ste.install));
+  assert.doesNotMatch(md, /Agent Team Kit|키트|\$29|\/kit\//i);
+  data.repos = [ste];
+  data.featured = [];
+  assert.equal(profileReadme(data), md);
+  data.repos = [];
+  assert.throws(() => profileReadme(data), /ste-ko/);
+});
+
+test("the profile omits installation instructions when STE-KO has no install command", () => {
+  const data = clone();
+  data.repos.find((r) => r.repo === "ste-ko").install = null;
+  const md = profileReadme(data);
+  assert.doesNotMatch(md, /설치하기|npx|```/);
+  assert.ok(md.includes("/ste-ko-check/"));
 });
 
 test("every page carries the R. mark icons and a link-preview image in its language", async () => {
@@ -206,9 +221,4 @@ test("validate rejects reserved, duplicate, and badly grouped repos", () => {
   featured.featured[0].repo = "no-such-repo";
   assert.throws(() => validate(featured), /featured: no-such-repo/);
   assert.doesNotThrow(() => validate(clone()));
-});
-
- test("profile links the pilot guide only when supplied as a published note", () => {
-  assert.ok(!profileReadme(source).includes("utm_campaign=lane-desk-pilot"));
-  assert.ok(profileReadme(source, [{ slug: "lane-desk-first-window", lang: "ko" }]).includes("/ko/notes/lane-desk-first-window/?utm_source=github&utm_medium=profile&utm_campaign=lane-desk-pilot"));
 });
