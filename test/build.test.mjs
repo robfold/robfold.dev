@@ -145,8 +145,8 @@ test("the full catalog remains available to tools without appearing on the home 
     for (const r of source.repos) {
       assert.ok(llms.includes(`[${r.repo}](https://github.com/robfold/${r.repo})`), `llms missing ${r.repo}`);
     }
-    assert.match(en, /<html lang="en">/);
-    assert.match(ko, /<html lang="ko">/);
+    assert.match(en, /<html lang="en" data-seed-color-mode="dark-only">/);
+    assert.match(ko, /<html lang="ko" data-seed-color-mode="dark-only">/);
     assert.deepEqual(JSON.parse(await readFile(join(out, "skills.json"), "utf8")), source);
     assert.deepEqual(source.featured.map(f => f.repo), ["ste-ko"]);
     assert.doesNotMatch(llms, /Agent Team Kit|\/kit\//);
@@ -164,7 +164,7 @@ test("the full catalog remains available to tools without appearing on the home 
       "/bookclub/", "/bookclub/marketing/",
       ...club.books.map(b=>"/bookclub/"+b.slug+"/"),
       ...club.debates.map((_,i)=>"/bookclub/issues/"+String(i+1).padStart(2,"0")+"/"),
-      "/", "/ko/", "/privacy/", "/ko/privacy/", "/kit/", "/ko/kit/",
+      "/", "/ko/", "/design/", "/ko/design/", "/privacy/", "/ko/privacy/", "/kit/", "/ko/kit/",
       "/lane-desk/", "/ste-ko-check/", "/ste-ko-check/en/", "/ste-ko/", "/ste-ko/en/",
       "/ko/notes/", "/ko/notes/lane-desk-first-window/",
     ];
@@ -187,6 +187,39 @@ test("the full catalog remains available to tools without appearing on the home 
   }
 });
 
+test("the SEED guide and checker share self-hosted recipes and the same lint engine", async () => {
+  const out = await mkdtemp(join(tmpdir(), "robfold-seed-"));
+  try {
+    await build({outDir: out, data: clone(), contentDir: NO_CONTENT});
+    const read = file => readFile(join(out, file), "utf8");
+    const css = await read("seed.css");
+    for (const recipe of ["seed-action-button", "seed-badge__root", "seed-segmented-control__item", "seed-text-input__value"]) {
+      assert.ok(css.includes("." + recipe));
+    }
+    assert.match(await read("seed-notice.txt"), /SEED Design/);
+    assert.match(await read("seed-license.txt"), /Apache License/);
+    for (const [home, suffix] of [["ko/", ""], ["", "en/"]]) {
+      const path = home + "design/";
+      const system = await read(path + "index.html");
+      const checker = await read("ste-ko-check/" + suffix + "index.html");
+      assert.ok(system.includes(`rel="canonical" href="https://robfold.dev/${path}"`));
+      assert.ok(system.includes('id="demo-text"') && system.includes('src="/design.js"'));
+      assert.ok(!system.includes('src="/ste-ko-check/check.js"'));
+      for (const page of [system, checker]) {
+        assert.ok(page.includes('src="/ste-ko-check/lint.js"'));
+        assert.ok(page.includes('class="seed-text-input__value '));
+      }
+      for (const page of [system, checker, await read(home+"index.html"), await read("ste-ko/"+suffix+"index.html")]) {
+        assert.ok(page.includes(`href="/${path}"`));
+        assert.ok(page.includes('href="/seed.css"') && page.includes('id="theme"'));
+        assert.doesNotMatch(page, /<style\b|\sstyle=|<script(?![^>]*src=)|\/(?:ko\/)?kit\//);
+      }
+    }
+  } finally {
+    await rm(out, {recursive: true, force: true});
+  }
+});
+
 test("localized stories own installation instructions and checker links, even before README sync", async () => {
   const out = await mkdtemp(join(tmpdir(), "robfold-build-"));
   try {
@@ -204,7 +237,7 @@ test("localized stories own installation instructions and checker links, even be
       const checker = await readFile(join(out, "ste-ko-check", suffix, "index.html"), "utf8");
       assert.ok(checker.includes(`href="/ste-ko/${suffix}#install"`));
       for (const page of [story, checker]) {
-        assert.ok(page.includes(`<html lang="${lang}">`));
+        assert.ok(page.includes(`<html lang="${lang}" data-seed-color-mode="dark-only">`));
         assert.match(page, /<link rel="canonical"/);
         assert.doesNotMatch(page, /\/kit\/|#projects|\/bookclub\/|noindex|<form|<style\b|<script(?![^>]*src=)/);
       }

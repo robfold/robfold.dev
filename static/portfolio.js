@@ -1,5 +1,47 @@
 "use strict";
 
+const themeButton = document.getElementById("theme");
+function updateThemeLabel() {
+  const dark = document.documentElement.dataset.seedColorMode === "dark-only";
+  const label = document.documentElement.lang === "ko"
+    ? (dark ? "밝은 화면으로 전환" : "어두운 화면으로 전환")
+    : (dark ? "Switch to light mode" : "Switch to dark mode");
+  themeButton.title = label;
+  themeButton.setAttribute("aria-label", label);
+}
+themeButton.onclick = () => {
+  const next = document.documentElement.dataset.seedColorMode === "dark-only" ? "light-only" : "dark-only";
+  applyTheme(next);
+  try { sessionStorage.setItem("robfold-theme", next); } catch { /* Optional preference. */ }
+  updateThemeLabel();
+  document.dispatchEvent(new Event("robfold-theme"));
+};
+updateThemeLabel();
+themeButton.hidden = false;
+window.addEventListener("pageshow", event => {
+  if (event.persisted) {
+    restoreTheme();
+    updateThemeLabel();
+    document.dispatchEvent(new Event("robfold-theme"));
+  }
+});
+
+// SEED's CSS recipes use data attributes to reflect native control states.
+function syncSegments(group) {
+  const buttons = [...group.querySelectorAll("button")];
+  const active = buttons.findIndex(button => button.getAttribute("aria-pressed") === "true");
+  group.querySelector(".seed-segmented-control__indicator").hidden = active < 0;
+  buttons.forEach((button, index) => button.toggleAttribute("data-checked", index === active));
+}
+function setBadgeTone(output, value, count) {
+  const tone = !value.trim() ? "neutral" : count ? "critical" : "positive";
+  output.className = `seed-badge__root seed-badge__root--size_large seed-badge__root--tone_${tone}-variant_weak`;
+}
+for (const field of document.querySelectorAll(".seed-text-input__value")) {
+  field.addEventListener("focus", () => field.parentElement.toggleAttribute("data-focus", true));
+  field.addEventListener("blur", () => field.parentElement.toggleAttribute("data-focus", false));
+}
+
 const nav = document.getElementById("nav");
 const burger = document.getElementById("burger");
 
@@ -40,6 +82,7 @@ for (const button of tools) {
       item.setAttribute("aria-pressed", String(item === button));
       document.getElementById(item.dataset.tool).hidden = item !== button;
     }
+    syncSegments(button.parentElement);
   };
 }
 

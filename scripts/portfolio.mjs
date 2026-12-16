@@ -1,5 +1,8 @@
 // Static routes keep articles, navigation and examples readable without a client router.
+import { action, badge, designGuide } from "./seed.mjs";
+
 export const portfolioPaths = {
+  system: { ko: "/ko/design/", en: "/design/" },
   home: { ko: "/ko/", en: "/" },
   story: { ko: "/ste-ko/", en: "/ste-ko/en/" },
   checker: { ko: "/ste-ko-check/", en: "/ste-ko-check/en/" },
@@ -16,6 +19,7 @@ const shapes = {
   secure: '<rect x="5" y="10" width="14" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/>',
   check: '<path d="M4 12l5 5L20 6"/>',
   minus: '<path d="M5 12h14"/>',
+  theme: '<g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></g><path class="moon" d="M20.6 14A9 9 0 0 1 10 3.4 9 9 0 1 0 20.6 14Z"/>',
   lines: '<path d="M3 6h18M3 12h18M3 18h18"/>',
 };
 const mark = '<svg viewBox="0 0 36 40" width="26" height="29" fill="none" aria-hidden="true"><path fill-rule="evenodd" fill="currentColor" d="M1 40V0h18a13.6 13.6 0 0 1 0 27.2h-7V40zM12 9.55v8.1h7a4.05 4.05 0 0 0 0-8.1Z"/><path d="M14 29h5q2.5 0 5.2-.8L35.5 40H21L14 31.2Z" fill="currentColor"/></svg>';
@@ -70,8 +74,10 @@ export function portfolio({lang, view, site, install, esc, hasReadme, checkerBod
 <a ${link("story")}>STE-KO</a>
 <a ${link("checker")}>${t("문장 검사기","Checker")}</a>
 <a ${link("home", "#log")}>${t("작업 기록","Updates")}</a>
+<a ${link("system")}>${t("디자인 시스템","Design system")}</a>
 </nav>
 <div class="right">
+<button id="theme" class="${action("ghost", "medium", "iconOnly")}" hidden>${icon("theme",20)}</button>
 <a id="locale" href="${locale}" hreflang="${other}">${icon("globe",17)}${t("English","한국어")}</a>
 <button id="burger" aria-expanded="false" aria-controls="nav">${icon("lines",22)}<span class="sr">${t("메뉴","Menu")}</span></button>
 </div></div></header>`;
@@ -97,8 +103,15 @@ ${full && lang === "en" ? `<p class="meaning">${translation}</p>` : ""}
 <p class="good">${icon("check")}<span class="sr">${t("고친 뒤","After")}</span><span lang="ko">${good}</span></p>
 ${full ? `<div class="explain">${t(note,noteEn)} ${ext(spec+"#"+lines,t("규칙 "+number,"Rule "+number))}</div>` : ""}
 </div>`).join("\n");
-    return `<div class="example ${full ? "wide":"sheet"}"><div class="chooser" role="group" aria-label="STE-KO">${buttons}</div>
+    return `<div class="example ${full ? "wide":"sheet"}" data-seed-color-mode="light-only"><div class="chooser" role="group" aria-label="STE-KO">${buttons}</div>
 <div class="examples" aria-live="polite">${bodies}</div></div>`;
+  }
+
+  if (view === "system") {
+    return page(t("디자인 시스템", "Design system"),
+      t("롭폴드와 STE-KO가 쓰는 SEED 디자인 요소를 보고 한국어 문장 검사를 직접 해 보세요.",
+        "Explore the SEED components behind Robfold and try the STE-KO Korean writing checker."),
+      designGuide({ t, link, icon }));
   }
 
   if (view === "home") {
@@ -114,7 +127,7 @@ ${full ? `<div class="explain">${t(note,noteEn)} ${ext(spec+"#"+lines,t("규칙 
 <div class="art"><img alt="" src="/rob-r.webp" width="1400" height="1250" fetchpriority="high"></div></section>
 <section class="feature" id="projects"><div class="feature-copy"><div class="label">${t('대표 사례', 'Featured project')}</div>
 <h2 id="ste-ko">STE-KO</h2><p>${t('AI가 보고서를 쓸 때 ‘확인 전’과 ‘확인 중’을 구분하도록 한국어 글쓰기 규칙을 만들었습니다.', 'I wrote Korean writing rules so AI reports distinguish “not checked yet” from “checking now.”')}</p>
-<div class="actions"><a ${link("story")} class="primary">${t('사례 읽기', 'Read the case')}${icon('arrow', 18)}</a><a class="textlink" ${link("checker")}>${t('문장 검사하기', 'Check Korean text')}</a></div></div>
+<div class="actions"><a ${link("story")} class="${action()}">${t('사례 읽기', 'Read the case')}${icon('arrow', 18)}</a><a class="${action("neutralOutline")}" ${link("checker")}>${t('문장 검사하기', 'Check Korean text')}</a></div></div>
 ${compare()}</section>
 <section class="split" id="work"><h2>${t('일하는 방식', 'How I work')}</h2><div class="method">${methods}</div></section>
 <section class="split log" id="log"><h2>${t('작업 기록', 'Updates')}</h2><div>${history}</div></section>
@@ -127,11 +140,11 @@ ${letter}</main>`);
 <p class="explaincheck">${t('입력한 글을 바로 검사합니다. 결과를 누르면 해당 줄이 선택됩니다. 사실관계는 원문과 대조하세요.', 'Your text is checked as you type. Select a finding to highlight the line. Compare facts with your original source.')}</p>
 <p class="privacy">${icon('secure', 16)}${t('입력한 글은 브라우저 안에서만 검사합니다. 저장하거나 전송하지 않습니다.', 'Your text stays in this browser. The checker doesn’t save or send it.')}</p>
 ${checkerBody}
-<noscript>${pick("검사하려면 자바스크립트를 켜세요.", "Enable JavaScript to check Korean text.")}</noscript><div class="actions"><a class="textlink" ${link("story")}>${t('STE-KO 사례 읽기', 'Read the STE-KO case')}</a><a class="textlink" ${link("story", "#install")}>${t('AI에 적용하기', 'Use with AI')}</a></div></div></main>`);
+<noscript>${pick("검사하려면 자바스크립트를 켜세요.", "Enable JavaScript to check Korean text.")}</noscript><div class="actions"><a class="${action("neutralOutline")}" ${link("story")}>${t('STE-KO 사례 읽기', 'Read the STE-KO case')}</a><a class="${action("neutralOutline")}" ${link("story", "#install")}>${t('AI에 적용하기', 'Use with AI')}</a></div></div></main>`);
   }
 
   function command(value) {
-    return `<div class="cmd"><code>${esc(value)}</code><button class="copy" type="button">${icon("copy",16)}<span aria-live="polite">${t("복사","Copy")}</span></button></div>`;
+    return `<div class="cmd"><code>${esc(value)}</code><button class="copy ${action("neutralWeak","small")}" type="button">${icon("copy",16)}<span aria-live="polite">${t("복사","Copy")}</span></button></div>`;
   }
   const claude = "claude plugin marketplace add robfold/ste-ko\nclaude plugin install ste-ko@ste-ko --scope user";
   return page(t("STE-KO 한국어 글쓰기 규격", "STE-KO Korean writing specification"),
@@ -140,16 +153,19 @@ ${checkerBody}
 <h1>STE-KO</h1><p class="tagline">${t('‘아직 못 봤다’와 ‘확인 중’ 사이', '“Not checked yet” or “checking now”?')}</p>
 <p>${t('“로그는 아직 못 봤어.” 보고서에 이 말을 “로그를 확인하고 있습니다”라고 옮기면 뜻이 달라집니다. 읽는 사람은 누군가 이미 확인을 시작했다고 생각합니다.', 'A teammate says they haven’t checked the logs. If the report says the team is checking them, the reader has every reason to think the work has started.')}</p>
 <p>${t('이런 차이를 놓치지 않으려고 한국어 기술 문서와 AI 답변에 쓰는 작성 규격 STE-KO를 만들었습니다. 누가 무엇을 했고, 무엇이 아직 확인되지 않았는지 구분해서 씁니다.', 'I created STE-KO, a writing specification for Korean technical documentation and AI responses, to make it clear who did what and what remains unverified.')}</p>
-<div class="actions"><a ${link("story", "#install")} class="primary">${t('AI에 적용하기', 'Use with AI')}${icon('arrow', 17)}</a>${ext(spec, t('규격 원문', 'Read the spec in Korean'), 'textlink')}</div>
+<div class="actions"><a ${link("story", "#install")} class="${action()}">${t('AI에 적용하기', 'Use with AI')}${icon('arrow', 17)}</a>${ext(spec, t('규격 원문', 'Read the spec in Korean'), action('neutralOutline'))}</div>
 <section class="compare"><h2>${t('같은 사실을 어떻게 옮길까', 'How to preserve the facts')}</h2>
 <p>${t('규격과 검사기 예문을 바탕으로 세 가지 표현을 비교했습니다.', 'These three examples draw on the specification and the checker’s sample text.')}</p>
 ${compare(true)}</section>
 <section><h2>${t('문장 검사기가 놓치는 것', 'What the checker misses')}</h2>
 <p>${t('위의 진행 상태 예문 두 개를 ‘대화’로 검사했습니다. 둘 다 경고가 0건이었습니다. 원문과 답변을 대조해야 뜻이 달라졌다는 사실을 알 수 있습니다.', 'I ran both Korean status reports through the checker in Chat mode. Neither triggered a warning. Only a comparison with the source reveals the change in meaning.')}</p>
-<div class="experiment"><div><b>${t('이중피동 예문은 다릅니다.', 'A double passive is different.')}</b><p lang="ko">설정이 변경되어졌습니다. <strong>${t('경고 1건', '1 flag')}</strong></p><p lang="ko">설정이 바뀌었습니다. <strong>${t('경고 0건', '0 flags')}</strong></p></div><a class="textlink" ${link("checker")}>${t('문장 검사하기', 'Open checker')}${icon('arrow', 17)}</a></div>
+<div class="experiment"><div><b>${t('이중피동 예문은 다릅니다.', 'A double passive is different.')}</b><p lang="ko">설정이 변경되어졌습니다. ${badge(t("경고 1건", "1 flag"), "critical")}</p><p lang="ko">설정이 바뀌었습니다. ${badge(t("경고 0건", "0 flags"), "positive")}</p></div><a class="${action("neutralOutline")}" ${link("checker")}>${t('문장 검사하기', 'Open checker')}${icon('arrow', 17)}</a></div>
 <p class="fine">${t('웹 검사기는 STE-KO 0.6.0을 바탕으로 표현과 길이 등 8개 항목을 검사합니다. 0.8.0에서는 보고 규칙을 다듬었고 검사기 동작은 그대로입니다.', 'The web checker covers eight checks based on STE-KO 0.6.0. Release 0.8.0 revised the writing guidance without changing the checker.')}</p></section>
 <section id="install"><h2>${t('AI에 적용하기', 'Use STE-KO with AI')}</h2>
-<div class="chooser tools" role="group" aria-label="AI"><button data-tool="codex" aria-pressed="true">Codex</button><button data-tool="claude" aria-pressed="false">Claude Code</button></div>
+<div class="seed-segmented-control__root" role="group" aria-label="AI">
+<button class="seed-segmented-control__item" data-tool="codex" data-checked aria-pressed="true">Codex</button>
+<button class="seed-segmented-control__item" data-tool="claude" aria-pressed="false">Claude Code</button>
+<span class="seed-segmented-control__indicator" aria-hidden="true"></span></div>
 <div id="codex"><h3>${t('터미널에서 스킬 설치', 'Install the skill in a terminal')}</h3>${install ? command(install) : ext(ste, "GitHub")}
 <h3>${t('새 대화에서 한 번 써 보기', 'Try it in a new conversation')}</h3>
 ${command('$ste-ko 대화 다음 내용을 보고 문장으로 바꿔 줘. 로그는 아직 못 봤어.')}
