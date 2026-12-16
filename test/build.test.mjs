@@ -212,6 +212,12 @@ test("the SEED guide and checker share self-hosted recipes and the same lint eng
       for (const page of [system, checker, await read(home+"index.html"), await read("ste-ko/"+suffix+"index.html")]) {
         assert.ok(page.includes(`href="/${path}"`));
         assert.ok(page.includes('href="/seed.css"') && page.includes('id="theme"'));
+        // The four routes must render a single shared introduction in both languages.
+        assert.equal(page.match(/class="page-head"/g)?.length, 1);
+        assert.match(page, /<main [^>]+>\s*<section class="page-head">\s*<h1>[^]*?<\/h1>\s*<p class="page-intro">/);
+        assert.equal(page.match(/class="page-controls"/g)?.length, 1);
+        assert.equal(page.match(/class="art"/g)?.length, 1);
+        assert.doesNotMatch(page, /class="(?:back|sys-hero|hero|tagline)"/);
         assert.doesNotMatch(page, /<style\b|\sstyle=|<script(?![^>]*src=)|\/(?:ko\/)?kit\//);
       }
     }
