@@ -11,22 +11,21 @@ const NO_CONTENT = join(tmpdir(), "robfold-no-synced-readmes");
 const source = JSON.parse(await readFile(new URL("../skills.json", import.meta.url), "utf8"));
 const clone = () => structuredClone(source);
 
-test("the home page introduces Rob, then the four core tools, every tool, and the letter and kit at the end, in both languages", async () => {
+test("both home pages offer only STE-KO and keep existing subscription links working", async () => {
   const out = await mkdtemp(join(tmpdir(), "robfold-build-"));
   try {
     await build({ outDir: out, data: clone(), contentDir: NO_CONTENT });
     for (const [file, lang] of [["index.html", "en"], [join("ko", "index.html"), "ko"]]) {
       const html = await readFile(join(out, file), "utf8");
-      const p = lang === "ko" ? "/ko" : "";
-      const at = (s) => html.indexOf(s);
-      assert.ok(at('id="about"') > 0 && at('id="about"') < at('class="core"'), `${lang} intro first`);
-      assert.ok(at('class="core"') < at('id="projects"') && at('id="projects"') < at('id="subscribe"') && at('id="subscribe"') < at('class="kit-box"'), `${lang} order`);
-      const cards = [...html.matchAll(/<li class="core-card" id="core-([a-z0-9-]+)">/g)].map((m) => m[1]);
-      assert.deepEqual(cards, source.featured.map((f) => f.repo), `${lang} core tools in order`);
-      for (const f of source.featured) assert.ok(html.includes(`<a href="https://github.com/robfold/${f.repo}">★ `), `${lang} star link ${f.repo}`);
-      assert.equal(html.split('id="subscribe-form"').length - 1, 1, `${lang} one form`);
-      assert.ok(html.includes(`href="${p}/kit/"`), `${lang} links the kit`);
-      assert.ok(!html.includes("/failures"), `${lang} no failure links`);
+      assert.match(html, /<h1[^>]*>STE-KO<\/h1>/);
+      assert.ok(html.includes('href="/ste-ko-check/"'));
+      assert.ok(html.includes('href="https://github.com/robfold/ste-ko"'));
+      assert.ok(html.includes('id="projects"') && html.includes('id="subscribe"') && html.includes('href="#subscribe"'));
+      assert.equal(html.split('id="subscribe-form"').length - 1, 1);
+      assert.doesNotMatch(html, /\/kit\/|키트|Agent Team Kit|\$29|class="kit-box"|latest-notes|\/bookclub\/|\/skills\.json|\/llms\.txt|\/failures/);
+      for (const r of source.repos) {
+        if (r.repo !== "ste-ko") assert.ok(!html.includes("/" + r.repo + "/") && !html.includes("robfold/" + r.repo + '"') && !html.includes('id="' + r.repo + '"'), lang + " lists " + r.repo);
+      }
       const ids = [...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]);
       const dupes = ids.filter((id, i) => ids.indexOf(id) !== i);
       assert.deepEqual(dupes, [], `${lang} duplicate ids`);
@@ -114,7 +113,7 @@ test("fonts are self-hosted with their licenses", async () => {
   }
 });
 
-test("the build lists every repo in both languages and in llms.txt", async () => {
+test("the full catalog remains available to tools without appearing on the home pages", async () => {
   const out = await mkdtemp(join(tmpdir(), "robfold-build-"));
   try {
     await build({ outDir: out, data: clone(), contentDir: NO_CONTENT });
@@ -122,8 +121,6 @@ test("the build lists every repo in both languages and in llms.txt", async () =>
     const ko = await readFile(join(out, "ko", "index.html"), "utf8");
     const llms = await readFile(join(out, "llms.txt"), "utf8");
     for (const r of source.repos) {
-      assert.ok(en.includes(`id="${r.repo}"`), `en missing ${r.repo}`);
-      assert.ok(ko.includes(`id="${r.repo}"`), `ko missing ${r.repo}`);
       assert.ok(llms.includes(`[${r.repo}](https://github.com/robfold/${r.repo})`), `llms missing ${r.repo}`);
     }
     assert.match(en, /<html lang="en">/);
@@ -166,16 +163,15 @@ test("the build lists every repo in both languages and in llms.txt", async () =>
   }
 });
 
-test("install commands appear only where a repo documents one", async () => {
+test("both home pages offer just the published STE-KO install command", async () => {
   const out = await mkdtemp(join(tmpdir(), "robfold-build-"));
   try {
     await build({ outDir: out, data: clone(), contentDir: NO_CONTENT });
-    const en = await readFile(join(out, "index.html"), "utf8");
-    const withInstall = source.repos.filter((r) => r.install);
-    // Every documented install command once in the index, and again on its core card.
-    const coreWithInstall = source.featured.filter((f) => withInstall.some((r) => r.repo === f.repo));
-    assert.equal(en.match(/class="install"/g).length, withInstall.length + coreWithInstall.length);
-    for (const r of withInstall) assert.ok(en.includes(`data-copy="${r.install}"`), r.repo);
+    const ste = source.repos.find((r) => r.repo === "ste-ko");
+    for (const file of ["index.html", "ko/index.html"]) {
+      const home = await readFile(join(out, file), "utf8");
+      assert.deepEqual([...home.matchAll(/data-copy="([^"]+)"/g)].map((m) => m[1]), [ste.install]);
+    }
   } finally {
     await rm(out, { recursive: true, force: true });
   }
