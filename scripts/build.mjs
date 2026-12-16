@@ -1,4 +1,4 @@
-import { portfolio, portfolioPaths } from "./portfolio.mjs";
+import { portfolio, portfolioPaths, profileKo, rule62Path } from "./portfolio.mjs";
 import { clubPages } from "./club.mjs";
 import { CONSENT_VERSION, KIT_WAITLIST_VERSION } from "../src/consent.js";
 import { kit } from "./kit.mjs";
@@ -562,18 +562,23 @@ function llmsTxt(data, notes = []) {
   return lines.join("\n");
 }
 
-// The GitHub profile is independent of the featured catalog and published notes.
+// GitHub displays profileKo.bio separately in the account's bio field.
 export function profileReadme(data) {
   const ste = steKo(data);
   const repo = `${data.site.github}/${ste.repo}`;
   return [
+    profileKo.work.join("<br>"),
+    "",
     `## [STE-KO](${repo})`,
     "",
-    "STE-KO는 한국어 기술 문서와 AI 답변을 위한 글쓰기 규격입니다. 문장 검사기로 긴 문장과 이중피동을 찾을 수 있습니다.",
+    profileKo.project.join(" "),
     "",
-    `[문장 검사하기](${data.site.origin}/ste-ko-check/) · [규격 읽기](${repo}/blob/main/SPEC.md)`,
+    profileKo.example.join(" "),
     "",
-    ...(ste.install ? ["### 에이전트에 스킬 설치하기", "", "```sh", ste.install, "```", ""] : []),
+    `[규칙 6.2 원문](${repo}${rule62Path})`,
+    "",
+    `[robfold.dev](${data.site.origin}${portfolioPaths.home.ko}) · [${data.site.email}](mailto:${data.site.email})`,
+    "",
   ].join("\n");
 }
 

@@ -1,4 +1,4 @@
-// Prints the GitHub profile README (robfold/robfold) generated from skills.json.
+// Prints the GitHub profile README using the Korean homepage copy and site links.
 import { readFile } from "node:fs/promises";
 import { profileReadme, validate } from "./build.mjs";
 
