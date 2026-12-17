@@ -1,0 +1,123 @@
+.opening{grid-template-columns:1fr 1.04fr;gap:5%;padding:58px 0}
+.opening h1{font-size:clamp(40px,4.1vw,59px);letter-spacing:-.055em}
+.opening .intro p:not(.deck,.kicker){font-size:18px;line-height:1.8}
+.intro strong,.highlight{color:#c72e20}
+.lead{font-size:16px}
+.panel{background:#f4f7fa;border:1px solid #cbd6e1;background-image:linear-gradient(#6e99bd16 1px,transparent 1px),linear-gradient(90deg,#6e99bd16 1px,transparent 1px);background-size:20px 20px;padding:24px;min-width:0}
+.panel-head{display:flex;align-items:center;justify-content:space-between;color:#4a5e74;font-size:13px;line-height:1.3;margin-bottom:20px}
+.panel-head b{color:var(--ink);font-size:16px}
+.panel-head b:before{content:"";display:inline-block;width:9px;height:9px;border-radius:9px;background:#eb332b;margin-right:8px}
+.stages{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;min-width:0;align-items:stretch}
+.stages button{border:1px solid #cad6e2;background:#fff;font-weight:650;font-size:13.5px;padding:10px 2px 9px;line-height:1.25;letter-spacing:-.04em;color:#354c64}
+.stages button:hover{border-color:#263853}
+.stages button[aria-pressed="true"]{background:#192638;color:white;border-color:#192638}
+.stages button span{display:block;font:11px/1.4 var(--mono);opacity:.78;margin-bottom:5px}
+.results{background:#fff;padding:20px 21px 17px;margin-top:10px;border:1px solid #cbd6e1;border-top:3px solid var(--ink)}
+.pair{display:grid;grid-template-columns:1fr 1fr;padding:0 0 16px}
+.pair button{display:grid;justify-items:start;gap:4px;padding:0 0 0 9px;text-align:left;background:none;border:0;font-size:14px;color:#314864;font-weight:550;cursor:zoom-in}
+.pair button+button{border-left:1px solid var(--line);padding-left:24px}
+.pair button:after{content:'실제 화면 ↗';text-decoration:underline;text-underline-offset:3px;color:#415a75;font-weight:400;font-size:12px}
+.pair b{display:block;font:700 clamp(34px,3.6vw,50px)/1.11 -apple-system,BlinkMacSystemFont,sans-serif;letter-spacing:-.05em;color:var(--ink);font-variant-numeric:tabular-nums}
+.pair b i{font:inherit;color:var(--red)}
+.trace{border-top:1px solid var(--line);padding:11px 1px 0;display:grid;grid-template-columns:62px auto;gap:8px 12px;font-size:14px;line-height:1.5}
+.trace .label{font-size:13px;font-weight:650;color:#546b81}
+.trace .val{font-weight:550}
+.trace .ids{display:flex;gap:16px;flex-wrap:wrap;color:#324964}
+.trace .ids b{font:600 14px var(--mono);color:var(--ink)}
+.note{margin:14px 0 0;min-height:3.12em;font-size:15px;font-weight:530;line-height:1.56;color:#2d4769}
+.panel img[hidden]{display:none}
+.article .shot:not(.narrow){margin-top:58px}
+.route{margin:30px auto 50px;background:#f5f8fa;border-block:1px solid #c9d4e1;padding:24px;line-height:1.5}
+.route h3{margin:0 0 15px;font-size:18px}
+.route .steps{display:grid;grid-template-columns:1fr 28px 1fr 28px 1fr;align-items:stretch}
+.steps>div{background:white;border:1px solid #c8d3e0;padding:15px 10px;font-size:14px;display:flex;align-items:center;flex-direction:column;justify-content:center}
+.steps>div b{font-size:16px;margin:5px 0}
+.steps>div small{font-size:12.5px;color:var(--sub)}
+.steps>span{display:grid;place-items:center;font:20px var(--mono);color:#506783}
+.route .excerpt{display:block;margin-top:12px;font-size:14px;color:#425b79}
+.route .label{font-size:12px;letter-spacing:.01em;color:#b62d1d}
+.article .extra{font-size:15px;margin-top:48px;color:#53687a;border-top:1px solid #cbd3dc;padding-top:22px}
+.extra h3{font-size:19px;margin-bottom:12px}
+.extra p{color:#506378}
+.article .narrow img{max-width:276px;margin:auto}
+.article .narrow button{max-width:278px}
+.article pre.diff code{font-size:14px}
+.article pre.diff .plus{color:#a2f1cd}
+.article pre.diff .minus{color:#ffc4b6}
+.article .stage-id{white-space:nowrap}
+.article ol{padding-left:23px}
+.article ol li{padding-left:6px;margin-bottom:9px}
+.article th{line-height:1.45}
+.article th:not(:first-child){text-align:center}
+.article td:not(:first-child){text-align:center!important}
+.article td code{white-space:nowrap}
+.article td:last-child,.article th:last-child{text-align:right!important}
+.article table:first-of-type{font-variant-numeric:tabular-nums}
+.article .readers{font-size:15px;color:var(--sub);margin-top:20px}
+.article .dark{color:var(--ink)}
+.article a code{color:var(--blue)}
+
+@media(max-width:960px){.opening{grid-template-columns:1fr 1.12fr;gap:3%}
+.panel{padding:14px}
+.stages button{font-size:12px}
+.results{padding:14px}
+.opening h1{font-size:4.2vw}
+.opening .intro p:not(.deck,.kicker){font-size:16px}
+.pair button+button{padding-left:15px}
+.pair button{padding-left:4px}
+.trace{grid-template-columns:54px auto;gap:8px}
+.trace .ids{gap:8px}
+.trace .ids b{font-size:12.5px}
+.note{font-size:14px}
+}
+
+@media(max-width:760px){.opening{display:block;padding:30px 0}
+.opening h1{font-size:clamp(31px,8.65vw,44px)}
+.opening .intro p:not(.deck,.kicker){font-size:17px}
+.panel{margin-top:24px;padding:13px 10px}
+.panel-head{margin:2px 3px 13px;font-size:12px}
+.panel-head b{font-size:14px}
+.stages{gap:2px}
+.stages button{font-size:12px;line-height:1.4;padding:7px 2px 6px;word-break:keep-all}
+.stages button span{margin-bottom:3px}
+.results{padding:15px 13px}
+.pair b{font-size:36px}
+.pair button{font-size:13px}
+.trace .val{font-size:13px}
+.trace .label{font-size:12px}
+.trace{grid-template-columns:48px auto}
+.note{margin:12px 3px 0}
+.article .shot:not(.narrow){margin-top:28px}
+.route{padding:15px}
+.route .steps{grid-template-columns:1fr;gap:4px}
+.steps>span{transform:rotate(90deg)}
+.steps>div{padding:10px}
+.route .excerpt{font-size:13px}
+.article pre.diff code{font-size:12px}
+.article td code{font-size:12px;padding:1px}
+.article table th{font-size:12px}
+.article td{font-size:13px}
+.article table:first-of-type td:nth-child(1){width:27%}
+.article table:first-of-type th:last-child{max-width:64px}
+.article pre code{line-height:1.65}
+.trace .ids{gap:6px}
+dialog img{width:auto;max-width:none}
+dialog{overscroll-behavior:contain}
+}
+
+@media(max-width:365px){.panel-head span{font-size:11px}
+.stages button{font-size:11px;white-space:normal}
+.pair b{font-size:31px}
+.trace{grid-template-columns:44px auto}
+.trace .ids{gap:3px}
+.panel{padding:10px 7px}
+.panel .results{padding:12px 8px}
+.article td:not(:first-child){font-size:12px}
+.article td code{font-size:11px}
+.article td{padding:9px 3px}
+}
+
+@media print{.panel{display:none}
+.route{break-inside:avoid}
+.article pre.diff span{color:var(--ink)!important}
+}

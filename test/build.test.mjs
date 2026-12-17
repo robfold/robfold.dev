@@ -174,7 +174,19 @@ test("the full catalog remains available to tools without appearing on the home 
       "/", "/ko/", "/design/", "/ko/design/", "/privacy/", "/ko/privacy/", "/kit/", "/ko/kit/",
       "/lane-desk/", "/ste-ko-check/", "/ste-ko-check/en/", "/ste-ko/", "/ste-ko/en/",
       "/ko/notes/", "/ko/notes/lane-desk-first-window/",
+      "/ko/notes/emdash-01/", "/ko/notes/emdash-02/",
     ];
+    for (const episode of ["01", "02"]) {
+      const url = "/ko/notes/emdash-" + episode + "/";
+      const page = await readFile(join(out, url, "index.html"), "utf8");
+      assert.ok(page.includes('rel="canonical" href="https://robfold.dev' + url + '"'));
+      assert.ok(page.includes('src="/emdash/' + episode + '.js"'));
+      assert.ok(page.includes('href="/ko/notes/emdash-' + (episode === "01" ? "02" : "01") + '/"'));
+      assert.doesNotMatch(page, /<style\b|\sstyle=|<script(?![^>]*src=)|noindex|file:\/\/|\/Users\//);
+      for (const [, asset] of page.matchAll(/(?:src|href)="(\/emdash\/[^"]+)"/g)) {
+        await readFile(join(out, asset));
+      }
+    }
     const checker = await readFile(join(out, "ste-ko-check", "index.html"), "utf8");
     for (const asset of ["check.js", "rules.js", "check.css"]) {
       assert.ok(checker.includes(`"/ste-ko-check/${asset}"`));
