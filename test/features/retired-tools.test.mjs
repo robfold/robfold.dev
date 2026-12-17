@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { build, cleanReadme, profileReadme } from "../../scripts/build.mjs";
 
-const hidden = ["agent-team-protocol", "agent-team-roles", "copywriting-ko", "intent-interview",
+const hidden = ["agent-team-protocol", "agent-team-roles", "copywriting-ko",
   "solo-agent-guards", "ux-writing-ko", "flavored-stack"];
 
 describe("Feature: Retire unfinished tools from the public site", () => {
@@ -20,6 +20,9 @@ describe("Feature: Retire unfinished tools from the public site", () => {
         .map((file) => readFile(join(out, file), "utf8")));
       indexes.push(profileReadme(JSON.parse(indexes.at(-1))));
       const redirects = (await readFile(join(out, "_redirects"), "utf8")).split("\n");
+      // The public repository is linked directly. Old local bookmarks still lead home.
+      assert.ok(redirects.includes("/intent-interview/ / 301"));
+      assert.ok(redirects.includes("/intent-interview/ko/ /ko/ 301"));
       // Then each retired tool is absent and both old language paths redirect
       for (const name of hidden) {
         for (const index of indexes) assert.ok(!index.includes(name), name);
@@ -37,13 +40,13 @@ describe("Feature: Retire unfinished tools from the public site", () => {
     // Given repo, directory and on-site links, and a similarly named public repo
     const paths = hidden.flatMap((name) => [`https://github.com/robfold/${name}/tree/main`,
       `../${name}/`, `https://robfold.dev/${name}/ko/`, `https://skills.sh/robfold/${name}/example`]);
-    const visible = "https://github.com/robfold/agent-team-roles-example";
-    const html = paths.map((href) => `<a href="${href}">label</a>`).join("") + `<a href="${visible}">public</a>`;
+    const visible = ["https://github.com/robfold/agent-team-roles-example", "https://github.com/robfold/intent-interview"];
+    const html = [...paths, ...visible].map((href) => `<a href="${href}">label</a>`).join("");
     // When the other tool's README is rendered
     const result = cleanReadme(html, "https://robfold.dev/ste-ko/");
-    // Then only the public URL is clickable and all original labels remain
-    assert.deepEqual([...result.matchAll(/href="([^"]+)"/g)].map((m) => m[1]), [visible]);
-    assert.equal(result.match(/>label</g)?.length, paths.length);
+    // Then both public URLs are clickable and all original labels remain
+    assert.deepEqual([...result.matchAll(/href="([^"]+)"/g)].map((m) => m[1]), visible);
+    assert.equal(result.match(/>label</g)?.length, paths.length + visible.length);
   });
 
   it("Given both kit offers, When the kit pages build, Then visitors can switch languages and use the same consent form", async () => {

@@ -9,16 +9,48 @@ export const portfolioPaths = {
 };
 
 const specPath = "/blob/v0.8.0/SPEC.md";
-export const rule62Path = specPath + "#62-사실-추론-미확인을-구분한다-필수";
 export const profileKo = {
   bio: "제품을 만들고 알리는 일을 합니다.",
   work: ["누가 무엇에 돈을 내는지 살피고,", "반복되는 일은 AI와 코드로 줄입니다."],
-  project: ["기술 문서와 AI 답변을 위한", "한국어 글쓰기 규격입니다."],
-  example: [
-    "“로그는 아직 못 봤어”를", "“로그를 확인하고 있습니다”로 바꾸면,",
-    "시작하지 않은 일을", "진행 중이라고 보고하게 됩니다.", "이런 차이를 예문으로 정리했습니다."
-  ],
 };
+
+// The home pages and the GitHub profile share the same projects in reading order.
+export const profileProjects = [
+  {
+    repo: "ste-ko", name: "STE-KO",
+    path: specPath + "#62-사실-추론-미확인을-구분한다-필수",
+    ko: {
+      description: ["기술 문서와 AI 답변을 위한", "한국어 글쓰기 규격입니다."],
+      example: [
+        "“로그는 아직 못 봤어”를", "“로그를 확인하고 있습니다”로 바꾸면,",
+        "시작하지 않은 일을", "진행 중이라고 보고하게 됩니다.", "이런 차이를 예문으로 정리했습니다."
+      ],
+      link: "규칙 6.2 원문",
+    },
+    en: {
+      description: "A Korean writing guide for technical documentation and AI responses.",
+      example: "If “I haven’t checked the logs yet” becomes “I’m checking the logs,” the reader thinks work has started. STE-KO covers distinctions like this.",
+      link: "Read rule 6.2 in Korean",
+    },
+  },
+  {
+    repo: "intent-interview", name: "intent-interview",
+    path: "/blob/main/examples/sales.ko.md",
+    ko: {
+      description: ["AI가 작업을 시작하기 전에", "객관식 질문을 하나씩 합니다."],
+      example: [
+        "“영업팀 화면이 필요해”라고 하면,", "담당자가 오늘 연락할 고객을 찾을지,",
+        "팀장이 밀린 거래를 살필지 묻습니다."
+      ],
+      link: "영업팀 대화 예시",
+    },
+    en: {
+      description: "An AI agent skill that asks one multiple-choice question at a time before work starts.",
+      example: "Ask for a sales dashboard and it asks who will use it. Does a rep need a list of people to call today, or does a manager need to spot stalled deals in a team meeting?",
+      link: "Read the sales interview in Korean",
+    },
+  },
+];
 
 const shapes = {
   gh: '<path fill="currentColor" stroke="none" d="M12 .9a11.4 11.4 0 0 0-3.6 22.2c.6.1.8-.2.8-.6v-2.1c-3.2.7-3.9-1.4-3.9-1.4-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.7 2.7 1.2 3.4.9.1-.7.4-1.2.8-1.5-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11.1 11.1 0 0 1 5.8 0c2.2-1.5 3.1-1.2 3.1-1.2.7 1.6.3 2.8.2 3.1.7.8 1.2 1.8 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.2c0 .4.2.7.8.6A11.4 11.4 0 0 0 12 .9Z"/>',
@@ -67,14 +99,17 @@ export function portfolio({lang, view, site, install, esc, hasReadme, checkerBod
       [profileKo.bio, ...profileKo.work],
       ["I build and market products.", "I look at what people pay for", "and use AI and code to automate repetitive work."]
     );
-    const project = pick(
-      phrases(profileKo.project),
-      "A Korean writing guide for technical documentation and AI responses."
-    );
-    const example = pick(
-      phrases(profileKo.example),
-      "If “I haven’t checked the logs yet” becomes “I’m checking the logs,” the reader thinks work has started. STE-KO covers distinctions like this."
-    );
+    const paragraph = text => lang === "ko" ? phrases(text) : esc(text);
+    const projects = profileProjects.map(project => {
+      const { repo, name, path } = project;
+      const { description, example, link } = project[lang];
+      return `<section aria-labelledby="${repo}">
+<h2 id="${repo}" class="seed-text seed-text--textStyle_t6Bold"><a href="${gh}/${repo}">${name}${icon("external",16)}</a></h2>
+<p class="seed-text seed-text--textStyle_articleBody">${paragraph(description)}</p>
+<p class="seed-text seed-text--textStyle_articleBody">${paragraph(example)}</p>
+<a class="spec seed-text seed-text--textStyle_t4Medium" href="${gh}/${repo}${path}">${link}${icon("external",14)}</a>
+</section>`;
+    }).join("\n");
     return {path, title: "Rob · Robfold", description: bio.join(" "), alts, body: `<header>
 <img src="/rob-r.webp" width="48" height="48" alt="">
 <div><h1 class="seed-text seed-text--textStyle_t6Bold">Rob</h1><span class="seed-text seed-text--textStyle_t4Regular">@robfold</span></div>
@@ -82,12 +117,7 @@ export function portfolio({lang, view, site, install, esc, hasReadme, checkerBod
 </header>
 <main>
 <p id="work" class="seed-text seed-text--textStyle_articleBody">${phrases(bio)}</p>
-<section id="projects" aria-labelledby="ste-ko">
-<h2 id="ste-ko" class="seed-text seed-text--textStyle_t6Bold"><a href="${ste}">STE-KO${icon("external",16)}</a></h2>
-<p class="seed-text seed-text--textStyle_articleBody">${project}</p>
-<p class="seed-text seed-text--textStyle_articleBody">${example}</p>
-<a class="spec seed-text seed-text--textStyle_t4Medium" href="${ste}${rule62Path}">${pick("규칙 6.2 원문", "Read rule 6.2 in Korean")}${icon("external",14)}</a>
-</section>
+<div id="projects">${projects}</div>
 ${letter}</main>
 <footer><a class="seed-text seed-text--textStyle_t4Regular" href="mailto:${site.email}">${site.email}</a>
 <a id="log" class="seed-text seed-text--textStyle_t4Medium" href="${gh}">GitHub${icon("external",14)}</a></footer>`};
