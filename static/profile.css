@@ -35,12 +35,14 @@ p { color: var(--copy); text-wrap: pretty }
 p + p { margin-top: var(--seed-dimension-x3) }
 #work { color: var(--ink) }
 /* Start the second sentence on its own line. Let its clauses wrap as units. */
-#work span, #projects p span { display: inline-block; max-inline-size: 100%; vertical-align: top; text-wrap: balance }
-#work span:first-child { display: block }
+#work span, #projects p span, footer p span { display: inline-block; max-inline-size: 100%; vertical-align: top; text-wrap: balance }
+#work span:first-child, footer p span:last-child { display: block }
 section, footer { margin-top: clamp(48px, 8vh, 80px) }
 .spec { margin-top: 16px }
 footer { border-top: 1px solid var(--line); padding-top: 22px; gap: 24px; flex-wrap: wrap; color: var(--copy) }
-footer a { min-height: 36px }
+footer p { flex-basis: 100% }
+footer p a { display: inline; color: var(--ink); text-decoration: underline; text-underline-offset: 4px }
+footer > a { min-height: 36px }
 @media (max-width: 560px) {
   body { padding-block: 48px 36px }
   main, section, footer { margin-top: 48px }
