@@ -1,4 +1,4 @@
-import { portfolio, portfolioPaths, profileKo, rule62Path } from "./portfolio.mjs";
+import { portfolio, portfolioPaths, profileKo, profileProjects } from "./portfolio.mjs";
 import { clubPages } from "./club.mjs";
 import { CONSENT_VERSION, KIT_WAITLIST_VERSION } from "../src/consent.js";
 import { kit } from "./kit.mjs";
@@ -15,11 +15,14 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 export { CONSENT_VERSION };
 
 // The primary language determines where bookmarks to retired tool pages land.
-const retiredTools = new Map([
+const legacyToolRedirects = new Map([
   ["agent-team-protocol", "/"], ["agent-team-roles", "/"], ["copywriting-ko", "/ko/"],
   ["intent-interview", "/"], ["solo-agent-guards", "/"], ["ux-writing-ko", "/ko/"],
   ["flavored-stack", "/"],
 ]);
+
+// intent-interview is public again. Its old local URLs still redirect home.
+const retiredTools = new Set([...legacyToolRedirects.keys()].filter(repo => repo !== "intent-interview"));
 
 function isRetiredLink(href, base) {
   if (!href) return false;
@@ -564,19 +567,19 @@ function llmsTxt(data, notes = []) {
 
 // GitHub displays profileKo.bio separately in the account's bio field.
 export function profileReadme(data) {
-  const ste = steKo(data);
-  const repo = `${data.site.github}/${ste.repo}`;
+  steKo(data);
   return [
     profileKo.work.join("<br>"),
     "",
-    `## [STE-KO](${repo})`,
-    "",
-    profileKo.project.join(" "),
-    "",
-    profileKo.example.join(" "),
-    "",
-    `[규칙 6.2 원문](${repo}${rule62Path})`,
-    "",
+    ...profileProjects.flatMap(({ repo, name, path, ko }) => {
+      const url = `${data.site.github}/${repo}`;
+      return [
+        `## [${name}](${url})`, "",
+        ko.description.join(" "), "",
+        ko.example.join(" "), "",
+        `[${ko.link}](${url}${path})`, "",
+      ];
+    }),
     `[robfold.dev](${data.site.origin}${portfolioPaths.home.ko}) · [${data.site.email}](mailto:${data.site.email})`,
     "",
   ].join("\n");
@@ -695,7 +698,7 @@ export async function build({ outDir = join(ROOT, "public"), data, notesDir = jo
     }
   }
   const redirects = data.repos.flatMap((r) => (r.aliases ?? []).flatMap((a) => [`/${a} /${r.repo}/ 301`, `/${a}/ /${r.repo}/ 301`]));
-  for (const [repo, home] of retiredTools) {
+  for (const [repo, home] of legacyToolRedirects) {
     redirects.push(`/${repo} ${home} 301`, `/${repo}/ ${home} 301`,
       `/${repo}/ko /ko/ 301`, `/${repo}/ko/ /ko/ 301`, `/${repo}/* ${home} 301`);
   }

@@ -11,7 +11,7 @@ const NO_CONTENT = join(tmpdir(), "robfold-no-synced-readmes");
 const source = JSON.parse(await readFile(new URL("../skills.json", import.meta.url), "utf8"));
 const clone = () => structuredClone(source);
 
-test("both home pages introduce Rob, feature only STE-KO and preserve legacy anchors", async () => {
+test("both home pages show STE-KO then intent-interview and preserve legacy anchors", async () => {
   const out = await mkdtemp(join(tmpdir(), "robfold-build-"));
   try {
     await build({ outDir: out, data: clone(), contentDir: NO_CONTENT });
@@ -20,11 +20,22 @@ test("both home pages introduce Rob, feature only STE-KO and preserve legacy anc
       assert.match(html, /<h1 class="seed-text seed-text--textStyle_t6Bold">Rob<\/h1>/);
       assert.ok(html.includes('href="https://github.com/robfold/ste-ko">STE-KO'));
       assert.ok(html.includes('href="https://github.com/robfold/ste-ko/blob/v0.8.0/SPEC.md#62-'));
+      const projects = html.match(/<div id="projects">([\s\S]+?)<\/div>/)[1];
+      assert.deepEqual([...projects.matchAll(/<h2 id="([^"]+)"/g)].map(m => m[1]), ["ste-ko", "intent-interview"]);
+      assert.ok(projects.includes('href="https://github.com/robfold/intent-interview">intent-interview'));
+      assert.ok(projects.includes('href="https://github.com/robfold/intent-interview/blob/main/examples/sales.ko.md">'));
+      assert.ok(projects.includes(lang === "ko" ? "영업팀 대화 예시" : "Read the sales interview in Korean"));
+      if (lang === "ko") {
+        const md = profileReadme(clone());
+        for (const [, p] of projects.matchAll(/<p [^>]+>(.*?)<\/p>/g)) {
+          assert.ok(md.includes(p.replaceAll(/<\/?span>/g, "")));
+        }
+      }
       assert.ok(html.includes('href="https://github.com/robfold"'));
       assert.ok(html.includes('href="/profile.css"') && html.includes('href="/seed-profile.css"'));
       const intro = html.match(/<p id="work" class="seed-text seed-text--textStyle_articleBody">(.*?)<\/p>/)?.[1];
       assert.ok(intro);
-      assert.equal(html.match(/seed-text--textStyle_articleBody/g).length, 3);
+      assert.equal(html.match(/seed-text--textStyle_articleBody/g).length, 5);
       const parts = [...intro.matchAll(/<span>([^<]+)<\/span>/g)].map(m => m[1]);
       assert.equal(parts.join(" "), html.match(/<meta name="description" content="([^"]+)"/)?.[1]);
       if (lang === "ko") assert.deepEqual(parts, [
@@ -62,7 +73,7 @@ test("the old failure pages are gone and their addresses go to the home page", a
   }
 });
 
-test("the profile README continues Rob's bio and links the same STE-KO example as the Korean home", () => {
+test("the profile README links the same two examples as the Korean home", () => {
   const data = clone();
   const ste = data.repos.find((r) => r.repo === "ste-ko");
   const md = profileReadme(data);
@@ -70,9 +81,13 @@ test("the profile README continues Rob's bio and links the same STE-KO example a
   assert.ok(md.includes("기술 문서와 AI 답변을 위한 한국어 글쓰기 규격입니다."));
   assert.ok(md.includes("“로그는 아직 못 봤어”를 “로그를 확인하고 있습니다”로 바꾸면,"));
   assert.ok(md.includes("[규칙 6.2 원문]"));
+  assert.ok(md.includes("## [intent-interview]"));
+  assert.ok(md.includes("[영업팀 대화 예시]"));
   assert.deepEqual([...md.matchAll(/\]\(([^)]+)\)/g)].map((m) => m[1]), [
     "https://github.com/robfold/ste-ko",
     "https://github.com/robfold/ste-ko/blob/v0.8.0/SPEC.md#62-사실-추론-미확인을-구분한다-필수",
+    "https://github.com/robfold/intent-interview",
+    "https://github.com/robfold/intent-interview/blob/main/examples/sales.ko.md",
     "https://robfold.dev/ko/",
     "mailto:rob@robfold.dev",
   ]);
