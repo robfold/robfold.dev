@@ -99,6 +99,11 @@ export function portfolio({lang, view, site, install, esc, hasReadme, checkerBod
       ["I build and market products.", "I look at what people pay for", "and use AI and code to automate repetitive work."]
     );
     const paragraph = text => lang === "ko" ? phrases(text) : esc(text);
+    const seed = '<a href="https://seed-design.io/">SEED Design</a>';
+    const credit = pick(
+      `당근의 ${seed}은 <span>한글 본문의 줄 간격을 참 잘 잡았습니다.</span> <span>지금 읽고 계신 이 문장에도 썼습니다.</span>`,
+      `I love the line spacing for Korean text <span>in Karrot’s ${seed}.</span> <span>This paragraph uses it too.</span>`
+    );
     const projects = profileProjects.map(project => {
       const { repo, name, path } = project;
       const { description, example, link } = project[lang];
@@ -118,7 +123,9 @@ export function portfolio({lang, view, site, install, esc, hasReadme, checkerBod
 <p id="work" class="seed-text seed-text--textStyle_articleBody">${phrases(bio)}</p>
 <div id="projects">${projects}</div>
 ${letter}</main>
-<footer><a class="seed-text seed-text--textStyle_t4Regular" href="mailto:${site.email}">${site.email}</a>
+<footer>
+<p class="seed-text seed-text--textStyle_articleBody">${credit}</p>
+<a class="seed-text seed-text--textStyle_t4Regular" href="mailto:${site.email}">${site.email}</a>
 <a id="log" class="seed-text seed-text--textStyle_t4Medium" href="${gh}">GitHub${icon("external",14)}</a></footer>`};
   }
 
