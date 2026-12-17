@@ -1,4 +1,4 @@
-import { portfolio, portfolioPaths, profileKo, profileProjects } from "./portfolio.mjs";
+import { portfolio, portfolioPaths } from "./portfolio.mjs";
 import { clubPages } from "./club.mjs";
 import { CONSENT_VERSION, KIT_WAITLIST_VERSION } from "../src/consent.js";
 import { kit } from "./kit.mjs";
@@ -565,22 +565,14 @@ function llmsTxt(data, notes = []) {
   return lines.join("\n");
 }
 
-// GitHub displays profileKo.bio separately in the account's bio field.
-export function profileReadme(data) {
-  steKo(data);
+// GitHub already shows the bio and pinned projects alongside the README.
+export function profileReadme({ site }) {
   return [
-    profileKo.work.join("<br>"),
+    "- 사람들이 무엇에 돈을 내는지 연구합니다.",
+    "- AI와 코드로 반복되는 업무를 줄입니다.",
+    "- AI가 사람의 의도를 정확히 이해하고 전달하는 방법에 관심이 있습니다.",
     "",
-    ...profileProjects.flatMap(({ repo, name, path, ko }) => {
-      const url = `${data.site.github}/${repo}`;
-      return [
-        `## [${name}](${url})`, "",
-        ko.description.join(" "), "",
-        ko.example.join(" "), "",
-        `[${ko.link}](${url}${path})`, "",
-      ];
-    }),
-    `[robfold.dev](${data.site.origin}${portfolioPaths.home.ko}) · [${data.site.email}](mailto:${data.site.email})`,
+    `[Website](${site.origin}${portfolioPaths.home.ko}) · [X](https://x.com/robfold) · [Email](mailto:${site.email})`,
     "",
   ].join("\n");
 }

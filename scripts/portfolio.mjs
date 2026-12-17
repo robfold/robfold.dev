@@ -9,13 +9,12 @@ export const portfolioPaths = {
 };
 
 const specPath = "/blob/v0.8.0/SPEC.md";
-export const profileKo = {
+const profileKo = {
   bio: "제품을 만들고 알리는 일을 합니다.",
   work: ["누가 무엇에 돈을 내는지 살피고,", "반복되는 일은 AI와 코드로 줄입니다."],
 };
 
-// The home pages and the GitHub profile share the same projects in reading order.
-export const profileProjects = [
+const profileProjects = [
   {
     repo: "ste-ko", name: "STE-KO",
     path: specPath + "#62-사실-추론-미확인을-구분한다-필수",
