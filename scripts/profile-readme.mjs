@@ -1,4 +1,4 @@
-// Prints the GitHub profile README using the Korean homepage copy and site links.
+// Prints Rob's GitHub profile with interests and contact links.
 import { readFile } from "node:fs/promises";
 import { profileReadme, validate } from "./build.mjs";
 

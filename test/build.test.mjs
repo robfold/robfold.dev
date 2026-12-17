@@ -26,10 +26,8 @@ test("both home pages show STE-KO then intent-interview and preserve legacy anch
       assert.ok(projects.includes('href="https://github.com/robfold/intent-interview/blob/main/examples/sales.ko.md">'));
       assert.ok(projects.includes(lang === "ko" ? "영업팀 대화 예시" : "Read the sales interview in Korean"));
       if (lang === "ko") {
-        const md = profileReadme(clone());
-        for (const [, p] of projects.matchAll(/<p [^>]+>(.*?)<\/p>/g)) {
-          assert.ok(md.includes(p.replaceAll(/<\/?span>/g, "")));
-        }
+        assert.ok(projects.includes("“로그는 아직 못 봤어”를"));
+        assert.ok(projects.includes("“영업팀 화면이 필요해”라고 하면,"));
       }
       assert.ok(html.includes('href="https://github.com/robfold"'));
       assert.ok(html.includes('href="/profile.css"') && html.includes('href="/seed-profile.css"'));
@@ -73,31 +71,19 @@ test("the old failure pages are gone and their addresses go to the home page", a
   }
 });
 
-test("the profile README links the same two examples as the Korean home", () => {
+test("the GitHub profile lists Rob's interests and contact links independently of the project catalog", () => {
   const data = clone();
-  const ste = data.repos.find((r) => r.repo === "ste-ko");
   const md = profileReadme(data);
-  assert.ok(md.startsWith("누가 무엇에 돈을 내는지 살피고,<br>반복되는 일은 AI와 코드로 줄입니다.\n\n## [STE-KO]"));
-  assert.ok(md.includes("기술 문서와 AI 답변을 위한 한국어 글쓰기 규격입니다."));
-  assert.ok(md.includes("“로그는 아직 못 봤어”를 “로그를 확인하고 있습니다”로 바꾸면,"));
-  assert.ok(md.includes("[규칙 6.2 원문]"));
-  assert.ok(md.includes("## [intent-interview]"));
-  assert.ok(md.includes("[영업팀 대화 예시]"));
-  assert.deepEqual([...md.matchAll(/\]\(([^)]+)\)/g)].map((m) => m[1]), [
-    "https://github.com/robfold/ste-ko",
-    "https://github.com/robfold/ste-ko/blob/v0.8.0/SPEC.md#62-사실-추론-미확인을-구분한다-필수",
-    "https://github.com/robfold/intent-interview",
-    "https://github.com/robfold/intent-interview/blob/main/examples/sales.ko.md",
-    "https://robfold.dev/ko/",
-    "mailto:rob@robfold.dev",
+  assert.deepEqual(md.trim().split("\n"), [
+    "- 사람들이 무엇에 돈을 내는지 연구합니다.",
+    "- AI와 코드로 반복되는 업무를 줄입니다.",
+    "- AI가 사람의 의도를 정확히 이해하고 전달하는 방법에 관심이 있습니다.",
+    "",
+    "[Website](https://robfold.dev/ko/) · [X](https://x.com/robfold) · [Email](mailto:rob@robfold.dev)",
   ]);
-  assert.doesNotMatch(md, /검사|ste-ko-check|설치|npx|Agent Team Kit|키트|\$29|\/kit\//i);
-  data.repos = [ste];
-  ste.install = null;
+  data.repos = [];
   data.featured = [];
   assert.equal(profileReadme(data), md);
-  data.repos = [];
-  assert.throws(() => profileReadme(data), /ste-ko/);
 });
 
 test("every page carries the R. mark icons and a link-preview image in its language", async () => {
