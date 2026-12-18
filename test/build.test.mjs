@@ -174,7 +174,7 @@ test("the full catalog remains available to tools without appearing on the home 
       "/", "/ko/", "/design/", "/ko/design/", "/privacy/", "/ko/privacy/", "/kit/", "/ko/kit/",
       "/lane-desk/", "/ste-ko-check/", "/ste-ko-check/en/", "/ste-ko/", "/ste-ko/en/",
       "/ko/notes/", "/ko/notes/lane-desk-first-window/",
-      "/ko/notes/emdash-01/", "/ko/notes/emdash-02/",
+      "/ko/notes/emdash-01/", "/ko/notes/emdash-02/", "/ko/notes/emdash-navigation/",
     ];
     for (const episode of ["01", "02"]) {
       const url = "/ko/notes/emdash-" + episode + "/";
@@ -187,6 +187,11 @@ test("the full catalog remains available to tools without appearing on the home 
         await readFile(join(out, asset));
       }
     }
+    const extra = await readFile(join(out, "ko/notes/emdash-navigation/index.html"), "utf8");
+    assert.ok(extra.includes('href="/emdash/navigation.css"'));
+    await readFile(join(out, "emdash/navigation.css"));
+    assert.ok(extra.includes("<b>별편</b>"));
+    assert.doesNotMatch(extra, /navigation\.js|<dialog|noindex/);
     const checker = await readFile(join(out, "ste-ko-check", "index.html"), "utf8");
     for (const asset of ["check.js", "rules.js", "check.css"]) {
       assert.ok(checker.includes(`"/ste-ko-check/${asset}"`));

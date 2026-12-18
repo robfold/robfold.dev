@@ -1,0 +1,23 @@
+.opening h1{font-size:clamp(36px,4.6vw,64px)}
+.opening .deck{font-size:clamp(17px,1.65vw,23px);font-weight:600;letter-spacing:-.043em}
+.experiment{padding:clamp(13px,2vw,28px);gap:18px}
+.comparison{display:grid;width:100%;min-width:0;grid-template-columns:1fr 1fr;gap:5px;border:0;padding:0;margin:0}
+.comparison legend{font-size:16px;font-weight:700;line-height:1.5;padding:0 0 18px}
+.comparison input{position:absolute;opacity:0;width:1px;height:1px}
+.comparison label{cursor:pointer;text-align:center;background:white;border:1px solid #cbd6e1;padding:10px 0;font-size:14px;line-height:1.5;font-weight:650;border-radius:4px}
+.comparison input:checked+label{color:white;background:var(--ink);border-color:var(--ink)}
+.comparison input:focus-visible+label{outline:3px solid var(--blue);outline-offset:2px}
+.chart{grid-column:1/-1;background:white;border:1px solid #cbd6e1;padding:24px 18px;display:grid;gap:25px;margin-top:8px}
+#custom:checked~.chart:last-child,#default:checked~.chart:not(:last-child){display:none}
+.bar{display:grid;grid-template-columns:1fr auto;align-items:center;gap:10px 4px;font-size:15px;font-weight:650;line-height:1.4;--fill:var(--blue)}
+.bar:last-child{--fill:var(--red)}
+.bar strong{font-size:24px;font-variant-numeric:tabular-nums;color:var(--fill);line-height:1}
+.bar progress{grid-column:1/-1;appearance:none;display:block;border:none;background:#eef2f6;color:var(--fill);width:100%;height:14px}
+.bar progress::-webkit-progress-bar{background:#eef2f6}
+.bar progress::-webkit-progress-value{background:var(--fill)}
+.bar progress::-moz-progress-bar{background:var(--fill)}
+.article ol{padding-left:1.4em}
+.article li{padding-left:.25em;margin-bottom:14px}
+.article th:not(:first-child),.article td:not(:first-child){text-align:right}
+.article td:not(:first-child){white-space:nowrap}
+@media(max-width:735px){.opening h1{font-size:clamp(33px,9vw,46px)}.experiment{padding:14px}.article td,.article th{padding:11px 6px;font-size:14px}.article th{font-size:13px}.bar strong{font-size:21px}.bar{font-size:14px}.chart{padding:20px 12px}.experiment figcaption{font-size:11px}}
