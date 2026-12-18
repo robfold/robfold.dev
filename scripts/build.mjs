@@ -148,6 +148,8 @@ let NOTES_BY_LANG = { en: 0, ko: 0 };
 
 
 
+const emdashSlug = /^emdash-(01|02|navigation)$/;
+
 function layout({ lang, path, title, description, body, data, alts, view, episode }) {
   const t = T[lang];
   // On kit pages the header links to the waitlist form.
@@ -181,7 +183,7 @@ ${alts.map((a) => `<link rel="alternate" hreflang="${a.lang}" href="${origin}${a
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 ${episode ? `<link rel="stylesheet" href="/emdash/base.css">
 <link rel="stylesheet" href="/emdash/${episode}.css">
-<script defer src="/emdash/${episode}.js"></script>` : view === "home" ? `<meta name="theme-color" content="#fdfdfc">
+${episode === "navigation" ? "" : `<script defer src="/emdash/${episode}.js"></script>`}` : view === "home" ? `<meta name="theme-color" content="#fdfdfc">
 <link rel="stylesheet" href="/seed-profile.css">
 <link rel="stylesheet" href="/fonts/pretendard/pretendardvariable-dynamic-subset.css">
 <link rel="stylesheet" href="/profile.css">` : view ? `<meta name="theme-color" content="#000000">
@@ -400,13 +402,14 @@ function notePage(n, all, data, lang) {
   if (twin) alts.push({ lang: twin.lang, path: notePath(twin) });
   alts.push({ lang: "x-default", path: notePath(twin && twin.lang === "en" ? twin : n) });
   const t = T[lang];
-  const episode = lang === "ko" && /^emdash-(01|02)$/.exec(n.slug)?.[1];
+  const episode = lang === "ko" && emdashSlug.exec(n.slug)?.[1];
   if (episode) {
+    const edition = episode === "navigation" ? "별편" : `${episode} / 08`;
     const body = `<header id="top"><a class="brand" href="/ko/">Robfold</a>
-<div class="edition"><a href="/ko/notes/">글 목록</a>　·　EmDash 파고들기　<b>${episode} / 08</b></div></header>
+<div class="edition"><a href="/ko/notes/">글 목록</a>　·　EmDash 파고들기　<b>${edition}</b></div></header>
 <main>${marked.parse(n.body)}</main>
 <footer><a class="endlink" href="/ko/notes/">← 롭폴드 글 목록</a><a class="endlink" href="#top">맨 위로 ↑</a></footer>
-<dialog aria-label="캡처 크게 보기"><button type="button" autofocus>닫기 ×</button><img alt=""></dialog>`;
+${episode === "navigation" ? "" : `<dialog aria-label="캡처 크게 보기"><button type="button" autofocus>닫기 ×</button><img alt=""></dialog>`}`;
     return layout({ lang, path: notePath(n), title: `${n.title} — Rob`, description: n.summary, body, data, alts, episode });
   }
   const body = `<article class="note">
@@ -722,7 +725,7 @@ export async function build({ outDir = join(ROOT, "public"), data, notesDir = jo
     await copyFile(join(ROOT, "static", f), join(outDir, f));
   }
   await cp(join(ROOT, "static", "ste-ko-check"), join(outDir, "ste-ko-check"), { recursive: true });
-  if (notes.some((n) => n.lang === "ko" && /^emdash-0[12]$/.test(n.slug))) {
+  if (notes.some((n) => n.lang === "ko" && emdashSlug.test(n.slug))) {
     await cp(join(ROOT, "static", "emdash"), join(outDir, "emdash"), { recursive: true });
   }
   await copyFonts(outDir);
