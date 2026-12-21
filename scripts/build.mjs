@@ -586,7 +586,7 @@ export function profileReadme({ site }) {
     "- AI와 코드로 반복되는 업무를 줄입니다.",
     "- AI가 사람의 의도를 정확히 이해하고 전달하는 방법에 관심이 있습니다.",
     "",
-    `[Website](${site.origin}${portfolioPaths.home.ko}) · [X](https://x.com/robfold) · [Email](mailto:${site.email})`,
+    `[Website](${site.origin}${portfolioPaths.home.ko}) · [Blog](${site.origin}/ko/notes/) · [X](https://x.com/robfold) · [Email](mailto:${site.email})`,
     "",
   ].join("\n");
 }
