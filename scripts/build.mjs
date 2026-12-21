@@ -668,7 +668,7 @@ export async function build({ outDir = join(ROOT, "public"), data, notesDir = jo
   for (const lang of ["en", "ko"]) {
     for (const view of Object.keys(portfolioPaths)) {
       const page = portfolio({lang, view, site: data.site, install: ste.install, esc,
-        hasReadme: REPO_PAGES, checkerBody, letter: letterBlock(lang)});
+        hasReadme: REPO_PAGES, hasKoreanNotes: NOTES_BY_LANG.ko > 0, checkerBody, letter: letterBlock(lang)});
       await write(`${page.path.slice(1)}index.html`, layout({...page, lang, data, view}));
     }
     const kitPath = `${prefix(lang)}/kit/`;
