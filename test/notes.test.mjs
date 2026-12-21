@@ -43,6 +43,18 @@ test("with no notes, nothing about notes appears", async () => {
   });
 });
 
+test("both home headers link to the published Korean blog alongside the language switch", async () => {
+  await withBuild({ "hello/ko.md": note("안녕", "2026-11-28") }, async (out) => {
+    assert.ok(await exists(join(out, "ko", "notes", "index.html")));
+    for (const [path, label, other] of [["ko/", "블로그", "/"], ["", "Blog (Korean)", "/ko/"]]) {
+      const html = await readFile(join(out, path, "index.html"), "utf8");
+      const header = html.match(/<header>([\s\S]+?)<\/header>/)[1];
+      assert.ok(header.includes(`hreflang="ko" href="/ko/notes/">${label}</a>`));
+      assert.ok(header.includes(`href="${other}"`));
+    }
+  });
+});
+
 test("notes build per language, pair across languages, and skip drafts", async () => {
   const files = {
     "hello/en.md": note("Hello", "2026-11-28"),
@@ -75,7 +87,7 @@ test("notes build per language, pair across languages, and skip drafts", async (
     assert.ok(llms.includes("## Notes") && llms.includes("[Hello](https://robfold.dev/notes/hello/)"));
 
     const home = await readFile(join(out, "index.html"), "utf8");
-    assert.doesNotMatch(home, /latest-notes|href="\/notes\/"/, "published notes stay off the home page");
+    assert.doesNotMatch(home, /latest-notes|href="\/notes\/"/, "the home links to the Korean blog without listing posts");
     assert.ok(home.includes('type="application/atom+xml"'));
   });
 });

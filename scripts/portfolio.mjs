@@ -79,7 +79,7 @@ function ext(url, label, cls = "", arrow = true) {
   return `<a href="${url}" class="outside ${cls}" rel="noopener noreferrer" target="_blank">${label}${arrow ? icon("external", 14) : ""}</a>`;
 }
 
-export function portfolio({lang, view, site, install, esc, hasReadme, checkerBody, letter}) {
+export function portfolio({lang, view, site, install, esc, hasReadme, hasKoreanNotes, checkerBody, letter}) {
   const other = lang === "ko" ? "en" : "ko";
   const path = portfolioPaths[view][lang];
   const locale = portfolioPaths[view][other];
@@ -117,7 +117,10 @@ export function portfolio({lang, view, site, install, esc, hasReadme, checkerBod
     return {path, title: "Rob · Robfold", description: bio.join(" "), alts, body: `<header>
 <img src="/rob-r.webp" width="48" height="48" alt="">
 <div><h1 class="seed-text seed-text--textStyle_t6Bold">Rob</h1><span class="seed-text seed-text--textStyle_t4Regular">@robfold</span></div>
-<a class="seed-text seed-text--textStyle_t4Medium" lang="${other}" hreflang="${other}" href="${locale}">${pick("English", "한국어")}</a>
+<nav class="seed-text seed-text--textStyle_t4Medium">
+${hasKoreanNotes ? `<a hreflang="ko" href="/ko/notes/">${pick("블로그", "Blog (Korean)")}</a>` : ""}
+<a lang="${other}" hreflang="${other}" href="${locale}">${pick("English", "한국어")}</a>
+</nav>
 </header>
 <main>
 <p id="work" class="seed-text seed-text--textStyle_articleBody">${phrases(bio)}</p>

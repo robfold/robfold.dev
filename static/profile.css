@@ -19,10 +19,12 @@ body {
   overflow-wrap: anywhere;
 }
 header, footer, a { display: flex; align-items: center }
-header { gap: 14px }
+header { flex-wrap: wrap; gap: 6px 14px }
 header img { border-radius: 14px; background: #050505; object-fit: contain; padding: 3px }
 header span { display: block; color: var(--muted) }
-header a { margin-left: auto; color: var(--muted); min-height: 44px }
+header nav { display: flex; flex-wrap: wrap; gap: 0 clamp(14px, 4vw, 24px); margin-left: auto }
+header a { min-height: 44px }
+header a[lang] { color: var(--muted) }
 h1, h2, p { margin: 0 }
 h1 { margin-bottom: 2px }
 h2 { margin-bottom: 12px }
