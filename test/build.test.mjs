@@ -18,7 +18,9 @@ test("both home pages show STE-KO then intent-interview and preserve legacy anch
     for (const [file, lang] of [["index.html", "en"], [join("ko", "index.html"), "ko"]]) {
       const html = await readFile(join(out, file), "utf8");
       assert.match(html, /<h1 class="seed-text seed-text--textStyle_t6Bold">Rob<\/h1>/);
-      assert.ok(html.includes('href="https://github.com/robfold/ste-ko">STE-KO'));
+      assert.ok(html.includes(`href="${lang === "ko" ? "/ste-ko/" : "/ste-ko/en/"}">STE-KO`));
+      for (const href of ["#skills", "/bookclub/", "/llms.txt"]) assert.ok(html.includes(`href="${href}"`));
+      for (const target of ["bookclub/index.html", "llms.txt", lang === "ko" ? "ste-ko/index.html" : "ste-ko/en/index.html"]) await readFile(join(out, target));
       assert.ok(html.includes('href="https://github.com/robfold/ste-ko/blob/v0.8.0/SPEC.md#62-'));
       const projects = html.match(/<div id="projects">([\s\S]+?)<\/div>/)[1];
       assert.deepEqual([...projects.matchAll(/<h2 id="([^"]+)"/g)].map(m => m[1]), ["ste-ko", "intent-interview"]);
@@ -44,11 +46,11 @@ test("both home pages show STE-KO then intent-interview and preserve legacy anch
       ]);
       assert.ok(html.includes('src="/rob-r.webp"'));
       assert.ok(html.includes(lang === "ko" ? 'hreflang="en" href="/">English' : 'hreflang="ko" href="/ko/">한국어'));
-      assert.doesNotMatch(html, /<script\b|<details|<textarea|id="theme"|class="sample"|\/ste-ko-check\/|\/design\/|\/releases\//);
+      assert.doesNotMatch(html, /<script\b|<textarea|id="theme"|class="sample"|\/ste-ko-check\/|\/design\/|\/releases\//);
       for (const id of ["work", "log", "projects", "subscribe"]) assert.ok(html.includes(`id="${id}"`));
       assert.doesNotMatch(html, /href="#subscribe"|<script(?![^>]*src=)|<style\b|noindex/);
       assert.equal(html.split('id="subscribe-form"').length - 1, 1);
-      assert.doesNotMatch(html, /\/kit\/|키트|Agent Team Kit|\$29|class="kit-box"|latest-notes|\/bookclub\/|\/skills\.json|\/llms\.txt|\/failures/);
+      assert.doesNotMatch(html, /\/kit\/|키트|Agent Team Kit|\$29|class="kit-box"|latest-notes|\/skills\.json|\/failures/);
       for (const r of source.repos) {
         if (r.repo !== "ste-ko") assert.ok(!html.includes("/" + r.repo + "/") && !html.includes("robfold/" + r.repo + '"') && !html.includes('id="' + r.repo + '"'), lang + " lists " + r.repo);
       }

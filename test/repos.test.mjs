@@ -36,6 +36,19 @@ async function withContent(fn, { drop } = {}) {
 test("every repo gets a page built from its README, with links pointing at this site", async () => {
   await withContent(async (content, out) => {
     await build({ outDir: out, contentDir: content, notesDir: join(content, "no-notes") });
+    for (const file of ["index.html", "ko/index.html"]) {
+      const home = await readFile(join(out, file), "utf8");
+      const list = home.match(/<section id="skills"[\s\S]*?<\/section>/)[0];
+      const links = [...list.matchAll(/href="([^"#]+)"/g)].map(match => match[1]);
+      assert.ok(links.length > 10, "synced skills are discoverable from both homes");
+      for (const href of links) {
+        assert.ok(href.startsWith("/"), "skill links stay on this site");
+        assert.ok(await exists(join(out, href, "index.html")), `${file}: ${href} resolves`);
+      }
+      for (const r of source.repos.filter(r => r.koReadme && !r.site)) {
+        if (list.includes(`>${r.repo}</a>`)) assert.ok(list.includes(`href="/${r.repo}${file.startsWith("ko/") ? "/ko" : ""}/"`));
+      }
+    }
     for (const r of source.repos.filter((r) => !r.site)) {
       const html = await readFile(join(out, r.repo, r.repo === "ste-ko" ? "readme" : "", "index.html"), "utf8");
       assert.equal(html.includes('data-copy="'), Boolean(r.install), r.repo + " install command");
@@ -64,10 +77,9 @@ test("every repo gets a page built from its README, with links pointing at this 
     }
     const homeEn = await readFile(join(out, "index.html"), "utf8");
     const homeKo = await readFile(join(out, "ko", "index.html"), "utf8");
-    for (const home of [homeEn, homeKo]) {
-      assert.ok(home.includes('href="https://github.com/robfold/ste-ko"'));
-      assert.ok(!home.includes("user-stories"));
-    }
+    assert.ok(homeEn.includes('href="/ste-ko/en/">STE-KO'));
+    assert.ok(homeKo.includes('href="/ste-ko/">STE-KO'));
+    for (const home of [homeEn, homeKo]) assert.ok(home.includes("user-stories"));
     const sitemap = await readFile(join(out, "sitemap.xml"), "utf8");
     const story = await readFile(join(out, "ste-ko", "index.html"), "utf8");
     assert.ok(story.includes('href="/ste-ko/readme/"') && sitemap.includes("/ste-ko/readme/"));
@@ -108,13 +120,13 @@ test("external landing pages keep their routes and indexing settings off the hom
   });
 });
 
-test("home links to the STE-KO source and the case page retains the checker before syncing READMEs", async () => {
+test("home links to the local STE-KO page and the case page retains the checker before syncing READMEs", async () => {
   const dir = await mkdtemp(join(tmpdir(), "robfold-nosync-"));
   try {
     await build({ outDir: dir, contentDir: join(dir, "no-content"), notesDir: join(dir, "no-notes") });
     const homeKo = await readFile(join(dir, "ko", "index.html"), "utf8");
-    assert.ok(homeKo.includes('href="https://github.com/robfold/ste-ko"'));
-    assert.doesNotMatch(homeKo, /href="\/ste-ko(-check)?\//);
+    assert.ok(homeKo.includes('href="/ste-ko/">STE-KO'));
+    assert.doesNotMatch(homeKo, /href="\/ste-ko-check\//);
     const story = await readFile(join(dir, "ste-ko", "index.html"), "utf8");
     assert.ok(story.includes('href="/ste-ko-check/"'));
     assert.ok(story.includes('href="https://github.com/robfold/ste-ko"'));
