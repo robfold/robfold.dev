@@ -1,0 +1,591 @@
+/* Robfold Design Tokens v0.2 — 공통 토큰 표준
+   사용: <html data-rf-scheme="warm-ink" data-rf-mode="system"> + @import "robfold-tokens.css";
+   data-rf-scheme: warm-ink(기본) | cool-slate | forest-moss | terracotta-clay | graphite-amber
+   data-rf-mode:   system(기본, prefers-color-scheme) | light | dark
+   색 토큰은 light-dark()로 정의. Chrome 123+, Safari 17.5+, Firefox 120+ */
+
+:root {
+  color-scheme: light dark;
+
+  /* Font */
+  --rf-font-family-sans: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Segoe UI", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+  --rf-font-family-mono: "JetBrains Mono", "D2Coding", ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  --rf-font-weight-regular: 400;
+  --rf-font-weight-medium: 500;
+  --rf-font-weight-semibold: 600;
+  --rf-font-weight-bold: 700;
+
+  /* Type scale t1–t10 (size / line-height-ui / line-height-prose / tracking) */
+  --rf-font-size-t1: 0.6875rem; --rf-line-height-t1-ui: 1rem; --rf-line-height-t1-prose: 1rem; --rf-letter-spacing-t1: 0em;
+  --rf-font-size-t2: 0.75rem; --rf-line-height-t2-ui: 1rem; --rf-line-height-t2-prose: 1.125rem; --rf-letter-spacing-t2: 0em;
+  --rf-font-size-t3: 0.8125rem; --rf-line-height-t3-ui: 1.125rem; --rf-line-height-t3-prose: 1.25rem; --rf-letter-spacing-t3: 0em;
+  --rf-font-size-t4: 0.875rem; --rf-line-height-t4-ui: 1.25rem; --rf-line-height-t4-prose: 1.375rem; --rf-letter-spacing-t4: -0.003em;
+  --rf-font-size-t5: 1rem; --rf-line-height-t5-ui: 1.5rem; --rf-line-height-t5-prose: 1.625rem; --rf-letter-spacing-t5: -0.005em;
+  --rf-font-size-t6: 1.125rem; --rf-line-height-t6-ui: 1.625rem; --rf-line-height-t6-prose: 1.75rem; --rf-letter-spacing-t6: -0.01em;
+  --rf-font-size-t7: 1.25rem; --rf-line-height-t7-ui: 1.75rem; --rf-line-height-t7-prose: 1.875rem; --rf-letter-spacing-t7: -0.012em;
+  --rf-font-size-t8: 1.375rem; --rf-line-height-t8-ui: 1.875rem; --rf-line-height-t8-prose: 2rem; --rf-letter-spacing-t8: -0.015em;
+  --rf-font-size-t9: 1.5rem; --rf-line-height-t9-ui: 2rem; --rf-line-height-t9-prose: 2.125rem; --rf-letter-spacing-t9: -0.018em;
+  --rf-font-size-t10: 1.75rem; --rf-line-height-t10-ui: 2.25rem; --rf-line-height-t10-prose: 2.375rem; --rf-letter-spacing-t10: -0.02em;
+  --rf-text-word-break: keep-all;
+  --rf-text-overflow-wrap: anywhere;
+
+  /* Spacing (2px grid) */
+  --rf-space-0: 0px;
+  --rf-space-1: 4px;
+  --rf-space-2: 8px;
+  --rf-space-3: 12px;
+  --rf-space-4: 16px;
+  --rf-space-5: 20px;
+  --rf-space-6: 24px;
+  --rf-space-8: 32px;
+  --rf-space-10: 40px;
+  --rf-space-12: 48px;
+  --rf-space-16: 64px;
+  --rf-space-0_5: 2px;
+  --rf-space-1_5: 6px;
+  --rf-space-2_5: 10px;
+
+  /* Control heights */
+  --rf-control-height-sm: 28px;
+  --rf-control-height-md: 32px;
+  --rf-control-height-lg: 36px;
+  --rf-control-height-xl: 44px;
+  --rf-target-min: 24px;
+  --rf-target-touch: 44px;
+
+  /* Radius */
+  --rf-radius-0: 0px;
+  --rf-radius-1: 4px;
+  --rf-radius-2: 6px;
+  --rf-radius-3: 8px;
+  --rf-radius-4: 12px;
+  --rf-radius-full: 9999px;
+
+  /* Border */
+  --rf-border-width-1: 1px;
+  --rf-border-width-2: 2px;
+
+  /* Shadow: floating 1단계만 */
+  --rf-shadow-floating: light-dark(0 2px 10px rgb(0 0 0 / 0.10), 0 2px 10px rgb(0 0 0 / 0.50));
+
+  /* Motion */
+  --rf-duration-instant: 0ms;
+  --rf-duration-fast: 80ms;
+  --rf-duration-base: 150ms;
+  --rf-duration-enter: 200ms;
+  --rf-duration-exit: 150ms;
+  --rf-ease-standard: cubic-bezier(0.35, 0, 0.35, 1);
+  --rf-ease-enter: cubic-bezier(0, 0, 0.15, 1);
+  --rf-ease-exit: cubic-bezier(0.35, 0, 1, 1);
+  --rf-ease-linear: cubic-bezier(0, 0, 1, 1);
+
+  /* Breakpoints (참조용. 미디어쿼리에는 var()를 쓸 수 없어 값 자체를 사용) */
+  --rf-breakpoint-sm: 480px;
+  --rf-breakpoint-md: 768px;
+  --rf-breakpoint-lg: 1280px;
+  --rf-breakpoint-xl: 1440px;
+
+  /* Focus ring */
+  --rf-focus-ring-width: 2px;
+  --rf-focus-ring-offset: 2px;
+  --rf-focus-ring-style: solid;
+
+  /* Z-index */
+  --rf-z-base: 0;
+  --rf-z-sticky: 100;
+  --rf-z-dropdown: 1000;
+  --rf-z-overlay: 1100;
+  --rf-z-modal: 1200;
+  --rf-z-toast: 1300;
+  --rf-z-tooltip: 1400;
+}
+
+/* Mode: color-scheme 전환 (상속되므로 하위 트리에도 적용 가능) */
+:root[data-rf-mode="light"], [data-rf-mode="light"] { color-scheme: light; }
+:root[data-rf-mode="dark"], [data-rf-mode="dark"] { color-scheme: dark; }
+:root[data-rf-mode="system"], [data-rf-mode="system"] { color-scheme: light dark; }
+
+/* Scheme: warm-ink — robfold.dev 실측 웜 뉴트럴 + 무채색 잉크 액센트. 기본 스킴 */
+:root,
+:root[data-rf-scheme="warm-ink"],
+[data-rf-scheme="warm-ink"] {
+  /* bg */
+  --rf-color-bg-layer-basement: light-dark(#f7f7f5, #0e0e0d);
+  --rf-color-bg-layer-default: light-dark(#fdfdfc, #161614);
+  --rf-color-bg-layer-floating: light-dark(#ffffff, #1e1e1b);
+  --rf-color-bg-neutral-weak: light-dark(#f0f0ed, #242421);
+  --rf-color-bg-neutral-weak-hover: light-dark(#e8e8e4, #2c2c28);
+  --rf-color-bg-neutral-weak-pressed: light-dark(#dfdfda, #353531);
+
+  /* fg */
+  --rf-color-fg-neutral: light-dark(#22221f, #ececea);
+  --rf-color-fg-neutral-muted: light-dark(#565651, #bebeb8);
+  --rf-color-fg-neutral-subtle: light-dark(#6e6e68, #a3a39c);
+
+  /* stroke */
+  --rf-color-stroke-neutral-subtle: light-dark(#e8e8e4, #262623);
+  --rf-color-stroke-neutral-muted: light-dark(#dfdfda, #343430);
+  --rf-color-stroke-neutral-strong: light-dark(#8f8f8f, #696969);
+
+  /* bg */
+  --rf-color-bg-accent-solid: light-dark(#22221f, #ececea);
+  --rf-color-bg-accent-solid-hover: light-dark(#383835, #d4d4d3);
+  --rf-color-bg-accent-solid-pressed: light-dark(#4a4a47, #c2c2c0);
+
+  /* fg */
+  --rf-color-fg-on-accent: light-dark(#fdfdfc, #0e0e0d);
+
+  /* bg */
+  --rf-color-bg-accent-weak: light-dark(#ebebea, #383836);
+  --rf-color-bg-accent-weak-hover: light-dark(#dededd, #494947);
+
+  /* fg */
+  --rf-color-fg-accent: light-dark(#22221f, #ececea);
+
+  /* stroke */
+  --rf-color-stroke-accent: light-dark(#22221f, #ececea);
+  --rf-color-stroke-focus: light-dark(#22221f, #ececea);
+
+  /* bg */
+  --rf-color-bg-positive-weak: light-dark(#eaefeb, #202821);
+
+  /* fg */
+  --rf-color-fg-positive: light-dark(#427756, #81c599);
+
+  /* stroke */
+  --rf-color-stroke-positive: light-dark(#427756, #81c599);
+
+  /* bg */
+  --rf-color-bg-warning-weak: light-dark(#f0ede8, #2b241a);
+
+  /* fg */
+  --rf-color-fg-warning: light-dark(#8b6435, #e8aa5e);
+
+  /* stroke */
+  --rf-color-stroke-warning: light-dark(#8b6435, #e8aa5e);
+
+  /* bg */
+  --rf-color-bg-critical-weak: light-dark(#f5e9e8, #311f1c);
+
+  /* fg */
+  --rf-color-fg-critical: light-dark(#be3d3b, #e5a6a0);
+
+  /* stroke */
+  --rf-color-stroke-critical: light-dark(#be3d3b, #e5a6a0);
+
+  /* bg */
+  --rf-color-bg-informative-weak: light-dark(#eaeef1, #1f262b);
+
+  /* fg */
+  --rf-color-fg-informative: light-dark(#417097, #96bbdb);
+
+  /* stroke */
+  --rf-color-stroke-informative: light-dark(#417097, #96bbdb);
+}
+
+/* Scheme: cool-slate — 쿨 슬레이트 뉴트럴 + 절제된 딥 코발트 액센트. 엔지니어링 툴 톤 */
+:root[data-rf-scheme="cool-slate"],
+[data-rf-scheme="cool-slate"] {
+  /* bg */
+  --rf-color-bg-layer-basement: light-dark(#f4f6f8, #0c0e12);
+  --rf-color-bg-layer-default: light-dark(#fbfcfd, #12151a);
+  --rf-color-bg-layer-floating: light-dark(#ffffff, #191d24);
+  --rf-color-bg-neutral-weak: light-dark(#eef1f4, #1f242c);
+  --rf-color-bg-neutral-weak-hover: light-dark(#e5e9ee, #272d36);
+  --rf-color-bg-neutral-weak-pressed: light-dark(#dbe0e6, #303742);
+
+  /* fg */
+  --rf-color-fg-neutral: light-dark(#1a1f26, #e6e9ee);
+  --rf-color-fg-neutral-muted: light-dark(#4b5563, #b8bfc9);
+  --rf-color-fg-neutral-subtle: light-dark(#626b78, #99a1ad);
+
+  /* stroke */
+  --rf-color-stroke-neutral-subtle: light-dark(#e6eaee, #22272f);
+  --rf-color-stroke-neutral-muted: light-dark(#d9dee4, #2f3640);
+  --rf-color-stroke-neutral-strong: light-dark(#8e8e8e, #686868);
+
+  /* bg */
+  --rf-color-bg-accent-solid: light-dark(#4472cc, #9cb4de);
+  --rf-color-bg-accent-solid-hover: light-dark(#3d67b8, #a6bce1);
+  --rf-color-bg-accent-solid-pressed: light-dark(#385da7, #aec2e4);
+
+  /* fg */
+  --rf-color-fg-on-accent: light-dark(#fbfcfd, #0c0e12);
+
+  /* bg */
+  --rf-color-bg-accent-weak: light-dark(#ecf1f9, #282e39);
+  --rf-color-bg-accent-weak-hover: light-dark(#e1e9f6, #333b49);
+
+  /* fg */
+  --rf-color-fg-accent: light-dark(#3765bf, #aec1e3);
+
+  /* stroke */
+  --rf-color-stroke-accent: light-dark(#3765bf, #aec1e3);
+  --rf-color-stroke-focus: light-dark(#3765bf, #aec1e3);
+
+  /* bg */
+  --rf-color-bg-positive-weak: light-dark(#e8eeec, #1c2726);
+
+  /* fg */
+  --rf-color-fg-positive: light-dark(#427655, #81c599);
+
+  /* stroke */
+  --rf-color-stroke-positive: light-dark(#427655, #81c599);
+
+  /* bg */
+  --rf-color-bg-warning-weak: light-dark(#efece9, #28231e);
+
+  /* fg */
+  --rf-color-fg-warning: light-dark(#8a6435, #e8aa5e);
+
+  /* stroke */
+  --rf-color-stroke-warning: light-dark(#8a6435, #e8aa5e);
+
+  /* bg */
+  --rf-color-bg-critical-weak: light-dark(#f3e8e9, #2e1e21);
+
+  /* fg */
+  --rf-color-fg-critical: light-dark(#bd3c3b, #e5a6a0);
+
+  /* stroke */
+  --rf-color-stroke-critical: light-dark(#bd3c3b, #e5a6a0);
+
+  /* bg */
+  --rf-color-bg-informative-weak: light-dark(#e8edf2, #1c252f);
+
+  /* fg */
+  --rf-color-fg-informative: light-dark(#416f96, #95badb);
+
+  /* stroke */
+  --rf-color-stroke-informative: light-dark(#416f96, #95badb);
+}
+
+/* Scheme: forest-moss — 웜 뉴트럴 + 차분한 딥 포레스트/모스 그린 액센트 */
+:root[data-rf-scheme="forest-moss"],
+[data-rf-scheme="forest-moss"] {
+  /* bg */
+  --rf-color-bg-layer-basement: light-dark(#f6f7f4, #0d0f0d);
+  --rf-color-bg-layer-default: light-dark(#fcfcfa, #141714);
+  --rf-color-bg-layer-floating: light-dark(#ffffff, #1b1f1b);
+  --rf-color-bg-neutral-weak: light-dark(#eff0ec, #212621);
+  --rf-color-bg-neutral-weak-hover: light-dark(#e7e9e3, #293029);
+  --rf-color-bg-neutral-weak-pressed: light-dark(#dee0da, #323a32);
+
+  /* fg */
+  --rf-color-fg-neutral: light-dark(#1f231e, #e8ebe6);
+  --rf-color-fg-neutral-muted: light-dark(#525a50, #bac1b7);
+  --rf-color-fg-neutral-subtle: light-dark(#6a726a, #9ea69b);
+
+  /* stroke */
+  --rf-color-stroke-neutral-subtle: light-dark(#e7e9e3, #232823);
+  --rf-color-stroke-neutral-muted: light-dark(#dde0d9, #313831);
+  --rf-color-stroke-neutral-strong: light-dark(#8f8f8f, #696969);
+
+  /* bg */
+  --rf-color-bg-accent-solid: light-dark(#4c7f5a, #7ec290);
+  --rf-color-bg-accent-solid-hover: light-dark(#447251, #8bc89b);
+  --rf-color-bg-accent-solid-pressed: light-dark(#3e684a, #95cda4);
+
+  /* fg */
+  --rf-color-fg-on-accent: light-dark(#fcfcfa, #0d0f0d);
+
+  /* bg */
+  --rf-color-bg-accent-weak: light-dark(#eef2ed, #253228);
+  --rf-color-bg-accent-weak-hover: light-dark(#e3ebe4, #2d4032);
+
+  /* fg */
+  --rf-color-fg-accent: light-dark(#447351, #88d09b);
+
+  /* stroke */
+  --rf-color-stroke-accent: light-dark(#447351, #88d09b);
+  --rf-color-stroke-focus: light-dark(#447351, #88d09b);
+
+  /* bg */
+  --rf-color-bg-positive-weak: light-dark(#e9eee9, #1e2821);
+
+  /* fg */
+  --rf-color-fg-positive: light-dark(#427655, #81c599);
+
+  /* stroke */
+  --rf-color-stroke-positive: light-dark(#427655, #81c599);
+
+  /* bg */
+  --rf-color-bg-warning-weak: light-dark(#f0ece6, #29251a);
+
+  /* fg */
+  --rf-color-fg-warning: light-dark(#8a6435, #e8aa5e);
+
+  /* stroke */
+  --rf-color-stroke-warning: light-dark(#8a6435, #e8aa5e);
+
+  /* bg */
+  --rf-color-bg-critical-weak: light-dark(#f4e8e6, #2f201c);
+
+  /* fg */
+  --rf-color-fg-critical: light-dark(#bd3c3b, #e5a6a0);
+
+  /* stroke */
+  --rf-color-stroke-critical: light-dark(#bd3c3b, #e5a6a0);
+
+  /* bg */
+  --rf-color-bg-informative-weak: light-dark(#e9edef, #1e272b);
+
+  /* fg */
+  --rf-color-fg-informative: light-dark(#416f96, #96bbdb);
+
+  /* stroke */
+  --rf-color-stroke-informative: light-dark(#416f96, #96bbdb);
+}
+
+/* Scheme: terracotta-clay — 웜 페이퍼 + 채도를 낮춘 번트 테라코타/러스트 액센트 */
+:root[data-rf-scheme="terracotta-clay"],
+[data-rf-scheme="terracotta-clay"] {
+  /* bg */
+  --rf-color-bg-layer-basement: light-dark(#f7f4f0, #100d0b);
+  --rf-color-bg-layer-default: light-dark(#fdfbf8, #181412);
+  --rf-color-bg-layer-floating: light-dark(#ffffff, #201b18);
+  --rf-color-bg-neutral-weak: light-dark(#f2ede8, #27211d);
+  --rf-color-bg-neutral-weak-hover: light-dark(#ebe4dd, #302923);
+  --rf-color-bg-neutral-weak-pressed: light-dark(#e2d9d0, #39312b);
+
+  /* fg */
+  --rf-color-fg-neutral: light-dark(#26201c, #eee8e3);
+  --rf-color-fg-neutral-muted: light-dark(#5b514a, #c6bcb4);
+  --rf-color-fg-neutral-subtle: light-dark(#736860, #a89d94);
+
+  /* stroke */
+  --rf-color-stroke-neutral-subtle: light-dark(#ece6df, #28221e);
+  --rf-color-stroke-neutral-muted: light-dark(#e1d8cf, #372f29);
+  --rf-color-stroke-neutral-strong: light-dark(#8d8d8d, #676767);
+
+  /* bg */
+  --rf-color-bg-accent-solid: light-dark(#b15d43, #e0a592);
+  --rf-color-bg-accent-solid-hover: light-dark(#9f543c, #e3ae9d);
+  --rf-color-bg-accent-solid-pressed: light-dark(#914c37, #e6b5a6);
+
+  /* fg */
+  --rf-color-fg-on-accent: light-dark(#fdfbf8, #100d0b);
+
+  /* bg */
+  --rf-color-bg-accent-weak: light-dark(#f7eeea, #382b26);
+  --rf-color-bg-accent-weak-hover: light-dark(#f2e5df, #483731);
+
+  /* fg */
+  --rf-color-fg-accent: light-dark(#9f533b, #e5b5a6);
+
+  /* stroke */
+  --rf-color-stroke-accent: light-dark(#9f533b, #e5b5a6);
+  --rf-color-stroke-focus: light-dark(#9f533b, #e5b5a6);
+
+  /* bg */
+  --rf-color-bg-positive-weak: light-dark(#eaede7, #21261f);
+
+  /* fg */
+  --rf-color-fg-positive: light-dark(#417655, #81c599);
+
+  /* stroke */
+  --rf-color-stroke-positive: light-dark(#417655, #81c599);
+
+  /* bg */
+  --rf-color-bg-warning-weak: light-dark(#f0ebe4, #2d2218);
+
+  /* fg */
+  --rf-color-fg-warning: light-dark(#8a6334, #e8aa5e);
+
+  /* stroke */
+  --rf-color-stroke-warning: light-dark(#8a6334, #e8aa5e);
+
+  /* bg */
+  --rf-color-bg-critical-weak: light-dark(#f5e7e4, #331d1b);
+
+  /* fg */
+  --rf-color-fg-critical: light-dark(#bd3c3b, #e5a6a0);
+
+  /* stroke */
+  --rf-color-stroke-critical: light-dark(#bd3c3b, #e5a6a0);
+
+  /* bg */
+  --rf-color-bg-informative-weak: light-dark(#eaeced, #212529);
+
+  /* fg */
+  --rf-color-fg-informative: light-dark(#406f95, #96bbdb);
+
+  /* stroke */
+  --rf-color-stroke-informative: light-dark(#406f95, #96bbdb);
+}
+
+/* Scheme: graphite-amber — 쿨 그래파이트 + 절제된 앰버/오커 액센트. 다크·고밀도 대시보드·터미널 친화 */
+:root[data-rf-scheme="graphite-amber"],
+[data-rf-scheme="graphite-amber"] {
+  /* bg */
+  --rf-color-bg-layer-basement: light-dark(#f3f4f5, #0b0c0d);
+  --rf-color-bg-layer-default: light-dark(#fafafa, #111214);
+  --rf-color-bg-layer-floating: light-dark(#ffffff, #18191c);
+  --rf-color-bg-neutral-weak: light-dark(#eeeff0, #1e2023);
+  --rf-color-bg-neutral-weak-hover: light-dark(#e5e7e9, #26282c);
+  --rf-color-bg-neutral-weak-pressed: light-dark(#dcdee0, #2f3236);
+
+  /* fg */
+  --rf-color-fg-neutral: light-dark(#1c1e21, #e7e8ea);
+  --rf-color-fg-neutral-muted: light-dark(#4d5157, #babdc1);
+  --rf-color-fg-neutral-subtle: light-dark(#656a70, #9a9ea4);
+
+  /* stroke */
+  --rf-color-stroke-neutral-subtle: light-dark(#e6e8ea, #212326);
+  --rf-color-stroke-neutral-muted: light-dark(#d9dcde, #2e3135);
+  --rf-color-stroke-neutral-strong: light-dark(#8d8d8d, #656565);
+
+  /* bg */
+  --rf-color-bg-accent-solid: light-dark(#916d39, #e1a853);
+  --rf-color-bg-accent-solid-hover: light-dark(#836233, #e4b164);
+  --rf-color-bg-accent-solid-pressed: light-dark(#77592f, #e6b872);
+
+  /* fg */
+  --rf-color-fg-on-accent: light-dark(#fafafa, #0b0c0d);
+
+  /* bg */
+  --rf-color-bg-accent-weak: light-dark(#f2efeb, #322a1e);
+  --rf-color-bg-accent-weak-hover: light-dark(#ebe6df, #433623);
+
+  /* fg */
+  --rf-color-fg-accent: light-dark(#826233, #f0b359);
+
+  /* stroke */
+  --rf-color-stroke-accent: light-dark(#826233, #f0b359);
+  --rf-color-stroke-focus: light-dark(#826233, #f0b359);
+
+  /* bg */
+  --rf-color-bg-positive-weak: light-dark(#e7ece9, #1c2421);
+
+  /* fg */
+  --rf-color-fg-positive: light-dark(#417554, #80c498);
+
+  /* stroke */
+  --rf-color-stroke-positive: light-dark(#417554, #80c498);
+
+  /* bg */
+  --rf-color-bg-warning-weak: light-dark(#eeeae6, #27211a);
+
+  /* fg */
+  --rf-color-fg-warning: light-dark(#896334, #e7a95d);
+
+  /* stroke */
+  --rf-color-stroke-warning: light-dark(#896334, #e7a95d);
+
+  /* bg */
+  --rf-color-bg-critical-weak: light-dark(#f2e6e6, #2d1c1c);
+
+  /* fg */
+  --rf-color-fg-critical: light-dark(#bb3c3a, #e5a59f);
+
+  /* stroke */
+  --rf-color-stroke-critical: light-dark(#bb3c3a, #e5a59f);
+
+  /* bg */
+  --rf-color-bg-informative-weak: light-dark(#e7ebef, #1b232b);
+
+  /* fg */
+  --rf-color-fg-informative: light-dark(#406e94, #94badb);
+
+  /* stroke */
+  --rf-color-stroke-informative: light-dark(#406e94, #94badb);
+}
+
+/* Component tokens: 스킴을 바꾸는 요소에서도 다시 선언해야 해당 스킴 색을 참조한다 */
+:root,
+[data-rf-scheme] {
+  --rf-comp-button-height-sm: var(--rf-control-height-sm);
+  --rf-comp-button-height-md: var(--rf-control-height-md);
+  --rf-comp-button-height-lg: var(--rf-control-height-lg);
+  --rf-comp-button-height-xl: var(--rf-control-height-xl);
+  --rf-comp-button-radius: var(--rf-radius-2);
+  --rf-comp-button-padding-x-sm: var(--rf-space-2);
+  --rf-comp-button-padding-x-md: var(--rf-space-3);
+  --rf-comp-button-padding-x-lg: var(--rf-space-4);
+  --rf-comp-button-gap: var(--rf-space-1);
+  --rf-comp-button-font-size: var(--rf-font-size-t4);
+  --rf-comp-button-font-weight: var(--rf-font-weight-medium);
+  --rf-comp-button-primary-bg: var(--rf-color-bg-accent-solid);
+  --rf-comp-button-primary-bg-hover: var(--rf-color-bg-accent-solid-hover);
+  --rf-comp-button-primary-bg-pressed: var(--rf-color-bg-accent-solid-pressed);
+  --rf-comp-button-primary-fg: var(--rf-color-fg-on-accent);
+  --rf-comp-button-secondary-bg: var(--rf-color-bg-neutral-weak);
+  --rf-comp-button-secondary-bg-hover: var(--rf-color-bg-neutral-weak-hover);
+  --rf-comp-button-secondary-bg-pressed: var(--rf-color-bg-neutral-weak-pressed);
+  --rf-comp-button-secondary-fg: var(--rf-color-fg-neutral);
+  --rf-comp-button-outline-stroke: var(--rf-color-stroke-neutral-strong);
+  --rf-comp-button-ghost-bg-hover: var(--rf-color-bg-neutral-weak);
+  --rf-comp-button-danger-fg: var(--rf-color-fg-critical);
+  --rf-comp-button-danger-bg: var(--rf-color-bg-critical-weak);
+  --rf-comp-input-height-sm: var(--rf-control-height-sm);
+  --rf-comp-input-height-md: var(--rf-control-height-md);
+  --rf-comp-input-height-lg: var(--rf-control-height-lg);
+  --rf-comp-input-radius: var(--rf-radius-2);
+  --rf-comp-input-padding-x: var(--rf-space-2_5);
+  --rf-comp-input-font-size: var(--rf-font-size-t4);
+  --rf-comp-input-bg: var(--rf-color-bg-layer-default);
+  --rf-comp-input-fg: var(--rf-color-fg-neutral);
+  --rf-comp-input-placeholder: var(--rf-color-fg-neutral-subtle);
+  --rf-comp-input-stroke: var(--rf-color-stroke-neutral-strong);
+  --rf-comp-input-stroke-hover: var(--rf-color-fg-neutral-subtle);
+  --rf-comp-input-stroke-focus: var(--rf-color-stroke-focus);
+  --rf-comp-input-stroke-invalid: var(--rf-color-stroke-critical);
+  --rf-comp-input-bg-disabled: var(--rf-color-bg-neutral-weak);
+  --rf-comp-surface-bg: var(--rf-color-bg-layer-default);
+  --rf-comp-surface-bg-subtle: var(--rf-color-bg-layer-basement);
+  --rf-comp-surface-bg-floating: var(--rf-color-bg-layer-floating);
+  --rf-comp-surface-stroke: var(--rf-color-stroke-neutral-muted);
+  --rf-comp-surface-radius: var(--rf-radius-3);
+  --rf-comp-surface-radius-dialog: var(--rf-radius-4);
+  --rf-comp-surface-padding: var(--rf-space-3);
+  --rf-comp-surface-shadow-floating: var(--rf-shadow-floating);
+  --rf-comp-badge-height: 20px;
+  --rf-comp-badge-radius: var(--rf-radius-1);
+  --rf-comp-badge-padding-x: var(--rf-space-1_5);
+  --rf-comp-badge-font-size: var(--rf-font-size-t2);
+  --rf-comp-badge-font-weight: var(--rf-font-weight-medium);
+  --rf-comp-badge-neutral-bg: var(--rf-color-bg-neutral-weak);
+  --rf-comp-badge-neutral-fg: var(--rf-color-fg-neutral-muted);
+  --rf-comp-badge-accent-bg: var(--rf-color-bg-accent-weak);
+  --rf-comp-badge-accent-fg: var(--rf-color-fg-accent);
+  --rf-comp-badge-positive-bg: var(--rf-color-bg-positive-weak);
+  --rf-comp-badge-positive-fg: var(--rf-color-fg-positive);
+  --rf-comp-badge-warning-bg: var(--rf-color-bg-warning-weak);
+  --rf-comp-badge-warning-fg: var(--rf-color-fg-warning);
+  --rf-comp-badge-critical-bg: var(--rf-color-bg-critical-weak);
+  --rf-comp-badge-critical-fg: var(--rf-color-fg-critical);
+  --rf-comp-badge-informative-bg: var(--rf-color-bg-informative-weak);
+  --rf-comp-badge-informative-fg: var(--rf-color-fg-informative);
+  --rf-comp-code-font-family: var(--rf-font-family-mono);
+  --rf-comp-code-font-size: var(--rf-font-size-t3);
+  --rf-comp-code-bg: var(--rf-color-bg-neutral-weak);
+  --rf-comp-code-radius: var(--rf-radius-1);
+  --rf-comp-code-block-radius: var(--rf-radius-3);
+  --rf-comp-code-block-padding: var(--rf-space-3);
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --rf-duration-instant: 0ms;
+    --rf-duration-fast: 0ms;
+    --rf-duration-base: 0ms;
+    --rf-duration-enter: 0ms;
+    --rf-duration-exit: 0ms;
+  }
+}
+
+/* Base text defaults (선택 적용) */
+.rf-root, [data-rf-scheme] {
+  font-family: var(--rf-font-family-sans);
+  word-break: var(--rf-text-word-break);
+  overflow-wrap: var(--rf-text-overflow-wrap);
+  color: var(--rf-color-fg-neutral);
+  background-color: var(--rf-color-bg-layer-default);
+}
+
+/* Focus ring (선택 적용) */
+.rf-focusable:focus-visible {
+  outline: var(--rf-focus-ring-width) var(--rf-focus-ring-style) var(--rf-color-stroke-focus);
+  outline-offset: var(--rf-focus-ring-offset);
+}

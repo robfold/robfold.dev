@@ -1,12 +1,12 @@
 :root {
-  --paper: #fdfdfc;
-  --ink: #22221f;
-  --copy: #565651;
-  --muted: #70706a;
-  --line: #dfdfda;
+  --paper: var(--rf-color-bg-layer-default);
+  --ink: var(--rf-color-fg-neutral);
+  --copy: var(--rf-color-fg-neutral-muted);
+  --muted: var(--rf-color-fg-neutral-subtle);
+  --line: var(--rf-color-stroke-neutral-muted);
   background: var(--paper);
   color: var(--ink);
-  font-family: "Pretendard Variable", var(--seed-font-family);
+  font-family: var(--rf-font-family-sans);
   -webkit-font-smoothing: antialiased;
 }
 * { box-sizing: border-box }
@@ -20,7 +20,7 @@ body {
 }
 header, footer, a { display: flex; align-items: center }
 header { flex-wrap: wrap; gap: 6px 14px }
-header img { border-radius: 14px; background: #050505; object-fit: contain; padding: 3px }
+header img { border-radius: var(--rf-radius-4); background: var(--rf-color-bg-layer-floating); border: 1px solid var(--line); object-fit: contain; padding: 3px }
 header span { display: block; color: var(--muted) }
 header nav { display: flex; flex-wrap: wrap; gap: 0 clamp(14px, 4vw, 24px); margin-left: auto }
 header a { min-height: 44px }
@@ -34,7 +34,7 @@ a:hover, a:focus-visible { text-decoration: underline; text-decoration-thickness
 a:focus-visible { outline-offset: 5px }
 main { margin-top: clamp(56px, 10vh, 96px) }
 p { color: var(--copy); text-wrap: pretty }
-p + p { margin-top: var(--seed-dimension-x3) }
+p + p { margin-top: var(--rf-space-3) }
 #work { color: var(--ink) }
 /* Start the second sentence on its own line. Let its clauses wrap as units. */
 #work span, #projects p span, footer p span { display: inline-block; max-inline-size: 100%; vertical-align: top; text-wrap: balance }
@@ -54,10 +54,10 @@ footer > a { min-height: 36px }
 .letter{display:none}
 .letter:target,.letter:has(:target){display:block;max-width:620px;border-top:1px solid var(--line);margin:auto;padding:44px 0}
 .letter .hp{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-.letter p,.letter label{color:var(--copy);font-size:var(--seed-font-size-t4);line-height:var(--seed-line-height-t5)}
+.letter p,.letter label{color:var(--copy);font-size:var(--rf-font-size-t4);line-height:var(--rf-line-height-t5-ui)}
 .letter p{margin:10px 0 22px}
 .letter .row{display:flex;gap:10px;margin:8px 0 15px}
-.letter input[type=email]{flex:1;min-width:0;border:1px solid var(--copy);background:white;padding:10px}
-.letter button{background:var(--ink);color:var(--paper);padding:9px 15px}
+.letter input[type=email]{flex:1;min-width:0;border:1px solid var(--rf-comp-input-stroke);background:var(--rf-comp-input-bg);color:var(--rf-comp-input-fg);padding:10px;border-radius:var(--rf-comp-input-radius)}
+.letter button{background:var(--rf-comp-button-primary-bg);color:var(--rf-comp-button-primary-fg);padding:9px 15px;border:0;border-radius:var(--rf-comp-button-radius)}
 .letter a{text-decoration:underline}
 .letter .consent{display:flex;gap:8px;align-items:baseline}

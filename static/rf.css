@@ -1,0 +1,73 @@
+/* Map SEED component colors onto the robfold token layer.
+   Loaded after seed.css / seed-profile.css so scheme and mode stay in --rf-*. */
+
+:root,
+:root[data-rf-scheme],
+:root[data-seed-color-mode],
+:root[data-seed-color-mode="system"],
+:root[data-seed-color-mode="light-only"],
+:root[data-seed-color-mode="dark-only"],
+:root[data-seed-color-mode="system"][data-seed-user-color-scheme="light"],
+:root[data-seed-color-mode="system"][data-seed-user-color-scheme="dark"],
+[data-rf-scheme],
+[data-rf-mode],
+[data-seed-color-mode] {
+  --seed-color-palette-gray-00: var(--rf-color-bg-layer-default);
+  --seed-color-fg-neutral: var(--rf-color-fg-neutral);
+  --seed-color-fg-neutral-muted: var(--rf-color-fg-neutral-muted);
+  --seed-color-fg-neutral-subtle: var(--rf-color-fg-neutral-subtle);
+  --seed-color-fg-neutral-inverted: var(--rf-color-fg-on-accent);
+  --seed-color-fg-placeholder: var(--rf-color-fg-neutral-subtle);
+  --seed-color-fg-disabled: var(--rf-color-fg-neutral-subtle);
+  --seed-color-fg-brand: var(--rf-color-fg-accent);
+  --seed-color-fg-brand-contrast: var(--rf-color-fg-accent);
+  --seed-color-fg-critical: var(--rf-color-fg-critical);
+  --seed-color-fg-critical-contrast: var(--rf-color-fg-critical);
+  --seed-color-fg-positive: var(--rf-color-fg-positive);
+  --seed-color-fg-positive-contrast: var(--rf-color-fg-positive);
+  --seed-color-fg-warning: var(--rf-color-fg-warning);
+  --seed-color-fg-warning-contrast: var(--rf-color-fg-warning);
+  --seed-color-fg-informative: var(--rf-color-fg-informative);
+  --seed-color-fg-informative-contrast: var(--rf-color-fg-informative);
+  --seed-color-fg-on-brand-solid: var(--rf-color-fg-on-accent);
+  --seed-color-fg-on-neutral-solid: var(--rf-color-fg-on-accent);
+  --seed-color-fg-on-critical-solid: var(--rf-color-fg-on-accent);
+  --seed-color-fg-on-positive-solid: var(--rf-color-fg-on-accent);
+  --seed-color-fg-on-informative-solid: var(--rf-color-fg-on-accent);
+  --seed-color-fg-on-warning-solid: var(--rf-color-fg-neutral);
+  --seed-color-bg-layer-basement: var(--rf-color-bg-layer-basement);
+  --seed-color-bg-layer-default: var(--rf-color-bg-layer-default);
+  --seed-color-bg-layer-floating: var(--rf-color-bg-layer-floating);
+  --seed-color-bg-neutral-weak: var(--rf-color-bg-neutral-weak);
+  --seed-color-bg-neutral-weak-pressed: var(--rf-color-bg-neutral-weak-pressed);
+  --seed-color-bg-neutral-weak-alpha: var(--rf-color-bg-neutral-weak);
+  --seed-color-bg-neutral-subtle: var(--rf-color-bg-neutral-weak);
+  --seed-color-bg-neutral-muted: var(--rf-color-bg-neutral-weak);
+  --seed-color-bg-neutral-solid: var(--rf-color-bg-accent-solid);
+  --seed-color-bg-neutral-solid-pressed: var(--rf-color-bg-accent-solid-pressed);
+  --seed-color-bg-brand-solid: var(--rf-color-bg-accent-solid);
+  --seed-color-bg-brand-solid-pressed: var(--rf-color-bg-accent-solid-pressed);
+  --seed-color-bg-brand-weak: var(--rf-color-bg-accent-weak);
+  --seed-color-bg-critical-weak: var(--rf-color-bg-critical-weak);
+  --seed-color-bg-critical-solid: var(--rf-color-fg-critical);
+  --seed-color-bg-positive-weak: var(--rf-color-bg-positive-weak);
+  --seed-color-bg-positive-solid: var(--rf-color-fg-positive);
+  --seed-color-bg-warning-weak: var(--rf-color-bg-warning-weak);
+  --seed-color-bg-informative-weak: var(--rf-color-bg-informative-weak);
+  --seed-color-bg-disabled: var(--rf-color-bg-neutral-weak);
+  --seed-color-bg-transparent-pressed: var(--rf-color-bg-neutral-weak);
+  --seed-color-stroke-neutral-weak: var(--rf-color-stroke-neutral-muted);
+  --seed-color-stroke-neutral-muted: var(--rf-color-stroke-neutral-muted);
+  --seed-color-stroke-neutral-subtle: var(--rf-color-stroke-neutral-subtle);
+  --seed-color-stroke-neutral-contrast: var(--rf-color-stroke-neutral-strong);
+  --seed-color-stroke-focus-ring: var(--rf-color-stroke-focus);
+  --seed-color-stroke-critical-solid: var(--rf-color-stroke-critical);
+  --seed-color-stroke-brand-solid: var(--rf-color-stroke-accent);
+  --seed-color-stroke-positive-solid: var(--rf-color-stroke-positive);
+  --seed-font-family: var(--rf-font-family-sans);
+}
+
+:focus-visible {
+  outline: var(--rf-focus-ring-width) var(--rf-focus-ring-style) var(--rf-color-stroke-focus);
+  outline-offset: var(--rf-focus-ring-offset);
+}

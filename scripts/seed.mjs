@@ -8,7 +8,7 @@ export function badge(label, tone = "neutral") {
 }
 
 const colors = [
-  ["palette-gray-00", "바탕", "Canvas"], ["bg-neutral-weak", "보조 배경", "Surface"],
+  ["bg-layer-default", "바탕", "Canvas"], ["bg-neutral-weak", "보조 배경", "Surface"],
   ["fg-neutral-muted", "설명", "Secondary"], ["fg-neutral", "본문", "Text"],
   ["fg-critical", "경고", "Warning"], ["fg-positive", "경고 없음", "No flags"],
 ];
@@ -31,8 +31,8 @@ export function designGuide({t, link, icon, intro}) {
 
   return `<main id="system" class="wrap">
 ${intro(t("디자인 시스템","Design system"), t(
-    "홈과 STE-KO에 쓰는 색상과 글자, 간격과 버튼을<br>SEED Design을 바탕으로 정했습니다.",
-    "Explore the type, colors and buttons<br>Robfold and STE-KO use from SEED."
+    "홈과 STE-KO에 쓰는 색상과 글자, 간격과 버튼을<br>롭폴드 공통 토큰으로 맞췄습니다.",
+    "Explore the type, colors and buttons<br>Robfold and STE-KO share from the token standard."
   ), `<div class="actions"><a class="${action()}" ${link("home")}>${t("홈 보기","View home")}${icon("arrow",18)}</a>
 <a class="${action("neutralOutline")}" ${link("story")}>${t("STE-KO 사례","STE-KO case")}</a></div>`)}
 <section class="page-row live">
@@ -53,7 +53,7 @@ ${intro(t("디자인 시스템","Design system"), t(
 <noscript>${t("검사하려면 자바스크립트를 켜세요.","Enable JavaScript to check Korean text.")}</noscript>
 </section>
 <section class="page-row">
-<div class="spec-heading"><h2>${t("색상","Color")}</h2><p>${t("상단의 해와 달 아이콘으로 화면을 바꾸면 각 색상 값도 바뀝니다.","Switch themes above to compare colors for the same roles.")}</p></div>
+<div class="spec-heading"><h2>${t("색상","Color")}</h2><p>${t("기본은 시스템 화면을 따르고, 상단의 해와 달 아이콘으로 밝기를 바꿀 수 있습니다.","The page follows the system appearance. Use the sun and moon control to switch.")}</p></div>
 <div class="swatches">${swatches}</div>
 </section>
 <section class="page-row">
@@ -65,10 +65,10 @@ ${intro(t("디자인 시스템","Design system"), t(
 <div class="space-system">${spaces}</div>
 </section>
 <section class="page-row credits">
-<div class="spec-heading"><h2>${t("구현 자료","Resources")}</h2><div class="sys-source"><a href="https://seed-design.io/" rel="noopener noreferrer" target="_blank">SEED Design ${icon("external",14)}</a>${badge("CSS 3.7.0")}</div></div>
-<div><p>${t("버튼, 선택 탭, 입력창, 상태 배지는 SEED의 CSS를 씁니다. 입체 R과 STE-KO 교정지는 롭폴드의 그래픽입니다.","Buttons, segmented controls, text fields and badges use SEED CSS. The sculpted R and proof sheet belong to Robfold.")}</p>
+<div class="spec-heading"><h2>${t("구현 자료","Resources")}</h2><div class="sys-source"><a href="/tokens/robfold-tokens.css">robfold tokens v0.2</a>${badge("warm-ink")}</div></div>
+<div><p>${t("색과 간격은 --rf-* 토큰을 씁니다. 버튼, 선택 탭, 입력창, 상태 배지는 SEED CSS를 유지하고 색만 토큰에 맞춥니다.","Color and spacing use --rf-* tokens. Buttons, segmented controls, text fields and badges keep SEED CSS, with colors mapped onto the tokens.")}</p>
 <details><summary>${t("오픈소스 고지와 라이선스","Open source notices and licenses")}</summary>
-<p><a href="/seed-notice.txt">SEED Design · NOTICE</a> · <a href="/seed-license.txt">Apache 2.0</a> · <a href="/fonts/pretendard/LICENSE.txt">Pretendard · OFL</a> · <a href="https://github.com/robfold/robfold.dev/blob/main/LICENSE">Robfold · MIT</a></p></details></div>
+<p><a href="/tokens/robfold-tokens.json">tokens JSON</a> · <a href="/seed-notice.txt">SEED Design · NOTICE</a> · <a href="/seed-license.txt">Apache 2.0</a> · <a href="/fonts/pretendard/LICENSE.txt">Pretendard · OFL</a> · <a href="https://github.com/robfold/robfold.dev/blob/main/LICENSE">Robfold · MIT</a></p></details></div>
 </section>
 </main>`;
 }
