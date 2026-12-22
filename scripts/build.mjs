@@ -161,8 +161,12 @@ function layout({ lang, path, title, description, body, data, alts, view, episod
   const hasNotes = NOTES_BY_LANG[lang] > 0;
   const origin = data.site.origin;
   const p = prefix(lang);
+  const rf = `data-rf-scheme="warm-ink" data-rf-mode="system"`;
+  const themeColor = `<meta name="theme-color" content="#fdfdfc" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#161614" media="(prefers-color-scheme: dark)">`;
+  const tokens = `<link rel="stylesheet" href="/tokens/robfold-tokens.css">`;
   const head = `<!doctype html>
-<html lang="${lang}"${view === "home" ? ' data-seed-color-mode="light-only"' : view ? ' data-seed-color-mode="dark-only"' : ""}>
+<html lang="${lang}" ${rf}${view ? ' data-seed-color-mode="system"' : ""}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -178,17 +182,19 @@ ${alts.map((a) => `<link rel="alternate" hreflang="${a.lang}" href="${origin}${a
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
+${themeColor}
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+${tokens}
 ${episode ? `<link rel="stylesheet" href="/emdash/base.css">
 <link rel="stylesheet" href="/emdash/${episode}.css">
-${episode === "navigation" ? "" : `<script defer src="/emdash/${episode}.js"></script>`}` : view === "home" ? `<meta name="theme-color" content="#fdfdfc">
-<link rel="stylesheet" href="/seed-profile.css">
+${episode === "navigation" ? "" : `<script defer src="/emdash/${episode}.js"></script>`}` : view === "home" ? `<link rel="stylesheet" href="/seed-profile.css">
+<link rel="stylesheet" href="/rf.css">
 <link rel="stylesheet" href="/fonts/pretendard/pretendardvariable-dynamic-subset.css">
-<link rel="stylesheet" href="/profile.css">` : view ? `<meta name="theme-color" content="#000000">
-<script src="/theme.js"></script>
+<link rel="stylesheet" href="/profile.css">` : view ? `<script src="/theme.js"></script>
 <link rel="stylesheet" href="/seed.css">
+<link rel="stylesheet" href="/rf.css">
 <link rel="stylesheet" href="/fonts/pretendard/pretendardvariable-dynamic-subset.css">
 <script defer src="/portfolio.js"></script>${view === "checker" ? `
 <link rel="stylesheet" href="/ste-ko-check/check.css">
@@ -721,9 +727,10 @@ export async function build({ outDir = join(ROOT, "public"), data, notesDir = jo
   // A landing page that is not ready for search (site.index false) stays out of crawling, as it did on its old address.
   const unlisted = data.repos.filter((r) => r.site && !r.site.index).map((r) => `Disallow: /${r.repo}/\n`).join("");
   await write("robots.txt", `User-agent: *\nAllow: /\nDisallow: /api/\n${unlisted}\nSitemap: ${data.site.origin}/sitemap.xml\n`);
-  for (const f of ["styles.css", "copy.js", "profile.css", "portfolio.css", "portfolio.js", "theme.js", "robfold-seed.css", "design.js", "rob-r.webp", "favicon.svg", "favicon-32.png", "apple-touch-icon.png", "og-en.png", "og-ko.png"]) {
+  for (const f of ["styles.css", "copy.js", "profile.css", "portfolio.css", "portfolio.js", "theme.js", "robfold-seed.css", "rf.css", "design.js", "rob-r.webp", "favicon.svg", "favicon-32.png", "apple-touch-icon.png", "og-en.png", "og-ko.png"]) {
     await copyFile(join(ROOT, "static", f), join(outDir, f));
   }
+  await cp(join(ROOT, "tokens"), join(outDir, "tokens"), { recursive: true });
   await cp(join(ROOT, "static", "ste-ko-check"), join(outDir, "ste-ko-check"), { recursive: true });
   if (notes.some((n) => n.lang === "ko" && emdashSlug.test(n.slug))) {
     await cp(join(ROOT, "static", "emdash"), join(outDir, "emdash"), { recursive: true });

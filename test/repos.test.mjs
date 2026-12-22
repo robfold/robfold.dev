@@ -40,7 +40,7 @@ test("every repo gets a page built from its README, with links pointing at this 
       const html = await readFile(join(out, r.repo, r.repo === "ste-ko" ? "readme" : "", "index.html"), "utf8");
       assert.equal(html.includes('data-copy="'), Boolean(r.install), r.repo + " install command");
       assert.equal((html.match(/<h1\b/g) || []).length, 1, `${r.repo} keeps only the page title`);
-      assert.match(html, new RegExp(`<html lang="${r.lang === "ko" ? "ko" : "en"}">`), `${r.repo} lang`);
+      assert.match(html, new RegExp(`<html lang="${r.lang === "ko" ? "ko" : "en"}"`), `${r.repo} lang`);
       if (r.summaryOnly) {
         assert.ok(html.includes(r[r.lang]));
         assert.ok(!html.includes("skills/x/SKILL.md"));
@@ -56,7 +56,7 @@ test("every repo gets a page built from its README, with links pointing at this 
         assert.ok(body.includes(`href="/${r.repo}/ko/"`), `${r.repo} README body links its Korean page`);
         assert.ok(html.includes(`hreflang="ko" href="https://robfold.dev/${r.repo}/ko/"`), `${r.repo} hreflang`);
         const ko = await readFile(join(out, r.repo, "ko", "index.html"), "utf8");
-        assert.match(ko, /<html lang="ko">/);
+        assert.match(ko, /<html lang="ko"/);
         assert.ok(ko.includes(`href="/${r.repo}/"`), `${r.repo} ko links back`);
       } else {
         assert.equal(await exists(join(out, r.repo, "ko", "index.html")), false, `${r.repo} has no Korean README`);

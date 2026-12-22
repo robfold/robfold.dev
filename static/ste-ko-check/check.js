@@ -92,7 +92,15 @@ function summaryImage(words, counts) {
   canvas.width=1200;
   canvas.height=720;
   const ctx=canvas.getContext("2d");
-  const ink="#152136",blue="#244acb",soft="#50607a";
+  const probe=document.createElement("span");
+  document.body.appendChild(probe);
+  const paint=name=>{probe.style.color=`var(${name})`;return getComputedStyle(probe).color;};
+  const ink=paint("--rf-color-fg-neutral");
+  const blue=paint("--rf-color-fg-accent");
+  const soft=paint("--rf-color-fg-neutral-muted");
+  const paper=paint("--rf-color-bg-layer-default");
+  const line=paint("--rf-color-stroke-neutral-muted");
+  probe.remove();
   const entries=Object.entries(names);
   const values=Object.values(counts);
   const total=values.reduce((a,b)=>a+b,0);
@@ -103,7 +111,7 @@ function summaryImage(words, counts) {
     ctx.fillStyle=color;
     ctx.fillText(text,x,y);
   }
-  box(0,0,1200,720,"#f8f8f5");
+  box(0,0,1200,720,paper);
   box(0,0,1200,12,blue);
   label(65,85,"robfold   /   STE-KO",34,750,blue);
   label(65,167,tr("한국어 문장 검사 결과","Korean writing check"),54,760);
@@ -113,10 +121,10 @@ function summaryImage(words, counts) {
     const count=counts[id]||0;
     label(x,y,tr(...title),26,600);
     label(x+446,y,String(count),26,650,blue);
-    box(x,y+15,485,7,"#dde2ed");
+    box(x,y+15,485,7,line);
     box(x,y+15,485*count/max,7,blue);
   });
-  box(65,613,1040,1,"#ccd1d9");
+  box(65,613,1040,1,line);
   label(65,668,"github.com/robfold/ste-ko",25,650,blue);
   label(660,668,tr("경고는 문맥에 따라 판단하세요.","Review each flag in context."),22,500,soft);
   return canvas;

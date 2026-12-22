@@ -1,10 +1,10 @@
 "use strict";
 
 function refreshTokens() {
-  const root = getComputedStyle(document.documentElement);
   for (const el of document.querySelectorAll("[data-swatch]")) {
-    const value = root.getPropertyValue("--seed-color-" + el.dataset.swatch).trim();
-    el.textContent = value.toUpperCase().replace(/^#([A-F0-9])([A-F0-9])([A-F0-9])$/, "#$1$1$2$2$3$3");
+    const probe = el.closest(".swatch")?.querySelector("div") ?? el;
+    const value = getComputedStyle(probe).backgroundColor;
+    el.textContent = value;
   }
   for (const el of document.querySelectorAll("[data-type]")) {
     const style = getComputedStyle(el.closest(".type-row").querySelector("p"));

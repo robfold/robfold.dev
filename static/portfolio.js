@@ -1,8 +1,14 @@
 "use strict";
 
 const themeButton = document.getElementById("theme");
+function isDark() {
+  const mode = document.documentElement.dataset.rfMode;
+  if (mode === "dark") return true;
+  if (mode === "light") return false;
+  return matchMedia("(prefers-color-scheme: dark)").matches;
+}
 function updateThemeLabel() {
-  const dark = document.documentElement.dataset.seedColorMode === "dark-only";
+  const dark = isDark();
   const label = document.documentElement.lang === "ko"
     ? (dark ? "밝은 화면으로 전환" : "어두운 화면으로 전환")
     : (dark ? "Switch to light mode" : "Switch to dark mode");
@@ -10,7 +16,7 @@ function updateThemeLabel() {
   themeButton.setAttribute("aria-label", label);
 }
 themeButton.onclick = () => {
-  const next = document.documentElement.dataset.seedColorMode === "dark-only" ? "light-only" : "dark-only";
+  const next = isDark() ? "light" : "dark";
   applyTheme(next);
   try { sessionStorage.setItem("robfold-theme", next); } catch { /* Optional preference. */ }
   updateThemeLabel();

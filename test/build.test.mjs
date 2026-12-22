@@ -30,7 +30,9 @@ test("both home pages show STE-KO then intent-interview and preserve legacy anch
         assert.ok(projects.includes("“영업팀 화면이 필요해”라고 하면,"));
       }
       assert.ok(html.includes('href="https://github.com/robfold"'));
-      assert.ok(html.includes('href="/profile.css"') && html.includes('href="/seed-profile.css"'));
+      assert.ok(html.includes('href="/profile.css"') && html.includes('href="/seed-profile.css"') && html.includes('href="/tokens/robfold-tokens.css"'));
+      assert.match(html, /data-rf-scheme="warm-ink"/);
+      assert.match(html, /data-rf-mode="system"/);
       const intro = html.match(/<p id="work" class="seed-text seed-text--textStyle_articleBody">(.*?)<\/p>/)?.[1];
       assert.ok(intro);
       const credit = html.match(/<footer>\s*<p class="seed-text seed-text--textStyle_articleBody">(.+?)<\/p>/)?.[1];
@@ -152,8 +154,8 @@ test("the full catalog remains available to tools without appearing on the home 
     for (const r of source.repos) {
       assert.ok(llms.includes(`[${r.repo}](https://github.com/robfold/${r.repo})`), `llms missing ${r.repo}`);
     }
-    assert.match(en, /<html lang="en" data-seed-color-mode="light-only">/);
-    assert.match(ko, /<html lang="ko" data-seed-color-mode="light-only">/);
+    assert.match(en, /<html lang="en" data-rf-scheme="warm-ink" data-rf-mode="system"/);
+    assert.match(ko, /<html lang="ko" data-rf-scheme="warm-ink" data-rf-mode="system"/);
     assert.deepEqual(JSON.parse(await readFile(join(out, "skills.json"), "utf8")), source);
     assert.deepEqual(source.featured.map(f => f.repo), ["ste-ko"]);
     assert.doesNotMatch(llms, /Agent Team Kit|\/kit\//);
@@ -269,12 +271,12 @@ test("localized stories own installation instructions and checker links, even be
       const checker = await readFile(join(out, "ste-ko-check", suffix, "index.html"), "utf8");
       assert.ok(checker.includes(`href="/ste-ko/${suffix}#install"`));
       for (const page of [story, checker]) {
-        assert.ok(page.includes(`<html lang="${lang}" data-seed-color-mode="dark-only">`));
+        assert.ok(page.includes(`<html lang="${lang}" data-rf-scheme="warm-ink" data-rf-mode="system" data-seed-color-mode="system">`));
         assert.match(page, /<link rel="canonical"/);
         assert.doesNotMatch(page, /\/kit\/|#projects|\/bookclub\/|noindex|<form|<style\b|<script(?![^>]*src=)/);
       }
     }
-    for (const path of ["portfolio.js","portfolio.css","rob-r.webp"]) await readFile(join(out, path));
+    for (const path of ["portfolio.js","portfolio.css","rob-r.webp","rf.css","tokens/robfold-tokens.css","tokens/robfold-tokens.json"]) await readFile(join(out, path));
     for (const file of ["privacy/index.html", "ko/unsubscribe/index.html", "bookclub/index.html"]) {
       const html = await readFile(join(out, file), "utf8");
       const header = html.slice(html.indexOf("<header"),html.indexOf("</header>"));

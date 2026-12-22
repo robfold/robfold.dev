@@ -185,14 +185,14 @@ ${full && lang === "en" ? `<p class="meaning">${translation}</p>` : ""}
 <p class="good">${icon("check")}<span class="sr">${t("고친 뒤","After")}</span><span lang="ko">${good}</span></p>
 ${full ? `<div class="explain">${t(note,noteEn)} ${ext(spec+"#"+lines,t("규칙 "+number,"Rule "+number))}</div>` : ""}
 </div>`).join("\n");
-    return `<div class="example ${full ? "wide":"sheet"}" data-seed-color-mode="light-only"><div class="chooser" role="group" aria-label="STE-KO">${buttons}</div>
+    return `<div class="example ${full ? "wide":"sheet"}" data-rf-mode="light"><div class="chooser" role="group" aria-label="STE-KO">${buttons}</div>
 <div class="examples" aria-live="polite">${bodies}</div></div>`;
   }
 
   if (view === "system") {
     return page(t("디자인 시스템", "Design system"),
-      t("롭폴드와 STE-KO가 쓰는 SEED 디자인 요소를 보고 한국어 문장 검사를 직접 해 보세요.",
-        "Explore the SEED components behind Robfold and try the STE-KO Korean writing checker."),
+      t("롭폴드 공통 토큰과 STE-KO 문장 검사를 살펴보세요.",
+        "Explore Robfold’s shared tokens and try the STE-KO Korean writing checker."),
       designGuide({ t, link, icon, intro }));
   }
 
