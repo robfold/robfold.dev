@@ -1,4 +1,5 @@
 // robfold.dev: static pages from ./public, plus the email subscribe, confirm, and unsubscribe endpoints.
+import { legacyResponse } from "./legacy-routes.js";
 import { CONSENT_VERSION, KIT_WAITLIST_VERSION } from "./consent.js";
 import { withRobfoldSentry } from "./sentry.js";
 const ORIGIN = "https://robfold.dev";
@@ -302,7 +303,9 @@ export default withRobfoldSentry({
       throw new Error("robfold-dev sentry staging probe");
     }
     let response;
-    if (url.pathname === "/api/subscribe") response = await subscribe(request, env);
+    const legacy = legacyResponse(url, request.method);
+    if (legacy) response = legacy;
+    else if (url.pathname === "/api/subscribe") response = await subscribe(request, env);
     else if (url.pathname === "/api/unsubscribe") response = await unsubscribe(request, env);
     else if (url.pathname === "/api/confirm") response = await confirm(request, env);
     else if (url.pathname.startsWith("/api/")) response = new Response("Not found", { status: 404 });

@@ -50,7 +50,7 @@ test("both home pages show STE-KO then intent-interview and preserve legacy anch
       assert.equal(html.split('id="subscribe-form"').length - 1, 1);
       assert.doesNotMatch(html, /\/kit\/|키트|Agent Team Kit|\$29|class="kit-box"|latest-notes|\/bookclub\/|\/skills\.json|\/llms\.txt|\/failures/);
       for (const r of source.repos) {
-        if (r.repo !== "ste-ko") assert.ok(!html.includes("/" + r.repo + "/") && !html.includes("robfold/" + r.repo + '"') && !html.includes('id="' + r.repo + '"'), lang + " lists " + r.repo);
+        if (!["ste-ko", "intent-interview"].includes(r.repo)) assert.ok(!html.includes("/" + r.repo + "/") && !html.includes("robfold/" + r.repo + '"') && !html.includes('id="' + r.repo + '"'), lang + " lists " + r.repo);
       }
       const ids = [...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]);
       const dupes = ids.filter((id, i) => ids.indexOf(id) !== i);

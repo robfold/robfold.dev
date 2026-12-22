@@ -78,6 +78,37 @@ test("every repo gets a page built from its README, with links pointing at this 
   });
 });
 
+test("restored interview pages and spec guidance have localized canonical content and working internal links", async () => {
+  await withContent(async (content, out) => {
+    await build({ outDir: out, contentDir: content, notesDir: join(content, "no-notes") });
+    const sitemap = await readFile(join(out, "sitemap.xml"), "utf8");
+    const redirects = await readFile(join(out, "_redirects"), "utf8");
+    assert.doesNotMatch(redirects, /^\/intent-interview/m);
+    for (const lang of ["en", "ko"]) {
+      const suffix = lang === "ko" ? "ko/" : "";
+      const path = `/intent-interview/${suffix}`;
+      const html = await readFile(join(out, path, "index.html"), "utf8");
+      assert.ok(html.includes(`<html lang="${lang}">`));
+      assert.ok(html.includes(`rel="canonical" href="https://robfold.dev${path}"`));
+      assert.ok(html.includes('hreflang="en" href="https://robfold.dev/intent-interview/"'));
+      assert.ok(html.includes('hreflang="ko" href="https://robfold.dev/intent-interview/ko/"'));
+      assert.ok(sitemap.includes(`https://robfold.dev${path}</loc>`));
+      assert.ok(html.includes(`href="/painless-spec/${suffix}"`));
+      const spec = await readFile(join(out, "painless-spec", suffix, "index.html"), "utf8");
+      assert.match(spec, /id="spec-example"/);
+      assert.match(spec, lang === "ko" ? /미결정: 본문도 검색할지/ : /Open questions: should the search include/);
+      for (const repo of ["intent-interview", "user-stories", "one-word-one-thing"]) {
+        assert.ok(spec.includes(`href="/${repo}/${suffix}"`));
+        const related = await readFile(join(out, repo, suffix, "index.html"), "utf8");
+        assert.ok(related.includes(`href="/painless-spec/${suffix}"`));
+      }
+    }
+    for (const path of ["agent-team-roles", "agent-team-protocol", "flavored-stack", "solo-agent-guards", "ux-writing-ko"]) {
+      assert.ok(!sitemap.includes(`/${path}/`));
+    }
+  });
+});
+
 test("external landing pages keep their routes and indexing settings off the home pages", async () => {
   await withContent(async (content, out) => {
     await build({ outDir: out, contentDir: content, notesDir: join(content, "no-notes") });

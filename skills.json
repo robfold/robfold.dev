@@ -307,6 +307,16 @@
       "en": "Korean interface and IME input fixes for Paperclip.",
       "ko": "Paperclip 화면을 한국어로 바꾸고 한글 조합 중 엔터로 전송되는 문제를 막습니다.",
       "install": null
+    },
+    {
+      "repo": "intent-interview",
+      "group": "specs",
+      "kind": "skill",
+      "lang": "en",
+      "koReadme": true,
+      "install": null,
+      "en": "Clarify what to build with one multiple-choice question at a time, then confirm the outcome and limits.",
+      "ko": "객관식 질문을 하나씩 받아 만들 것을 정하고, 결과와 제한을 확인합니다."
     }
   ],
   "featured": [

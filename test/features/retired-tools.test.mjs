@@ -10,7 +10,7 @@ const hidden = ["agent-team-protocol", "agent-team-roles", "copywriting-ko",
   "solo-agent-guards", "ux-writing-ko", "flavored-stack"];
 
 describe("Feature: Retire unfinished tools from the public site", () => {
-  it("Given the public catalog, When the site builds, Then retired tools leave the indexes and their bookmarks lead home", async () => {
+  it("Given the public catalog, When the site builds, Then retired tools leave the indexes and only unchanged bookmarks lead home", async () => {
     // Given an isolated output directory and the production catalog
     const out = await mkdtemp(join(tmpdir(), "robfold-retired-"));
     try {
@@ -20,16 +20,16 @@ describe("Feature: Retire unfinished tools from the public site", () => {
         .map((file) => readFile(join(out, file), "utf8")));
       indexes.push(profileReadme(JSON.parse(indexes.at(-1))));
       const redirects = (await readFile(join(out, "_redirects"), "utf8")).split("\n");
-      // The public repository is linked directly. Old local bookmarks still lead home.
-      assert.ok(redirects.includes("/intent-interview/ / 301"));
-      assert.ok(redirects.includes("/intent-interview/ko/ /ko/ 301"));
+      // Restored pages must not be shadowed by exact or wildcard redirects.
+      assert.ok(!redirects.some(line => line.startsWith("/intent-interview")));
       // Then each retired tool is absent and both old language paths redirect
       for (const name of hidden) {
         for (const index of indexes) assert.ok(!index.includes(name), name);
         assert.ok(!existsSync(join(out, name)), name);
         const home = ["ux-writing-ko", "copywriting-ko"].includes(name) ? "/ko/" : "/";
-        for (const path of [`/${name}`, `/${name}/`]) assert.ok(redirects.includes(`${path} ${home} 301`));
-        for (const path of [`/${name}/ko`, `/${name}/ko/`]) assert.ok(redirects.includes(`${path} /ko/ 301`));
+        for (const path of [`/${name}`, `/${name}/`]) assert.equal(redirects.includes(`${path} ${home} 301`), name === "copywriting-ko");
+        for (const path of [`/${name}/ko`, `/${name}/ko/`]) assert.equal(redirects.includes(`${path} /ko/ 301`), name !== "agent-team-roles");
+        assert.ok(redirects.includes(`/${name}/* ${home} 301`), "unlisted subpaths keep their previous rule");
       }
     } finally {
       await rm(out, { recursive: true, force: true });

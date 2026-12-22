@@ -1,3 +1,5 @@
+import { specGuide } from "./spec-guide.mjs";
+import { gonePaths } from "../src/legacy-routes.js";
 import { portfolio, portfolioPaths } from "./portfolio.mjs";
 import { clubPages } from "./club.mjs";
 import { CONSENT_VERSION, KIT_WAITLIST_VERSION } from "../src/consent.js";
@@ -17,12 +19,11 @@ export { CONSENT_VERSION };
 // The primary language determines where bookmarks to retired tool pages land.
 const legacyToolRedirects = new Map([
   ["agent-team-protocol", "/"], ["agent-team-roles", "/"], ["copywriting-ko", "/ko/"],
-  ["intent-interview", "/"], ["solo-agent-guards", "/"], ["ux-writing-ko", "/ko/"],
+  ["solo-agent-guards", "/"], ["ux-writing-ko", "/ko/"],
   ["flavored-stack", "/"],
 ]);
 
-// intent-interview is public again. Its old local URLs still redirect home.
-const retiredTools = new Set([...legacyToolRedirects.keys()].filter(repo => repo !== "intent-interview"));
+const retiredTools = new Set(legacyToolRedirects.keys());
 
 function isRetiredLink(href, base) {
   if (!href) return false;
@@ -323,6 +324,7 @@ function repoPage(r, page, html, data) {
 <h1>${esc(r.repo)}</h1>
 <p class="lede">${esc(r[lang])}</p>${r.repo === "ste-ko" && !html.includes('href="https://robfold.dev/ste-ko-check/"') ? '\n<p><a href="/ste-ko-check/">웹에서 문장 검사하기</a></p>' : ""}
 ${install}
+${specGuide(r.repo, lang)}
 <div class="readme-body">
 ${html}
 </div>
@@ -710,7 +712,7 @@ export async function build({ outDir = join(ROOT, "public"), data, notesDir = jo
   }
   // The seven-failures pages were removed on 2026-11-29; their old addresses go to the home page.
   redirects.push("/failures / 301", "/failures/* / 301", "/ko/failures /ko/ 301", "/ko/failures/* /ko/ 301");
-  await write("_redirects", redirects.join("\n") + "\n");
+  await write("_redirects", redirects.filter(line => !gonePaths.has(line.split(" ")[0].replace(/\/$/, ""))).join("\n") + "\n");
   await write("404.html", layout({ lang: "en", path: "/404", title: "Not found — Rob", description: T.en.description, body: `<h1>Not found</h1><p><a href="/">Rob</a> · <a href="/ko/" lang="ko">한국어</a></p>`, data }));
   await write("llms.txt", llmsTxt(data, notes) + "\n[북클럽](https://robfold.dev/bookclub/)\n");
   await write("skills.json", JSON.stringify(data, null, 2) + "\n");
