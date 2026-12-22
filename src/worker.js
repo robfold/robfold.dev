@@ -309,6 +309,14 @@ export default withRobfoldSentry({
     else if (env.INDEXNOW_KEY && url.pathname === `/${env.INDEXNOW_KEY}.txt`) {
       // IndexNow key file: proves to search engines that this host sends the change notices.
       response = new Response(env.INDEXNOW_KEY, { headers: { "Content-Type": "text/plain; charset=utf-8" } });
+    } else if (["/404", "/404/", "/404.html"].includes(url.pathname)) {
+      // Fetch a missing asset so the binding serves 404.html without its clean-URL redirect.
+      const missing = new URL("/.well-known/site-not-found", url);
+      const page = await env.ASSETS.fetch(new Request(missing, { method: request.method === "HEAD" ? "HEAD" : "GET" }));
+      const headers = new Headers(page.headers);
+      headers.delete("Location");
+      headers.set("X-Robots-Tag", "noindex, nofollow");
+      response = new Response(request.method === "HEAD" ? null : page.body, { status: 404, headers });
     } else response = await withSearchVerification(url, await env.ASSETS.fetch(request), env);
     return withSecurityHeaders(response);
   },

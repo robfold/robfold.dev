@@ -128,7 +128,7 @@ ${hasKoreanNotes ? `<a hreflang="ko" href="/ko/notes/">${pick("블로그", "Blog
 ${letter}</main>
 <footer>
 <p class="seed-text seed-text--textStyle_articleBody">${credit}</p>
-<a class="seed-text seed-text--textStyle_t4Regular" href="mailto:${site.email}">${site.email}</a>
+<a id="contact" class="seed-text seed-text--textStyle_t4Regular" href="mailto:${site.email}">${site.email}</a>
 <a id="log" class="seed-text seed-text--textStyle_t4Medium" href="${gh}">GitHub${icon("external",14)}</a></footer>`};
   }
 
@@ -164,7 +164,7 @@ ${letter}</main>
 <h1>${title}</h1>
 <p class="page-intro">${summary}</p>
 <div class="page-controls">${controls}</div>
-<div class="art"><img alt="" src="/rob-r.webp" width="1400" height="1250" fetchpriority="high"></div>
+<div class="art"><img alt="" src="/rob-r-full.webp" width="1400" height="1250" fetchpriority="high"></div>
 </section>`;
   }
   function page(title, description, content) {

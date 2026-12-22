@@ -62,6 +62,9 @@ iTerm2 설치도 확인한다. 실제 계정을 쓰는 단계에서는 본인이
 
 Mac 1대의 첫 실행 문제 1개를 함께 재현하고, 해결 또는 우회 절차와 확인 체크리스트를 남기는 파일럿을 준비하고 있다. 먼저 환경과 막힌 단계를 알려주면 지원 범위를 확인한다. 비용과 일정은 범위 확인 후 별도로 합의한다.
 
-[파일럿 범위 문의하기](https://github.com/robfold/robfold.dev/issues/new?title=lane-desk%20pilot&body=Source%3A%20blog-lane-desk%0AFirst%20heard%20from%20%28GitHub%20profile%20%2F%20blog%20%2F%20other%20%2F%20unknown%29%3A%20%0AmacOS%20version%3A%20%0ABlocked%20step%3A%20%0APreferred%20schedule%3A%20)
+[홈의 공개 이메일로 파일럿 범위 문의하기](/ko/#contact)
+
+홈의 이메일 주소를 누르면 메일 앱이 열립니다. GitHub 로그인은 필요하지 않습니다. 메일을 보내려면 사용하는 이메일 계정이 필요합니다.
+문의에는 macOS 버전, 막힌 단계, 원하는 일정만 적어 주세요. 계정 주소·토큰·대화 원문·전체 진단 로그는 본문에 넣지 마세요.
 
 GitHub 로그인 후 작성하는 공개 이슈다. 출처 응답은 선택 사항이다. 비밀값·계정 주소·비공개 저장소·원본 로그는 쓰지 말고, 환경 버전과 막힌 단계만 알려준다.

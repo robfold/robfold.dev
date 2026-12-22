@@ -578,3 +578,22 @@ test("HTTP keeps the book and its query on the secure origin", async () => {
   assert.equal(res.status, 301);
   assert.equal(res.headers.get("location"), "https://robfold.dev/bookclub/influence/?a=b");
 });
+
+test("direct error-page aliases return 404 for GET and HEAD without redirects", async () => {
+  for (const path of ["/404", "/404/", "/404.html", "/404?source=test"]) {
+    for (const method of ["GET", "HEAD"]) {
+      const env = { ASSETS: { async fetch(request) {
+        assert.equal(new URL(request.url).pathname, "/.well-known/site-not-found");
+        assert.equal(request.method, method);
+        return new Response(method === "HEAD" ? null : "error page", {
+          status: 404, headers: {"Content-Type": "text/html"},
+        });
+      } } };
+      const response = await worker.fetch(new Request(`https://example.org${path}`, {method}), env);
+      assert.equal(response.status, 404);
+      assert.equal(response.headers.get("Location"), null);
+      assert.equal(response.headers.get("X-Robots-Tag"), "noindex, nofollow");
+      assert.equal(await response.text(), method === "HEAD" ? "" : "error page");
+    }
+  }
+});

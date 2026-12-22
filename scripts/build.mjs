@@ -150,7 +150,7 @@ let NOTES_BY_LANG = { en: 0, ko: 0 };
 
 const emdashSlug = /^emdash-(01|02|navigation)$/;
 
-function layout({ lang, path, title, description, body, data, alts, view, episode }) {
+function layout({ lang, path, title, description, body, data, alts, view, episode, noindex = false }) {
   const t = T[lang];
   // On kit pages the header links to the waitlist form.
   const isKit = path === "/kit/" || path === "/ko/kit/";
@@ -161,6 +161,14 @@ function layout({ lang, path, title, description, body, data, alts, view, episod
   const hasNotes = NOTES_BY_LANG[lang] > 0;
   const origin = data.site.origin;
   const p = prefix(lang);
+  const structuredData = view === "home" ? {
+    "@context": "https://schema.org",
+    "@graph": [
+      { "@type": "Person", "@id": `${origin}/#person`, name: data.site.author, url: `${origin}/`, image: `${origin}/rob-r.webp` },
+      { "@type": "WebSite", "@id": `${origin}/#website`, url: `${origin}/`, name: new URL(origin).hostname,
+        inLanguage: ["en", "ko"], publisher: { "@id": `${origin}/#person` } },
+    ],
+  } : null;
   const head = `<!doctype html>
 <html lang="${lang}"${view === "home" ? ' data-seed-color-mode="light-only"' : view ? ' data-seed-color-mode="dark-only"' : ""}>
 <head>
@@ -168,12 +176,14 @@ function layout({ lang, path, title, description, body, data, alts, view, episod
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">
-<link rel="canonical" href="${origin}${path}">
-${alts.map((a) => `<link rel="alternate" hreflang="${a.lang}" href="${origin}${a.path}">`).join("\n")}${hasNotes ? `\n<link rel="alternate" type="application/atom+xml" title="Rob — ${t.notes}" href="${origin}${prefix(lang)}/notes/feed.xml">` : ""}
+${noindex ? '<meta name="robots" content="noindex, nofollow">' : `<link rel="canonical" href="${origin}${path}">`}
+${(noindex ? [] : alts).map((a) => `<link rel="alternate" hreflang="${a.lang}" href="${origin}${a.path}">`).join("\n")}${hasNotes ? `\n<link rel="alternate" type="application/atom+xml" title="Rob — ${t.notes}" href="${origin}${prefix(lang)}/notes/feed.xml">` : ""}
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(description)}">
-<meta property="og:url" content="${origin}${path}">
+${noindex ? "" : `<meta property="og:url" content="${origin}${path}">`}
 <meta property="og:type" content="website">
+<meta property="og:locale" content="${lang === "ko" ? "ko_KR" : "en_US"}">
+${structuredData ? `<script type="application/ld+json">${JSON.stringify(structuredData).replace(/</g, "\\u003c")}</script>` : ""}
 <meta property="og:image" content="${origin}/og-${lang}.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -276,7 +286,8 @@ export function cleanReadme(html, base = "https://robfold.dev/") {
     allowedTags: [...new Set([...sanitizeHtml.defaults.allowedTags, "img", "h1", "h2", "details", "summary", "sub", "sup", "picture", "source"])],
     allowedAttributes: { a: ["href", "name", "title"], img: ["src", "alt", "title", "width", "height"], source: ["srcset", "media", "type"], th: ["align"], td: ["align"], "*": ["id"] },
     transformTags: {
-      a: (tagName, attribs) => isRetiredLink(attribs.href, base)
+      a: (tagName, attribs) => (isRetiredLink(attribs.href, base) ||
+        /^https?:\/\/(?:www\.)?iso-architecture\.org\/ieee-1471\/cm\/?(?:[?#].*)?$/i.test(attribs.href ?? ""))
         ? { tagName: "span", attribs: {} }
         : { tagName, attribs },
     },
@@ -429,7 +440,7 @@ function notesIndex(notes, data, lang) {
   const t = T[lang];
   const body = `<h1>${t.notes}</h1>
 ${noteList(notes)}`;
-  return layout({ lang, path: `${prefix(lang)}/notes/`, title: `${t.notes} — Rob`, description: T[lang].description, body, data });
+  return layout({ lang, path: `${prefix(lang)}/notes/`, title: `${t.notes} — Rob`, description: lang === "ko" ? "AI 코딩 에이전트와 도구를 직접 쓰며 기록한 실행 방법, 문제 해결 과정, 개발 노트." : "Practical notes on AI coding agents, tools, troubleshooting, and development.", body, data });
 }
 
 function notesFeed(notes, data, lang) {
@@ -463,6 +474,7 @@ const PAGES = {
   privacy: {
     en: {
       title: "Privacy — Rob",
+      description: "What subscription data this site keeps, why it is used, how long it is retained, and how to unsubscribe.",
       body: `<h1>Privacy</h1>
 <p>Subscribing is optional. Everything on this site works without it.</p>
 <h2>What I keep</h2>
@@ -481,6 +493,7 @@ const PAGES = {
     },
     ko: {
       title: "개인정보 안내 — Rob",
+      description: "소식 구독 시 수집하는 정보, 이용 목적, 보유 기간과 구독 해지 방법을 안내합니다.",
       body: `<h1>개인정보 안내</h1>
 <p>구독은 선택입니다. 구독하지 않아도 이 사이트의 모든 것을 쓸 수 있습니다.</p>
 <h2>수집 항목</h2>
@@ -676,7 +689,7 @@ export async function build({ outDir = join(ROOT, "public"), data, notesDir = jo
     for (const [slug, page] of Object.entries(PAGES)) {
       const p = page[lang];
       const path = `${prefix(lang)}/${slug}/`;
-      await write(`${path.slice(1)}index.html`, layout({ lang, path, title: p.title, description: T[lang].description, body: p.body, data }));
+      await write(`${path.slice(1)}index.html`, layout({ lang, path, title: p.title, description: p.description ?? T[lang].description, body: p.body, data }));
     }
   }
   for (const lang of ["en", "ko"]) {
@@ -711,7 +724,7 @@ export async function build({ outDir = join(ROOT, "public"), data, notesDir = jo
   // The seven-failures pages were removed on 2026-11-29; their old addresses go to the home page.
   redirects.push("/failures / 301", "/failures/* / 301", "/ko/failures /ko/ 301", "/ko/failures/* /ko/ 301");
   await write("_redirects", redirects.join("\n") + "\n");
-  await write("404.html", layout({ lang: "en", path: "/404", title: "Not found — Rob", description: T.en.description, body: `<h1>Not found</h1><p><a href="/">Rob</a> · <a href="/ko/" lang="ko">한국어</a></p>`, data }));
+  await write("404.html", layout({ lang: "en", path: "/404", noindex: true, title: "Not found — Rob", description: T.en.description, body: `<h1>Not found</h1><p><a href="/">Rob</a> · <a href="/ko/" lang="ko">한국어</a></p>`, data }));
   await write("llms.txt", llmsTxt(data, notes) + "\n[북클럽](https://robfold.dev/bookclub/)\n");
   await write("skills.json", JSON.stringify(data, null, 2) + "\n");
   for (const c of clubPages(esc)) {
@@ -721,7 +734,7 @@ export async function build({ outDir = join(ROOT, "public"), data, notesDir = jo
   // A landing page that is not ready for search (site.index false) stays out of crawling, as it did on its old address.
   const unlisted = data.repos.filter((r) => r.site && !r.site.index).map((r) => `Disallow: /${r.repo}/\n`).join("");
   await write("robots.txt", `User-agent: *\nAllow: /\nDisallow: /api/\n${unlisted}\nSitemap: ${data.site.origin}/sitemap.xml\n`);
-  for (const f of ["styles.css", "copy.js", "profile.css", "portfolio.css", "portfolio.js", "theme.js", "robfold-seed.css", "design.js", "rob-r.webp", "favicon.svg", "favicon-32.png", "apple-touch-icon.png", "og-en.png", "og-ko.png"]) {
+  for (const f of ["styles.css", "copy.js", "profile.css", "portfolio.css", "portfolio.js", "theme.js", "robfold-seed.css", "design.js", "rob-r.webp", "rob-r-full.webp", "favicon.svg", "favicon-32.png", "apple-touch-icon.png", "og-en.png", "og-ko.png"]) {
     await copyFile(join(ROOT, "static", f), join(outDir, f));
   }
   await cp(join(ROOT, "static", "ste-ko-check"), join(outDir, "ste-ko-check"), { recursive: true });

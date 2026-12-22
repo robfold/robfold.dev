@@ -161,3 +161,12 @@ test("cleanReadme drops scripts, event handlers, frames, forms, and javascript: 
   for (const bad of ["<script", "onerror", "javascript:", "<iframe", "<form", "<input", "<style"]) assert.ok(!clean.includes(bad), bad);
   for (const good of ['href="https://a.test/"', 'href="skills/z.md"', 'src="assets/a.png"', 'alt="a"', "<table>", 'align="right"']) assert.ok(clean.includes(good), good);
 });
+
+test("unavailable architecture reference loses its link but keeps its label", () => {
+  for (const url of ["https://www.iso-architecture.org/ieee-1471/cm/", "http://iso-architecture.org/ieee-1471/cm/#concept"]) {
+    const html = cleanReadme(`<p>See <a href="${url}">Conceptual model</a> and <a href="https://example.org/">other reference</a>.</p>`);
+    assert.ok(html.includes("Conceptual model"));
+    assert.doesNotMatch(html, /iso-architecture\.org/);
+    assert.ok(html.includes('href="https://example.org/"'));
+  }
+});

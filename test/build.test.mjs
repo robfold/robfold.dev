@@ -44,9 +44,9 @@ test("both home pages show STE-KO then intent-interview and preserve legacy anch
       ]);
       assert.ok(html.includes('src="/rob-r.webp"'));
       assert.ok(html.includes(lang === "ko" ? 'hreflang="en" href="/">English' : 'hreflang="ko" href="/ko/">한국어'));
-      assert.doesNotMatch(html, /<script\b|<details|<textarea|id="theme"|class="sample"|\/ste-ko-check\/|\/design\/|\/releases\//);
+      assert.doesNotMatch(html, /<script(?! type="application\/ld\+json")\b|<details|<textarea|id="theme"|class="sample"|\/ste-ko-check\/|\/design\/|\/releases\//);
       for (const id of ["work", "log", "projects", "subscribe"]) assert.ok(html.includes(`id="${id}"`));
-      assert.doesNotMatch(html, /href="#subscribe"|<script(?![^>]*src=)|<style\b|noindex/);
+      assert.doesNotMatch(html, /href="#subscribe"|<script(?! type="application\/ld\+json")(?![^>]*src=)|<style\b|noindex/);
       assert.equal(html.split('id="subscribe-form"').length - 1, 1);
       assert.doesNotMatch(html, /\/kit\/|키트|Agent Team Kit|\$29|class="kit-box"|latest-notes|\/bookclub\/|\/skills\.json|\/llms\.txt|\/failures/);
       for (const r of source.repos) {
@@ -274,7 +274,7 @@ test("localized stories own installation instructions and checker links, even be
         assert.doesNotMatch(page, /\/kit\/|#projects|\/bookclub\/|noindex|<form|<style\b|<script(?![^>]*src=)/);
       }
     }
-    for (const path of ["portfolio.js","portfolio.css","rob-r.webp"]) await readFile(join(out, path));
+    for (const path of ["portfolio.js","portfolio.css","rob-r.webp","rob-r-full.webp"]) await readFile(join(out, path));
     for (const file of ["privacy/index.html", "ko/unsubscribe/index.html", "bookclub/index.html"]) {
       const html = await readFile(join(out, file), "utf8");
       const header = html.slice(html.indexOf("<header"),html.indexOf("</header>"));
@@ -315,4 +315,38 @@ test("validate rejects reserved, duplicate, and badly grouped repos", () => {
   featured.featured[0].repo = "no-such-repo";
   assert.throws(() => validate(featured), /featured: no-such-repo/);
   assert.doesNotThrow(() => validate(clone()));
+});
+
+test("home structured data, locale, page summaries, contact and error metadata", async () => {
+  const out = await mkdtemp(join(tmpdir(), "site-metadata-"));
+  try {
+    await build({ outDir: out, data: clone(), contentDir: NO_CONTENT });
+    for (const [file, locale] of [["index.html", "en_US"], ["ko/index.html", "ko_KR"]]) {
+      const html = await readFile(join(out, file), "utf8");
+      const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g)];
+      assert.equal(scripts.length, 1);
+      assert.equal(scripts[0][1], ' type="application/ld+json"');
+      const graph = JSON.parse(scripts[0][2]);
+      assert.equal(graph["@context"], "https://schema.org");
+      assert.deepEqual(graph["@graph"].map(node => node["@type"]), ["Person", "WebSite"]);
+      assert.equal(graph["@graph"][0].name, source.site.author);
+      assert.equal(graph["@graph"][1].publisher["@id"], graph["@graph"][0]["@id"]);
+      assert.ok(html.includes(`property="og:locale" content="${locale}"`));
+      assert.ok(html.includes('id="contact"'));
+      assert.ok(html.includes(`href="mailto:${source.site.email}"`));
+    }
+    const privacy = await readFile(join(out, "privacy/index.html"), "utf8");
+    const notes = await readFile(join(out, "ko/notes/index.html"), "utf8");
+    assert.match(privacy, /name="description" content="What subscription data/);
+    assert.match(notes, /name="description" content="AI 코딩 에이전트와 도구를 직접 쓰며 기록한/);
+    assert.match(notes, /property="og:locale" content="ko_KR"/);
+    const note = await readFile(join(out, "ko/notes/lane-desk-first-window/index.html"), "utf8");
+    assert.ok(note.includes('href="/ko/#contact"'));
+    assert.doesNotMatch(note, /issues\/new/);
+    const missing = await readFile(join(out, "404.html"), "utf8");
+    assert.match(missing, /name="robots" content="noindex, nofollow"/);
+    assert.doesNotMatch(missing.split("</head>")[0], /rel="canonical"|hreflang=|property="og:url"/);
+  } finally {
+    await rm(out, {recursive: true, force: true});
+  }
 });
