@@ -674,6 +674,13 @@ export async function build({ outDir = join(ROOT, "public"), data, notesDir = jo
   for (const lang of ["en", "ko"]) {
     for (const view of Object.keys(portfolioPaths)) {
       const page = portfolio({lang, view, site: data.site, install: ste.install, esc,
+        skillLinks: data.repos.filter(r => !r.site && !retiredTools.has(r.repo) && (REPO_PAGES || r.repo === "ste-ko")).map(r => {
+          const pages = r.repo === "ste-ko"
+            ? [{ lang, path: portfolioPaths.story[lang] }]
+            : repoPages(r);
+          const page = pages.find(p => p.lang === lang) ?? pages[0];
+          return { name: r.repo === "ste-ko" ? "STE-KO" : r.repo, ...page };
+        }),
         hasReadme: REPO_PAGES, hasKoreanNotes: NOTES_BY_LANG.ko > 0, checkerBody, letter: letterBlock(lang)});
       await write(`${page.path.slice(1)}index.html`, layout({...page, lang, data, view}));
     }
