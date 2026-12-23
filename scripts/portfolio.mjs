@@ -79,7 +79,7 @@ function ext(url, label, cls = "", arrow = true) {
   return `<a href="${url}" class="outside ${cls}" rel="noopener noreferrer" target="_blank">${label}${arrow ? icon("external", 14) : ""}</a>`;
 }
 
-export function portfolio({lang, view, site, install, esc, hasReadme, hasKoreanNotes, checkerBody, letter}) {
+export function portfolio({lang, view, site, install, esc, hasReadme, skillLinks = [], hasKoreanNotes, checkerBody, letter}) {
   const other = lang === "ko" ? "en" : "ko";
   const path = portfolioPaths[view][lang];
   const locale = portfolioPaths[view][other];
@@ -107,8 +107,10 @@ export function portfolio({lang, view, site, install, esc, hasReadme, hasKoreanN
     const projects = profileProjects.map(project => {
       const { repo, name, path } = project;
       const { description, example, link } = project[lang];
+      const internal = repo === "ste-ko";
+      const href = internal ? portfolioPaths.story[lang] : `${gh}/${repo}`;
       return `<section aria-labelledby="${repo}">
-<h2 id="${repo}" class="seed-text seed-text--textStyle_t6Bold"><a href="${gh}/${repo}">${name}${icon("external",16)}</a></h2>
+<h2 id="${repo}" class="seed-text seed-text--textStyle_t6Bold"><a href="${href}">${name}${icon(internal ? "arrow" : "external",16)}</a></h2>
 <p class="seed-text seed-text--textStyle_articleBody">${paragraph(description)}</p>
 <p class="seed-text seed-text--textStyle_articleBody">${paragraph(example)}</p>
 <a class="spec seed-text seed-text--textStyle_t4Medium" href="${gh}/${repo}${path}">${link}${icon("external",14)}</a>
@@ -118,6 +120,8 @@ export function portfolio({lang, view, site, install, esc, hasReadme, hasKoreanN
 <img src="/rob-r.webp" width="48" height="48" alt="">
 <div><h1 class="seed-text seed-text--textStyle_t6Bold">Rob</h1><span class="seed-text seed-text--textStyle_t4Regular">@robfold</span></div>
 <nav class="seed-text seed-text--textStyle_t4Medium">
+<a href="#skills">${pick("스킬 목록", "Skills")}</a>
+<a hreflang="ko" href="/bookclub/">${pick("북클럽", "Book club (Korean)")}</a>
 ${hasKoreanNotes ? `<a hreflang="ko" href="/ko/notes/">${pick("블로그", "Blog (Korean)")}</a>` : ""}
 <a lang="${other}" hreflang="${other}" href="${locale}">${pick("English", "한국어")}</a>
 </nav>
@@ -125,10 +129,24 @@ ${hasKoreanNotes ? `<a hreflang="ko" href="/ko/notes/">${pick("블로그", "Blog
 <main>
 <p id="work" class="seed-text seed-text--textStyle_articleBody">${phrases(bio)}</p>
 <div id="projects">${projects}</div>
+<section id="skills" aria-label="${pick("스킬 목록", "Skills")}">
+<details>
+<summary class="seed-text seed-text--textStyle_t6Bold">${pick("스킬 목록", "Skills")}</summary>
+<ul class="seed-text seed-text--textStyle_t4Regular">${skillLinks.map(item => `<li><a href="${item.path}" hreflang="${item.lang}">${esc(item.name)}</a></li>`).join("")}</ul>
+</details>
+</section>
+<section id="explore" aria-labelledby="explore-title">
+<h2 id="explore-title" class="seed-text seed-text--textStyle_t6Bold">${pick("더 둘러보기", "Explore more")}</h2>
+<ul class="seed-text seed-text--textStyle_t4Regular">
+<li><a href="https://muse.robfold.dev/">muse-pool</a></li>
+<li><a href="https://lovedbyagents.com/">Loved by Agents</a></li>
+</ul>
+</section>
 ${letter}</main>
 <footer>
 <p class="seed-text seed-text--textStyle_articleBody">${credit}</p>
 <a class="seed-text seed-text--textStyle_t4Regular" href="mailto:${site.email}">${site.email}</a>
+<a class="seed-text seed-text--textStyle_t4Regular" href="/llms.txt">llms.txt</a>
 <a id="log" class="seed-text seed-text--textStyle_t4Medium" href="${gh}">GitHub${icon("external",14)}</a></footer>`};
   }
 

@@ -61,3 +61,7 @@ footer > a { min-height: 36px }
 .letter button{background:var(--rf-comp-button-primary-bg);color:var(--rf-comp-button-primary-fg);padding:9px 15px;border:0;border-radius:var(--rf-comp-button-radius)}
 .letter a{text-decoration:underline}
 .letter .consent{display:flex;gap:8px;align-items:baseline}
+
+#skills summary { cursor: pointer; min-height: 44px }
+#skills ul, #explore ul { padding-left: var(--seed-dimension-x5) }
+#skills li a, #explore li a { min-height: 44px }
